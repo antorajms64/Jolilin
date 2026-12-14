@@ -11,10 +11,9 @@
 <title>ജോലി ലിങ്ക് | JoliLink.com</title>
 <meta name="description" content="കേരളത്തിലെ 14 ജില്ലകളിലെയും ഏറ്റവും പുതിയ സ്വകാര്യ ജോലി ഒഴിവുകളും തൊഴിലന്വേഷകരെയും ബന്ധിപ്പിക്കുന്ന തൊഴിൽ വേദി - JoliLink.com (ജോലി ലിങ്ക്).">
 <link rel="canonical" href="https://jolilink.com/">
-<link rel="icon" type="image/png" sizes="192x192" href="https://jolilink.com/favicon.png">
-<link rel="icon" type="image/png" sizes="512x512" href="https://jolilink.com/favicon.png">
-<link rel="shortcut icon" href="https://jolilink.com/favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="https://jolilink.com/favicon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
+<link rel="shortcut icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
 <meta property="og:site_name" content="JoliLink.com">
 <meta property="og:title" content="ജോലി ലിങ്ക് | JoliLink.com">
 <meta property="og:description" content="തൊഴിൽ തേടുന്നവരെയും തൊഴിലാളികളെ തേടുന്നവരെയും ഒരേ കുടക്കീഴിൽ ബന്ധിപ്പിക്കുന്ന കേരളത്തിന്റെ സ്വന്തം തൊഴിൽ വേദി.">
@@ -8066,6 +8065,384 @@ body,
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Admin Dashboard View & Moderation Panel -->
+<section id="adminDashboardView" style="display:none;max-width:1280px;margin:18px auto 48px;padding:0 4%">
+  <style>
+    .jl-adm-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(15,23,42,.06);color:#0f172a}
+    .jl-adm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e2e8f0}
+    .jl-adm-top h2{margin:0;font-size:20px;font-weight:900;color:#0b3b68}
+    .jl-adm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .jl-adm-tab{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer}
+    .jl-adm-tab.active{background:#0b3b68;color:#ffffff;border-color:#0b3b68}
+    .jl-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+    .jl-kpi-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px}
+    .jl-kpi-box span{display:block;font-size:11.5px;font-weight:700;color:#64748b}
+    .jl-kpi-box strong{display:block;font-size:20px;font-weight:900;color:#0b3b68;margin-top:3px}
+    .jl-adm-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .jl-adm-toolbar input,.jl-adm-toolbar select{min-height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;color:#0f172a;background:#ffffff}
+    .jl-table-wrap{width:100%;overflow-x:auto;border:1px solid #e2e8f0;border-radius:14px}
+    .jl-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+    .jl-table th,.jl-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+    .jl-table th{background:#f8fafc;font-weight:800;color:#334155;font-size:12px}
+    .jl-badge{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+    .jl-badge.ok{background:#ecfdf3;color:#15803d;border:1px solid #86efac}
+    .jl-badge.bad{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+    .jl-badge.warn{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
+    .jl-act-row{display:flex;gap:6px;flex-wrap:wrap}
+  </style>
+
+  <div class="jl-adm-card">
+    <div class="jl-adm-top">
+      <div>
+        <h2>🛡️ JoliLink Admin Panel</h2>
+        <small style="color:#64748b;font-weight:700">യൂസർ മാനേജ്മെന്റ്, പരസ്യങ്ങൾ &amp; ഫോട്ടോ മോഡറേഷൻ</small>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="refreshAdminDashboardData()">↻ Refresh</button>
+        <button type="button" class="btn btn-seeker btn-sm" onclick="closeAdminDashboard()">← Home</button>
+      </div>
+    </div>
+
+    <div class="jl-adm-tabs">
+      <button type="button" class="jl-adm-tab active" id="jlTabOverview" onclick="switchAdminTab('overview')">Overview</button>
+      <button type="button" class="jl-adm-tab" id="jlTabUsers" onclick="switchAdminTab('users')">Users</button>
+      <button type="button" class="jl-adm-tab" id="jlTabAds" onclick="switchAdminTab('ads')">Ads &amp; Photos</button>
+      <button type="button" class="jl-adm-tab" id="jlTabReports" onclick="switchAdminTab('reports')">Reports</button>
+      <button type="button" class="jl-adm-tab" id="jlTabLogs" onclick="switchAdminTab('logs')">Logs</button>
+    </div>
+
+    <div id="jlAdminContent"></div>
+  </div>
+</section>
+
+<script id="jolilink-admin-panel-script">
+(function() {
+  const ADMIN_STATE = {
+    activeTab: 'overview',
+    isAdmin: false,
+    stats: null,
+    users: [],
+    usersPage: 1,
+    ads: [],
+    adsPage: 1,
+    reports: [],
+    logs: []
+  };
+
+  function getApiBase() {
+    return (typeof CLOUDFLARE_CONFIG !== 'undefined' && CLOUDFLARE_CONFIG.apiUrl)
+      ? String(CLOUDFLARE_CONFIG.apiUrl).trim().replace(/\/+$/, '')
+      : '';
+  }
+
+  function getToken() {
+    try {
+      return sessionStorage.getItem('jolilink_auth_token_v1') || localStorage.getItem('jolilink_auth_token_v1') || '';
+    } catch { return ''; }
+  }
+
+  async function adminApi(path, method = 'GET', body = null) {
+    const base = getApiBase();
+    if (!base) throw new Error('Worker API URL missing');
+    const headers = { 'Content-Type': 'application/json' };
+    const tok = getToken();
+    if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    const res = await fetch(base + path, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.error) {
+      throw new Error((data.error && data.error.message) || data.message || ('HTTP ' + res.status));
+    }
+    return data;
+  }
+
+  function ensureMenuButton() {
+    const dropdown = document.getElementById('navDropdown');
+    if (!dropdown || document.getElementById('jlAdminMenuBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-item';
+    btn.id = 'jlAdminMenuBtn';
+    btn.setAttribute('role', 'menuitem');
+    btn.style.display = 'none';
+    btn.innerHTML = `<span class="nav-item-left"><span>🛡️ Admin Dashboard</span></span>`;
+    btn.onclick = () => {
+      closeNavMenu();
+      window.openAdminDashboard();
+    };
+    const divider = dropdown.querySelector('.nav-divider');
+    if (divider) dropdown.insertBefore(btn, divider);
+    else dropdown.appendChild(btn);
+  }
+
+  function revokeAdmin() {
+    ADMIN_STATE.isAdmin = false;
+    const btn = document.getElementById('jlAdminMenuBtn');
+    if (btn) btn.style.display = 'none';
+    if (currentUser && currentUser.isAdmin) {
+      delete currentUser.isAdmin;
+      currentUser.role = 'user';
+      if (typeof saveSession === 'function') saveSession();
+    }
+    const view = document.getElementById('adminDashboardView');
+    if (view && view.style.display === 'block') window.closeAdminDashboard();
+  }
+
+  window.verifyServerAdminSession = async function(forceFresh = false) {
+    ensureMenuButton();
+    const tok = getToken();
+    if (!currentUser || !tok) {
+      revokeAdmin();
+      return false;
+    }
+    try {
+      const res = await adminApi('/api/admin/verify', 'GET');
+      const ok = Boolean(res && res.ok && res.isAdmin === true);
+      ADMIN_STATE.isAdmin = ok;
+      const btn = document.getElementById('jlAdminMenuBtn');
+      if (btn) btn.style.display = ok ? 'flex' : 'none';
+      if (!ok) revokeAdmin();
+      return ok;
+    } catch {
+      revokeAdmin();
+      return false;
+    }
+  };
+
+  window.syncAdminVisibility = function() {
+    ensureMenuButton();
+    if (!currentUser || !getToken()) {
+      revokeAdmin();
+      return;
+    }
+    window.verifyServerAdminSession(false);
+  };
+
+  window.openAdminDashboard = async function() {
+    const ok = await window.verifyServerAdminSession(true);
+    if (!ok) {
+      toast('🔒 Unauthorized: Admin access denied.');
+      return;
+    }
+    const home = document.getElementById('homeView');
+    const legal = document.getElementById('legalPageView');
+    const adm = document.getElementById('adminDashboardView');
+    if (home) home.style.display = 'none';
+    if (legal) legal.style.display = 'none';
+    if (adm) adm.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    await window.refreshAdminDashboardData();
+  };
+
+  window.closeAdminDashboard = function() {
+    const adm = document.getElementById('adminDashboardView');
+    const home = document.getElementById('homeView');
+    if (adm) adm.style.display = 'none';
+    if (home) home.style.display = '';
+    if (typeof renderAds === 'function') renderAds();
+  };
+
+  window.switchAdminTab = function(tab) {
+    if (!ADMIN_STATE.isAdmin) return;
+    ADMIN_STATE.activeTab = tab;
+    ['overview', 'users', 'ads', 'reports', 'logs'].forEach(t => {
+      const el = document.getElementById('jlTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (el) el.classList.toggle('active', t === tab);
+    });
+    renderTabContent();
+  };
+
+  window.refreshAdminDashboardData = async function() {
+    const box = document.getElementById('jlAdminContent');
+    if (box) box.innerHTML = '<p style="color:#64748b;font-weight:700">Loading admin data...</p>';
+    try {
+      const [ov, us, ad, rp, lg] = await Promise.all([
+        adminApi('/api/admin/overview', 'GET').catch(() => ({ stats: {} })),
+        adminApi('/api/admin/users', 'GET').catch(() => ({ users: [] })),
+        adminApi('/api/admin/ads', 'GET').catch(() => ({ ads: [] })),
+        adminApi('/api/admin/reports', 'GET').catch(() => ({ reports: [] })),
+        adminApi('/api/admin/logs', 'GET').catch(() => ({ logs: [] }))
+      ]);
+      ADMIN_STATE.stats = ov.stats || {};
+      ADMIN_STATE.users = us.users || [];
+      ADMIN_STATE.ads = ad.ads || [];
+      ADMIN_STATE.reports = rp.reports || [];
+      ADMIN_STATE.logs = lg.logs || [];
+      renderTabContent();
+    } catch (err) {
+      if (box) box.innerHTML = `<p style="color:#dc2626;font-weight:700">Failed to load admin data: ${escapeHtml(err.message)}</p>`;
+    }
+  };
+
+  function renderTabContent() {
+    const box = document.getElementById('jlAdminContent');
+    if (!box) return;
+    const tab = ADMIN_STATE.activeTab;
+
+    if (tab === 'overview') {
+      const s = ADMIN_STATE.stats || {};
+      box.innerHTML = `
+        <div class="jl-kpi-grid">
+          <div class="jl-kpi-box"><span>Total Users</span><strong>${Number(s.totalUsers || 0)}</strong></div>
+          <div class="jl-kpi-box"><span>Total Ads</span><strong>${Number(s.totalAds || 0)}</strong></div>
+          <div class="jl-kpi-box"><span>Ads With Photo</span><strong>${ADMIN_STATE.ads.filter(a => Boolean(a.photo)).length}</strong></div>
+          <div class="jl-kpi-box"><span>Blocked Users</span><strong>${Number(s.blockedAccounts || 0)}</strong></div>
+        </div>
+      `;
+      return;
+    }
+
+    if (tab === 'users') {
+      const q = ((document.getElementById('jlUserSearch') && document.getElementById('jlUserSearch').value) || '').trim().toLowerCase();
+      const list = ADMIN_STATE.users.filter(u => !q || `${u.name || ''} ${u.phone || ''} ${u.district || ''}`.toLowerCase().includes(q));
+      box.innerHTML = `
+        <div class="jl-adm-toolbar">
+          <input type="text" id="jlUserSearch" value="${escapeHtml(q)}" placeholder="Search user name, email/phone, district..." oninput="renderTabContent()" style="flex:1;min-width:200px">
+        </div>
+        <div class="jl-table-wrap">
+          <table class="jl-table">
+            <thead><tr><th>Name</th><th>Contact</th><th>District</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${list.length ? list.map(u => {
+                const st = u.status || 'active';
+                return `<tr>
+                  <td><strong>${escapeHtml(u.name || 'User')}</strong></td>
+                  <td>${escapeHtml(u.phone || '')}</td>
+                  <td>${escapeHtml(u.district || '')}</td>
+                  <td><span class="jl-badge ${st === 'active' ? 'ok' : 'bad'}">${escapeHtml(st)}</span></td>
+                  <td>
+                    <div class="jl-act-row">
+                      ${st === 'active'
+                        ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="jlSetUserStatus('${escapeHtml(u.phone10)}','suspended')">Suspend</button>`
+                        : `<button type="button" class="btn btn-employer btn-sm" onclick="jlSetUserStatus('${escapeHtml(u.phone10)}','active')">Unblock</button>`}
+                      <button type="button" class="btn btn-danger btn-sm" onclick="jlDeleteUser('${escapeHtml(u.phone10)}','${escapeHtml(u.name || '')}')">Delete</button>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('') : '<tr><td colspan="5" style="text-align:center;padding:16px;color:#64748b">No users found.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return;
+    }
+
+    if (tab === 'ads') {
+      const q = ((document.getElementById('jlAdSearch') && document.getElementById('jlAdSearch').value) || '').trim().toLowerCase();
+      const list = ADMIN_STATE.ads.filter(a => !q || `${a.job || ''} ${a.district || ''} ${a.ownerName || ''}`.toLowerCase().includes(q));
+      box.innerHTML = `
+        <div class="jl-adm-toolbar">
+          <input type="text" id="jlAdSearch" value="${escapeHtml(q)}" placeholder="Search job, district, owner..." oninput="renderTabContent()" style="flex:1;min-width:200px">
+        </div>
+        <div class="jl-table-wrap">
+          <table class="jl-table">
+            <thead><tr><th>Photo</th><th>Job &amp; Salary</th><th>Location / Owner</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${list.length ? list.map(a => {
+                const photoCell = a.photo
+                  ? `<img src="${escapeHtml(a.photo)}" alt="Photo" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1">`
+                  : `<span style="font-size:11px;color:#94a3b8;font-weight:700">No Photo</span>`;
+                return `<tr>
+                  <td>${photoCell}</td>
+                  <td><strong>${escapeHtml(a.job || '')}</strong><br><small style="color:#cb202d;font-weight:700">${escapeHtml(a.salary || '')}</small></td>
+                  <td>${escapeHtml(a.district || '')} · ${escapeHtml(a.village || '')}<br><small>${escapeHtml(a.ownerName || '')}</small></td>
+                  <td>
+                    <div class="jl-act-row">
+                      ${a.photo ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="jlRemoveAdPhoto('${escapeHtml(a.id)}')">Remove Photo</button>` : ''}
+                      <button type="button" class="btn btn-danger btn-sm" onclick="jlDeleteAd('${escapeHtml(a.id)}')">Delete Ad</button>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('') : '<tr><td colspan="4" style="text-align:center;padding:16px;color:#64748b">No ads found.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return;
+    }
+
+    if (tab === 'reports') {
+      box.innerHTML = `<div class="jl-table-wrap"><table class="jl-table"><thead><tr><th>Reported</th><th>Reason</th><th>Status</th></tr></thead><tbody>${
+        ADMIN_STATE.reports.length
+          ? ADMIN_STATE.reports.map(r => `<tr><td>${escapeHtml(r.reported_name || r.reported_phone10 || '')}</td><td>${escapeHtml(r.reason || '')}</td><td>${escapeHtml(r.status || 'open')}</td></tr>`).join('')
+          : '<tr><td colspan="3" style="text-align:center;padding:16px;color:#64748b">No reports.</td></tr>'
+      }</tbody></table></div>`;
+      return;
+    }
+
+    if (tab === 'logs') {
+      box.innerHTML = `<div class="jl-table-wrap"><table class="jl-table"><thead><tr><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>${
+        ADMIN_STATE.logs.length
+          ? ADMIN_STATE.logs.map(l => `<tr><td><strong>${escapeHtml(l.action || '')}</strong></td><td>${escapeHtml(l.target_id || '')}</td><td>${escapeHtml(l.details || '')}</td></tr>`).join('')
+          : '<tr><td colspan="3" style="text-align:center;padding:16px;color:#64748b">No logs yet.</td></tr>'
+      }</tbody></table></div>`;
+    }
+  }
+
+  window.jlSetUserStatus = async function(phone10, status) {
+    try {
+      await adminApi('/api/admin/users/status', 'POST', { phone10, status });
+      ADMIN_STATE.users.forEach(u => { if (u.phone10 === phone10) u.status = status; });
+      renderTabContent();
+      toast(status === 'suspended' ? '🚫 User suspended.' : '✅ User unblocked.');
+    } catch (err) {
+      toast('❌ Failed: ' + err.message);
+    }
+  };
+
+  window.jlDeleteUser = async function(phone10, name) {
+    if (!confirm(`Delete user ${name || phone10}?`)) return;
+    try {
+      await adminApi('/api/admin/users/delete', 'POST', { phone10 });
+      ADMIN_STATE.users = ADMIN_STATE.users.filter(u => u.phone10 !== phone10);
+      renderTabContent();
+      toast('🗑️ User deleted.');
+    } catch (err) {
+      toast('❌ Failed: ' + err.message);
+    }
+  };
+
+  window.jlRemoveAdPhoto = async function(adId) {
+    if (!confirm('Remove photo from this ad?')) return;
+    try {
+      await adminApi('/api/admin/ads/remove-photo', 'POST', { adId });
+      ADMIN_STATE.ads.forEach(a => { if (a.id === adId) a.photo = ''; });
+      userAds.forEach(a => { if (a.id === adId) a.photo = ''; });
+      if (typeof saveAds === 'function') saveAds();
+      if (typeof renderAds === 'function') renderAds();
+      renderTabContent();
+      toast('🖼️ Photo removed.');
+    } catch (err) {
+      toast('❌ Failed: ' + err.message);
+    }
+  };
+
+  window.jlDeleteAd = async function(adId) {
+    if (!confirm('Delete this ad permanently?')) return;
+    try {
+      await adminApi('/api/admin/ads/delete', 'POST', { adId });
+      ADMIN_STATE.ads = ADMIN_STATE.ads.filter(a => a.id !== adId);
+      userAds = userAds.filter(a => a.id !== adId);
+      if (typeof saveAds === 'function') saveAds();
+      if (typeof renderAds === 'function') renderAds();
+      renderTabContent();
+      toast('🗑️ Ad deleted.');
+    } catch (err) {
+      toast('❌ Failed: ' + err.message);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ensureMenuButton();
+    setTimeout(() => { if (typeof window.syncAdminVisibility === 'function') window.syncAdminVisibility(); }, 250);
+  });
+})();
+</script>
+
 
 <script>
 // =========================================================================
