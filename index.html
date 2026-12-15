@@ -14687,21 +14687,20 @@ setInterval(() => {
 
 
 <style id="jolilink-chat-keypad-fix">
-/* Rock-solid full-screen #chatModal on mobile & desktop without horizontal drift */
+/* Simple, reliable full-screen #chatModal (no JS height shrinking) */
 html.jl-chat-open,
 body.jl-chat-open {
   overflow: hidden !important;
-  overscroll-behavior: none !important;
 }
 #chatModal.show {
   position: fixed !important;
   inset: 0 !important;
-  top: 0px !important;
-  left: 0px !important;
-  right: 0px !important;
-  bottom: auto !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
   width: 100% !important;
-  max-width: 100vw !important;
+  height: 100% !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
   align-items: stretch !important;
@@ -14709,7 +14708,6 @@ body.jl-chat-open {
   padding: 0 !important;
   margin: 0 !important;
   overflow: hidden !important;
-  overscroll-behavior: none !important;
   animation: none !important;
   transform: none !important;
   z-index: 90 !important;
@@ -14743,7 +14741,7 @@ body.jl-chat-open {
 #chatModal .chat-layout {
   flex: 1 1 0% !important;
   min-height: 0 !important;
-  height: auto !important;
+  height: 100% !important;
   overflow: hidden !important;
 }
 @media (max-width: 740px) {
@@ -14757,7 +14755,7 @@ body.jl-chat-open {
   #chatModal .chat-sidebar {
     flex: 1 1 0% !important;
     min-height: 0 !important;
-    height: auto !important;
+    height: 100% !important;
   }
   #chatModal .chat-layout.thread-open .chat-sidebar {
     display: none !important;
@@ -14769,7 +14767,7 @@ body.jl-chat-open {
 #chatModal .chat-main {
   flex: 1 1 0% !important;
   min-height: 0 !important;
-  height: auto !important;
+  height: 100% !important;
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
@@ -14798,93 +14796,8 @@ body.jl-chat-open {
 }
 #chatMessageInput {
   font-size: 16px !important;
-  transform: none !important;
-  transition: none !important;
 }
 </style>
-
-
-<script id="jolilink-chat-keypad-js">
-(function() {
-  function syncChatModalViewport() {
-    var modal = document.getElementById('chatModal');
-    if (!modal || !modal.classList.contains('show')) return;
-    document.documentElement.classList.add('jl-chat-open');
-    document.body.classList.add('jl-chat-open');
-    var vv = window.visualViewport;
-    if (vv && vv.height > 120) {
-      modal.style.top = Math.max(0, Math.round(vv.offsetTop || 0)) + 'px';
-      modal.style.left = '0px';
-      modal.style.width = '100%';
-      modal.style.height = Math.round(vv.height) + 'px';
-      modal.style.maxHeight = Math.round(vv.height) + 'px';
-    } else {
-      modal.style.top = '0px';
-      modal.style.left = '0px';
-      modal.style.width = '100%';
-      modal.style.height = (window.innerHeight || 640) + 'px';
-      modal.style.maxHeight = (window.innerHeight || 640) + 'px';
-    }
-    var scrollBox = document.getElementById('chatMessagesScroll');
-    if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
-  }
-
-  function resetChatModalViewport() {
-    var modal = document.getElementById('chatModal');
-    if (modal) {
-      modal.style.top = '';
-      modal.style.left = '';
-      modal.style.width = '';
-      modal.style.height = '';
-      modal.style.maxHeight = '';
-    }
-    document.documentElement.classList.remove('jl-chat-open');
-    document.body.classList.remove('jl-chat-open');
-  }
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', syncChatModalViewport);
-    window.visualViewport.addEventListener('scroll', syncChatModalViewport);
-  }
-  window.addEventListener('resize', syncChatModalViewport);
-
-  document.addEventListener('focusin', function(e) {
-    if (e.target && e.target.id === 'chatMessageInput') {
-      syncChatModalViewport();
-      setTimeout(syncChatModalViewport, 80);
-      setTimeout(syncChatModalViewport, 260);
-    }
-  });
-
-  var origOpenChat = window.openChatInbox;
-  if (typeof origOpenChat === 'function') {
-    window.openChatInbox = function() {
-      var res = origOpenChat.apply(this, arguments);
-      syncChatModalViewport();
-      setTimeout(syncChatModalViewport, 60);
-      return res;
-    };
-  }
-
-  var origCloseChat = window.closeChatModal;
-  if (typeof origCloseChat === 'function') {
-    window.closeChatModal = function() {
-      var res = origCloseChat.apply(this, arguments);
-      resetChatModalViewport();
-      return res;
-    };
-  }
-
-  var origSelectConv = window.selectConversation;
-  if (typeof origSelectConv === 'function') {
-    window.selectConversation = async function() {
-      var res = await origSelectConv.apply(this, arguments);
-      syncChatModalViewport();
-      return res;
-    };
-  }
-})();
-</script>
 
 
 <script id="jolilink-settings-i18n-js">
@@ -16975,102 +16888,13 @@ body.jl-chat-open {
 
 
 <style id="jolilink-final-all-fixes-css">
-/* Rock-solid #chatModal + Keypad alignment so composer never drops below keyboard */
-#chatModal.show {
-  position: fixed !important;
-  top: var(--jl-chat-top, 0px) !important;
-  left: 0px !important;
-  right: 0px !important;
-  bottom: auto !important;
-  width: 100% !important;
-  max-width: 100vw !important;
-  height: var(--jl-chat-h, 100dvh) !important;
-  max-height: var(--jl-chat-h, 100dvh) !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-  transform: none !important;
-  animation: none !important;
-  z-index: 90 !important;
-}
-
-#chatModal .chat-modal-card {
-  width: min(940px, 100%) !important;
-  max-width: 100vw !important;
-  height: 100% !important;
-  max-height: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  border-radius: 0 !important;
-  border: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: none !important;
-  animation: none !important;
-}
-
-#chatModal .chat-modal-header {
-  flex: 0 0 auto !important;
-  position: relative !important;
-  z-index: 35 !important;
-}
-
-#chatModal .chat-layout {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  height: 100% !important;
-  overflow: hidden !important;
-}
-
-#chatModal .chat-main {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  height: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-}
-
-#chatModal .chat-thread-head,
-#chatModal .chat-banners {
-  flex: 0 0 auto !important;
-  position: relative !important;
-  z-index: 25 !important;
-}
-
-#chatModal .chat-messages {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior: contain !important;
-  touch-action: pan-y !important;
-}
-
-#chatModal .chat-composer {
-  flex: 0 0 auto !important;
-  position: relative !important;
-  z-index: 30 !important;
-  width: 100% !important;
-  background: #ffffff !important;
-  border-top: 1px solid #e5e7eb !important;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-  margin: 0 !important;
-}
-
-#chatModal.kbd-open .chat-composer {
-  padding-bottom: 8px !important;
-}
-
-/* Reliable 44x44 tap targets for Back Arrow (<-) and Close (X) */
+/* Reliable tap targets for Chat Back (<-) and Close (X) buttons */
 #chatModal button,
 #chatModal a,
 #chatModal input {
   touch-action: manipulation !important;
   pointer-events: auto !important;
 }
-
 #chatModal .close-btn,
 #chatModal .chat-back-btn {
   position: relative !important;
@@ -17087,87 +16911,30 @@ body.jl-chat-open {
 
 <script id="jolilink-final-all-fixes-js">
 (function() {
-  // 1. Exact VisualViewport + Keyboard Sync for #chatModal so input bar ALWAYS sits cleanly right above the keypad
-  var vpRaf = null;
-  function syncChatKeyboardLayout() {
-    var modal = document.getElementById('chatModal');
-    if (!modal || !modal.classList.contains('show')) return;
-
-    document.documentElement.classList.add('jl-chat-open');
-    document.body.classList.add('jl-chat-open');
-
-    var vv = window.visualViewport;
-    var winH = window.innerHeight || document.documentElement.clientHeight || 640;
-    var topPx = 0;
-    var heightPx = winH;
-
-    if (vv && vv.height > 120) {
-      topPx = Math.max(0, Math.round(vv.offsetTop || 0));
-      heightPx = Math.round(vv.height);
-    }
-
-    modal.style.setProperty('--jl-chat-top', topPx + 'px');
-    modal.style.setProperty('--jl-chat-h', heightPx + 'px');
-    modal.style.top = topPx + 'px';
-    modal.style.left = '0px';
-    modal.style.width = '100%';
-    modal.style.height = heightPx + 'px';
-    modal.style.maxHeight = heightPx + 'px';
-
-    var active = document.activeElement;
-    var isInputActive = active && active.id === 'chatMessageInput';
-    var kbdOpen = Boolean(isInputActive || (vv && winH - vv.height > 90));
-    modal.classList.toggle('kbd-open', kbdOpen);
-
-    // Keep window scroll pinned to 0 so iOS/Android Chrome never pushes the composer below the keyboard
-    if (window.scrollY !== 0 || window.pageYOffset !== 0) {
-      try { window.scrollTo(0, 0); } catch (e) {}
-    }
-
-    var scrollBox = document.getElementById('chatMessagesScroll');
-    if (scrollBox) {
-      scrollBox.scrollTop = scrollBox.scrollHeight;
-    }
-  }
-
-  function queueChatViewportSync() {
-    if (vpRaf) cancelAnimationFrame(vpRaf);
-    vpRaf = requestAnimationFrame(function() {
-      vpRaf = null;
-      syncChatKeyboardLayout();
-    });
-  }
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', queueChatViewportSync);
-    window.visualViewport.addEventListener('scroll', queueChatViewportSync);
-  }
-  window.addEventListener('resize', queueChatViewportSync);
-
-  document.addEventListener('focusin', function(e) {
-    if (e.target && e.target.id === 'chatMessageInput') {
-      syncChatKeyboardLayout();
-      setTimeout(syncChatKeyboardLayout, 60);
-      setTimeout(syncChatKeyboardLayout, 180);
-      setTimeout(syncChatKeyboardLayout, 360);
-      setTimeout(syncChatKeyboardLayout, 600);
-    }
-  });
-
-  document.addEventListener('focusout', function(e) {
-    if (e.target && e.target.id === 'chatMessageInput') {
-      setTimeout(syncChatKeyboardLayout, 80);
-      setTimeout(syncChatKeyboardLayout, 260);
-    }
-  });
-
-  // 2. Clean Close (X) and Back (<-) Handlers
   function blurActiveField() {
     try {
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
     } catch (e) {}
+  }
+
+  var prevOpenChat = window.openChatInbox;
+  if (typeof prevOpenChat === 'function') {
+    window.openChatInbox = function() {
+      var res = prevOpenChat.apply(this, arguments);
+      var modal = document.getElementById('chatModal');
+      if (modal && modal.classList.contains('show')) {
+        modal.style.top = '';
+        modal.style.left = '';
+        modal.style.width = '';
+        modal.style.height = '';
+        modal.style.maxHeight = '';
+        document.documentElement.classList.add('jl-chat-open');
+        document.body.classList.add('jl-chat-open');
+      }
+      return res;
+    };
   }
 
   var prevCloseChat = window.closeChatModal;
@@ -17200,12 +16967,9 @@ body.jl-chat-open {
     activeConvId = null;
     var layout = document.getElementById('chatLayout');
     if (layout) layout.classList.remove('thread-open');
-    var modal = document.getElementById('chatModal');
-    if (modal) modal.classList.remove('kbd-open');
     if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
     if (typeof renderConversationsList === 'function') renderConversationsList();
     if (typeof renderActiveChatPane === 'function') renderActiveChatPane();
-    setTimeout(syncChatKeyboardLayout, 60);
   };
 
   var lastTapTs = 0;
