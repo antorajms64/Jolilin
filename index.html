@@ -18901,7 +18901,11 @@ body.jl-search-kbd-open .mobile-app-nav {
   gap: 12px !important;
   background: #F4F6F9 !important;
 }
-#formModal .form-section-card {
+#formModal .form-section-card,
+#formModal .form-opt-card {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
   padding: 15px 14px !important;
   border-radius: 16px !important;
   border: 1px solid #E5EBF1 !important;
@@ -18969,6 +18973,8 @@ body.jl-search-kbd-open .mobile-app-nav {
 /* Transparent Dashed Photo Upload Box */
 #formModal .photo-dropzone,
 #formModal .jl-transparent-photo-box {
+  position: relative !important;
+  overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
