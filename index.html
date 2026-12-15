@@ -19143,5 +19143,241 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
+<script id="jolilink-notification-alerts">
+(function() {
+  if (window.__jlNotifAlertsLoaded) return;
+  window.__jlNotifAlertsLoaded = true;
+
+  var seenMsgIds = new Set();
+  var seenNotifIds = new Set();
+  var baselineReady = false;
+  var audioCtx = null;
+
+  function playAlertTone() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function(){});
+      }
+      var now = audioCtx.currentTime;
+      [660, 880].forEach(function(freq, idx) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.2);
+      });
+    } catch (e) {}
+  }
+
+  function requestNotifPermissionOnce() {
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'default') {
+        Notification.requestPermission().catch(function(){});
+      }
+    } catch (e) {}
+  }
+
+  // Ask permission smoothly on first user tap when logged in
+  ['click', 'touchstart'].forEach(function(evt) {
+    document.addEventListener(evt, function onFirstTap() {
+      if (typeof currentUser !== 'undefined' && currentUser) {
+        requestNotifPermissionOnce();
+        document.removeEventListener(evt, onFirstTap, true);
+      }
+    }, { capture: true, passive: true });
+  });
+
+  function showSystemNotification(title, body, opts) {
+    opts = opts || {};
+    try {
+      if (navigator.vibrate) navigator.vibrate([140, 60, 140]);
+    } catch (e) {}
+    playAlertTone();
+
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      var payload = {
+        body: body || '',
+        icon: '/favicon.png',
+        badge: '/favicon.png',
+        tag: opts.tag || 'jolilink-alert',
+        renotify: true,
+        vibrate: [140, 60, 140],
+        data: {
+          url: opts.convId ? '/?open=chat&conv=' + encodeURIComponent(opts.convId) : '/?open=notifications',
+          convId: opts.convId || null,
+          notifId: opts.notifId || null,
+          kind: opts.kind || 'chat'
+        }
+      };
+
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(function(reg) {
+          if (reg && reg.showNotification) {
+            return reg.showNotification(title, payload);
+          }
+          new Notification(title, payload);
+        }).catch(function() {
+          try { new Notification(title, payload); } catch (e2) {}
+        });
+      } else {
+        var n = new Notification(title, payload);
+        n.onclick = function() {
+          try { window.focus(); } catch (e) {}
+          if (opts.convId && typeof openChatInbox === 'function') openChatInbox(opts.convId);
+          else if (typeof openNotificationsModal === 'function') openNotificationsModal('all');
+          n.close();
+        };
+      }
+    } catch (e) {}
+  }
+
+  function seedBaseline() {
+    try {
+      var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+      if (!me10) return;
+      if ((typeof chatMessages !== 'undefined' && Array.isArray(chatMessages))) {
+        chatMessages.forEach(function(m) {
+          if (m && m.id && m.receiverPhone10 === me10) seenMsgIds.add(m.id);
+        });
+      }
+      if ((typeof notificationsList !== 'undefined' && Array.isArray(notificationsList))) {
+        notificationsList.forEach(function(n) {
+          if (n && n.id && n.recipientPhone10 === me10) seenNotifIds.add(n.id);
+        });
+      }
+      baselineReady = true;
+    } catch (e) {}
+  }
+
+  function checkAndAlertNewItems(allowAlert) {
+    try {
+      if (typeof currentUser === 'undefined' || !currentUser) {
+        baselineReady = false;
+        seenMsgIds.clear();
+        seenNotifIds.clear();
+        return;
+      }
+      var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+      if (!me10) return;
+
+      if (!baselineReady) {
+        seedBaseline();
+        return;
+      }
+
+      var chatModalEl = document.getElementById('chatModal');
+      var chatOpen = !!(chatModalEl && chatModalEl.classList.contains('show'));
+      var alertedConvIds = new Set();
+
+      if ((typeof chatMessages !== 'undefined' && Array.isArray(chatMessages))) {
+        chatMessages.forEach(function(m) {
+          if (!m || !m.id || m.receiverPhone10 !== me10 || m.senderPhone10 === me10) return;
+          if (seenMsgIds.has(m.id)) return;
+          seenMsgIds.add(m.id);
+          if (!allowAlert || m.status === 'read') return;
+
+          var sameConvOpen = chatOpen && !document.hidden && (typeof activeConvId !== 'undefined') && activeConvId === m.convId;
+          if (sameConvOpen) return;
+
+          alertedConvIds.add(m.convId);
+          var senderName = m.senderName || 'JoliLink';
+          var text = (m.text || 'പുതിയ ജോലി മെസ്സേജ് വന്നിട്ടുണ്ട്').slice(0, 120);
+          var title = '💬 ' + senderName;
+          if (typeof toast === 'function') {
+            toast(title + ': ' + text);
+          }
+          showSystemNotification(title, text, {
+            tag: 'jolilink-msg-' + (m.convId || m.id),
+            convId: m.convId || null,
+            kind: 'chat'
+          });
+        });
+      }
+
+      if ((typeof notificationsList !== 'undefined' && Array.isArray(notificationsList))) {
+        notificationsList.forEach(function(n) {
+          if (!n || !n.id || n.recipientPhone10 !== me10) return;
+          if (seenNotifIds.has(n.id)) return;
+          seenNotifIds.add(n.id);
+          if (!allowAlert || n.isRead) return;
+          if (n.convId && alertedConvIds.has(n.convId)) return;
+
+          var title = n.title || 'JoliLink ജോലി അലേർട്ട്';
+          var body = (n.body || '').slice(0, 140);
+          showSystemNotification('🔔 ' + title, body, {
+            tag: 'jolilink-notif-' + n.id,
+            convId: n.convId || null,
+            notifId: n.id,
+            kind: n.convId ? 'chat' : 'notif'
+          });
+        });
+      }
+    } catch (e) {}
+  }
+
+  // Wrap syncPrivateMessagingFromCloud to detect fresh messages & notifications
+  if (typeof window.syncPrivateMessagingFromCloud === 'function') {
+    var origSync = window.syncPrivateMessagingFromCloud;
+    window.syncPrivateMessagingFromCloud = async function(showNewToast) {
+      var res = await origSync.apply(this, arguments);
+      checkAndAlertNewItems(!!showNewToast);
+      return res;
+    };
+  }
+
+  // Also detect cross-tab localStorage updates
+  window.addEventListener('storage', function() {
+    setTimeout(function() { checkAndAlertNewItems(true); }, 120);
+  });
+
+  // Handle notification click messages from Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', function(ev) {
+      var d = ev && ev.data;
+      if (!d || d.type !== 'JL_NOTIFICATION_CLICK') return;
+      if (d.convId && typeof openChatInbox === 'function') {
+        openChatInbox(d.convId);
+      } else if (typeof openNotificationsModal === 'function') {
+        openNotificationsModal('all');
+      }
+    });
+  }
+
+  // Handle ?open=chat&conv=... or ?open=notifications on cold launch
+  window.addEventListener('load', function() {
+    setTimeout(function() {
+      seedBaseline();
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var openTarget = params.get('open');
+        var conv = params.get('conv');
+        if (openTarget === 'chat' && typeof openChatInbox === 'function') {
+          openChatInbox(conv || null);
+        } else if (openTarget === 'notifications' && typeof openNotificationsModal === 'function') {
+          openNotificationsModal('all');
+        }
+      } catch (e) {}
+    }, 1200);
+  });
+
+  // Background check every 25s even when app/tab is minimized
+  setInterval(function() {
+    if (document.hidden && typeof currentUser !== 'undefined' && currentUser && typeof cloudReady !== 'undefined' && cloudReady && typeof window.syncPrivateMessagingFromCloud === 'function') {
+      window.syncPrivateMessagingFromCloud(true);
+    }
+  }, 25000);
+})();
+</script>
 </body>
 </html>
