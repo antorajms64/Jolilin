@@ -8073,25 +8073,20 @@ body,
         </div>
       </div>
 
-      <!-- Optional Extras (Photo + Qualification + Experience + WFH) Collapsed for 1-Minute Speed -->
-      <div class="form-section-card form-opt-card">
-        <button type="button" class="form-opt-toggle" id="formOptToggleBtn" aria-expanded="false" onclick="toggleFormOptionalFields()">
-          <span>
-            <strong>ഫോട്ടോ &amp; കൂടുതൽ വിവരങ്ങൾ ചേർക്കുക (Optional)</strong>
-            <small>ജോലി ഫോട്ടോ, വിദ്യാഭ്യാസം, പരിചയം, താമസസൗകര്യം, WFH</small>
-          </span>
-          <span class="clean-chevron" id="formOptArrow"></span>
-        </button>
+      <!-- Step 4: Always-Visible Optional Section (Transparent Photo Box + Qualification + Experience, No Stars) -->
+      <div class="form-section-card form-opt-card" id="jlOptionalDetailsSection">
+        <div class="form-sec-label" id="jlStep4OptionalTitle">4. ഫോട്ടോ, യോഗ്യത &amp; പരിചയം (Optional)</div>
 
-        <div class="form-opt-body" id="formOptBody">
+        <div class="form-opt-body show" id="formOptBody">
           <div class="form-grid">
-            <div class="fg full" style="margin-top:6px">
-              <label class="photo-dropzone" for="formPhoto" id="photoDropzoneLabel">
+            <div class="fg full">
+              <label for="formPhoto" id="jlPhotoFieldLabel">ജോലി ഫോട്ടോ (Optional)</label>
+              <label class="photo-dropzone jl-transparent-photo-box" for="formPhoto" id="photoDropzoneLabel">
                 <span class="photo-drop-ico" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 </span>
-                <span class="photo-drop-title">ജോലിയുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</span>
-                <span class="photo-drop-sub">ഗാലറിയിൽ നിന്നോ ക്യാമറയിൽ നിന്നോ ഫോട്ടോ ചേർക്കാം (JPG, PNG)</span>
+                <span class="photo-drop-title">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക</span>
+                <span class="photo-drop-sub">ഗാലറിയിൽ നിന്നോ ക്യാമറയിൽ നിന്നോ ചേർക്കാം (Optional)</span>
                 <input id="formPhoto" type="file" accept="image/*" onchange="previewPhoto(event)">
               </label>
               <div class="photo-preview" id="photoPreviewBox">
@@ -8100,68 +8095,58 @@ body,
               </div>
             </div>
 
-            <div class="fg">
-              <label for="formSalaryRange">ശമ്പള പരിധി (Optional)</label>
-              <select id="formSalaryRange">
-                <option value="">തിരഞ്ഞെടുക്കുക</option>
-                <option value="Below ₹10,000">Below ₹10,000</option>
-                <option value="₹10,000 - ₹15,000">₹10,000 - ₹15,000</option>
-                <option value="₹15,000 - ₹25,000">₹15,000 - ₹25,000</option>
-                <option value="₹25,000 - ₹40,000">₹25,000 - ₹40,000</option>
-                <option value="Above ₹40,000">Above ₹40,000</option>
-                <option value="Daily Wage (₹500 - ₹1,500/day)">Daily Wage (ദിവസക്കൂലി)</option>
-              </select>
-            </div>
-
-            <div class="fg">
-              <label for="formEducation">വിദ്യാഭ്യാസ യോഗ്യത</label>
-              <select id="formEducation">
-                <option value="Any">ഏതും (Any)</option>
-                <option value="Below 10th">പത്താം ക്ലാസ്സിൽ താഴെ</option>
-                <option value="SSLC / 10th">SSLC / 10th</option>
-                <option value="Plus Two / 12th">Plus Two / 12th</option>
-                <option value="ITI / Diploma">ITI / Diploma</option>
-                <option value="Degree / Graduate">Degree / Graduate</option>
-                <option value="PG / Professional">PG / Professional</option>
-              </select>
-            </div>
-
-            <div class="fg">
-              <label for="formExperience">പരിചയം (Experience)</label>
-              <select id="formExperience">
-                <option value="Any">നിർബന്ധമില്ല (Any)</option>
-                <option value="Fresher">Fresher (ഫ്രഷർ)</option>
-                <option value="0 - 1 Year">0 - 1 വർഷം</option>
-                <option value="1 - 3 Years">1 - 3 വർഷം</option>
-                <option value="3 - 5 Years">3 - 5 വർഷം</option>
-                <option value="5+ Years">5+ വർഷം</option>
-              </select>
-            </div>
-
-            <div class="fg">
-              <label for="formGender">ലിംഗഭേദം</label>
-              <select id="formGender">
-                <option value="Any">ആർക്കും (Any)</option>
-                <option value="Male">പുരുഷൻ (Male)</option>
-                <option value="Female">സ്ത്രീ (Female)</option>
-              </select>
-            </div>
-
-            <div class="fg">
-              <label for="formAccommodation">താമസസൗകര്യം</label>
-              <select id="formAccommodation">
-                <option value="No">ഇല്ല (No)</option>
-                <option value="Yes">ലഭ്യമാണ് (Yes)</option>
-              </select>
+            <div class="fg full">
+              <label for="formEducation" id="jlEduFieldLabel">വിദ്യാഭ്യാസ യോഗ്യത (Optional)</label>
+              <input type="text" id="formEducation" placeholder="ഉദാ: Plus Two, Degree, ITI, SSLC..." autocomplete="off">
             </div>
 
             <div class="fg full">
-              <label for="formWorkFromHome">വർക്ക് ഫ്രം ഹോം (WFH)</label>
-              <select id="formWorkFromHome">
-                <option value="No">ഓൺ-സൈറ്റ് / നേരിട്ടുള്ള ജോലി</option>
-                <option value="Yes">Work From Home ലഭ്യമാണ്</option>
-              </select>
+              <label for="formExperience" id="jlExpFieldLabel">പരിചയം / Experience (Optional)</label>
+              <input type="text" id="formExperience" placeholder="ഉദാ: 2 വർഷം, Fresher..." autocomplete="off">
             </div>
+
+            <details class="fg full jl-more-extra-details">
+              <summary id="jlMoreExtraSummary">കൂടുതൽ ഓപ്ഷനുകൾ (താമസസൗകര്യം, WFH, ലിംഗഭേദം)</summary>
+              <div class="form-grid" style="margin-top:10px">
+                <div class="fg">
+                  <label for="formSalaryRange">ശമ്പള പരിധി (Optional)</label>
+                  <select id="formSalaryRange">
+                    <option value="">തിരഞ്ഞെടുക്കുക</option>
+                    <option value="Below ₹10,000">Below ₹10,000</option>
+                    <option value="₹10,000 - ₹15,000">₹10,000 - ₹15,000</option>
+                    <option value="₹15,000 - ₹25,000">₹15,000 - ₹25,000</option>
+                    <option value="₹25,000 - ₹40,000">₹25,000 - ₹40,000</option>
+                    <option value="Above ₹40,000">Above ₹40,000</option>
+                    <option value="Daily Wage (₹500 - ₹1,500/day)">Daily Wage (ദിവസക്കൂലി)</option>
+                  </select>
+                </div>
+
+                <div class="fg">
+                  <label for="formGender">ലിംഗഭേദം</label>
+                  <select id="formGender">
+                    <option value="Any">ആർക്കും (Any)</option>
+                    <option value="Male">പുരുഷൻ (Male)</option>
+                    <option value="Female">സ്ത്രീ (Female)</option>
+                  </select>
+                </div>
+
+                <div class="fg">
+                  <label for="formAccommodation">താമസസൗകര്യം</label>
+                  <select id="formAccommodation">
+                    <option value="No">ഇല്ല (No)</option>
+                    <option value="Yes">ലഭ്യമാണ് (Yes)</option>
+                  </select>
+                </div>
+
+                <div class="fg">
+                  <label for="formWorkFromHome">വർക്ക് ഫ്രം ഹോം (WFH)</label>
+                  <select id="formWorkFromHome">
+                    <option value="No">ഓൺ-സൈറ്റ് / നേരിട്ടുള്ള ജോലി</option>
+                    <option value="Yes">Work From Home ലഭ്യമാണ്</option>
+                  </select>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -18981,20 +18966,48 @@ body.jl-search-kbd-open .mobile-app-nav {
 #formModal .form-opt-body.jl-collapsed {
   display: none !important;
 }
-/* Premium Photo Upload Dropzone */
-#formModal .photo-dropzone {
+/* Transparent Dashed Photo Upload Box */
+#formModal .photo-dropzone,
+#formModal .jl-transparent-photo-box {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px !important;
-  padding: 16px 14px !important;
-  border: 1.5px dashed #CBD5E1 !important;
-  border-radius: 14px !important;
-  background: #F8FAFC !important;
+  gap: 6px !important;
+  min-height: 112px !important;
+  padding: 18px 14px !important;
+  border: 2px dashed #94A3B8 !important;
+  border-radius: 16px !important;
+  background: transparent !important;
   text-align: center !important;
   cursor: pointer !important;
   transition: border-color .15s ease, background .15s ease !important;
+}
+#formModal .jl-more-extra-details {
+  margin-top: 4px !important;
+  padding-top: 10px !important;
+  border-top: 1px dashed #E2E8F0 !important;
+}
+#formModal .jl-more-extra-details summary {
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  color: #475569 !important;
+  cursor: pointer !important;
+  list-style: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+#formModal .jl-more-extra-details summary::-webkit-details-marker {
+  display: none !important;
+}
+#formModal .jl-more-extra-details summary::after {
+  content: '▾';
+  font-size: 13px;
+  color: #64748B;
+}
+#formModal .jl-more-extra-details[open] summary::after {
+  content: '▴';
 }
 #formModal .photo-dropzone:hover,
 #formModal .photo-dropzone:active {
@@ -19046,20 +19059,16 @@ body.jl-search-kbd-open .mobile-app-nav {
   var optArrow = document.getElementById('formOptArrow');
   if (!formModal) return;
 
-  // Keep Optional Details (Job Photo, Education, Experience) cleanly visible by default, still toggleable
+  // Always keep Step 4 (Transparent Photo Upload, Qualification, Experience) visible when scrolling
   if (optBody) {
     optBody.classList.add('show');
     optBody.classList.remove('jl-collapsed');
   }
-  if (optBtn) optBtn.setAttribute('aria-expanded', 'true');
-  if (optArrow) optArrow.classList.add('open');
-
   window.toggleFormOptionalFields = function() {
-    if (!optBody) return;
-    var isCollapsed = optBody.classList.toggle('jl-collapsed');
-    optBody.classList.toggle('show', !isCollapsed);
-    if (optBtn) optBtn.setAttribute('aria-expanded', String(!isCollapsed));
-    if (optArrow) optArrow.classList.toggle('open', !isCollapsed);
+    if (optBody) {
+      optBody.classList.add('show');
+      optBody.classList.remove('jl-collapsed');
+    }
   };
 
   // Reliable focusin/focusout keyboard handling on all mobile browsers (Android Chrome/Brave & iOS Safari)
@@ -19092,18 +19101,20 @@ body.jl-search-kbd-open .mobile-app-nav {
   var prevApplyLang2 = window.applyLanguageUI;
   function syncOptSectionLabels() {
     var en = typeof getJoliLang === 'function' && getJoliLang() === 'en';
-    var strongEl = document.querySelector('#formOptToggleBtn strong');
-    var smallEl = document.querySelector('#formOptToggleBtn small');
-    if (strongEl) {
-      strongEl.textContent = en
-        ? '4. Job Photo, Education & Experience (Optional)'
-        : '4. ജോലി ഫോട്ടോ, വിദ്യാഭ്യാസം & പരിചയം (Optional)';
-    }
-    if (smallEl) {
-      smallEl.textContent = en
-        ? 'Add photo, qualification, experience, accommodation or WFH if needed'
-        : 'ആവശ്യമെങ്കിൽ ഫോട്ടോ, യോഗ്യത, പരിചയം എന്നിവ ചേർക്കാം';
-    }
+    var t4 = document.getElementById('jlStep4OptionalTitle');
+    if (t4) t4.textContent = en ? '4. Photo, Qualification & Experience (Optional)' : '4. ഫോട്ടോ, യോഗ്യത & പരിചയം (Optional)';
+    var pLbl = document.getElementById('jlPhotoFieldLabel');
+    if (pLbl) pLbl.textContent = en ? 'Job Photo (Optional)' : 'ജോലി ഫോട്ടോ (Optional)';
+    var eLbl = document.getElementById('jlEduFieldLabel');
+    if (eLbl) eLbl.textContent = en ? 'Qualification (Optional)' : 'വിദ്യാഭ്യാസ യോഗ്യത (Optional)';
+    var xLbl = document.getElementById('jlExpFieldLabel');
+    if (xLbl) xLbl.textContent = en ? 'Experience (Optional)' : 'പരിചയം (Optional)';
+    var eduInp = document.getElementById('formEducation');
+    if (eduInp) eduInp.placeholder = en ? 'e.g. Plus Two, Degree, ITI, SSLC (Optional)' : 'ഉദാ: Plus Two, Degree, ITI, SSLC...';
+    var expInp = document.getElementById('formExperience');
+    if (expInp) expInp.placeholder = en ? 'e.g. 2 Years, Fresher (Optional)' : 'ഉദാ: 2 വർഷം, Fresher...';
+    var moreSum = document.getElementById('jlMoreExtraSummary');
+    if (moreSum) moreSum.textContent = en ? 'More optional details (Accommodation, WFH, Gender)' : 'കൂടുതൽ ഓപ്ഷനുകൾ (താമസസൗകര്യം, WFH, ലിംഗഭേദം)';
   }
   if (typeof prevApplyLang2 === 'function') {
     window.applyLanguageUI = function() {
