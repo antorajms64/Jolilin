@@ -33,7 +33,7 @@
   }
 })();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -10181,18 +10181,17 @@ function renderActiveChatPane() {
   const canSend = !blockedAny && conv.chatStatus === 'active';
 
   pane.innerHTML = `
-    <div class="chat-thread-head">
+    <div class="chat-thread-head olx-chat-head">
       <div class="chat-peer-info">
-        <button type="button" class="chat-back-btn" onclick="backToInboxList()">←</button>
-        <div class="conv-avatar" style="width:36px;height:36px;font-size:15px">${escapeHtml(initial)}</div>
+        <button type="button" class="chat-back-btn olx-back-btn" aria-label="തിരികെ" onclick="backToInboxList()">←</button>
+        <div class="conv-avatar olx-avatar">${escapeHtml(initial)}</div>
         <div class="chat-peer-text">
           <div class="chat-peer-name">${escapeHtml(peer.name)}</div>
-          <div class="chat-peer-sub">💼 ${escapeHtml(conv.adJob)} · 📍 ${escapeHtml(conv.adDistrict)}</div>
         </div>
       </div>
       <div class="chat-head-actions">
         ${phoneBtnHtml}
-        <button type="button" class="chat-more-btn" aria-label="കൂടുതൽ ഓപ്ഷനുകൾ" onclick="toggleChatMoreMenu(event)">⋮</button>
+        <button type="button" class="chat-more-btn olx-more-btn" aria-label="കൂടുതൽ ഓപ്ഷനുകൾ" onclick="toggleChatMoreMenu(event)">⋮</button>
         <div class="chat-more-menu" id="chatMoreMenu">
           ${peerHasMyPhone ? `<button type="button" class="chat-more-item" onclick="closeChatMoreMenu();revokePhoneAccess('${escapeHtml(peerInPhoneReq.id)}')">🔒 Revoke Phone Access</button>` : ''}
           ${iBlocked
@@ -10202,11 +10201,15 @@ function renderActiveChatPane() {
         </div>
       </div>
     </div>
+    <div class="olx-job-strip">
+      <span class="olx-job-strip-title">${escapeHtml(conv.adJob || 'ജോലി')}</span>
+      <span class="olx-job-strip-loc">${escapeHtml(conv.adDistrict || '')}</span>
+    </div>
     ${bannersHtml ? `<div class="chat-banners">${bannersHtml}</div>` : ''}
-    <div class="chat-messages" id="chatMessagesScroll">${msgsHtml}</div>
-    <form class="chat-composer" onsubmit="sendChatMessage(event)">
+    <div class="chat-messages olx-chat-messages" id="chatMessagesScroll">${msgsHtml}</div>
+    <form class="chat-composer olx-chat-composer" onsubmit="sendChatMessage(event)">
       <input id="chatMessageInput" type="text" maxlength="800" autocomplete="off" ${canSend ? '' : 'disabled'} placeholder="${canSend ? 'മെസ്സേജ് ടൈപ്പ് ചെയ്യുക...' : 'ഇപ്പോൾ മെസ്സേജ് അയക്കാൻ കഴിയില്ല'}">
-      <button type="submit" onpointerdown="event.preventDefault()" class="btn btn-seeker btn-sm" ${canSend ? '' : 'disabled'} style="padding:11px 16px">അയക്കുക ➤</button>
+      <button type="submit" onpointerdown="event.preventDefault()" class="olx-send-btn" ${canSend ? '' : 'disabled'} aria-label="അയക്കുക">➤</button>
     </form>
   `;
 
@@ -14687,10 +14690,13 @@ setInterval(() => {
 
 
 <style id="jolilink-chat-keypad-fix">
-/* Simple, reliable full-screen #chatModal (no JS height shrinking) */
+/* =========================================================================
+   OLX-STYLE FULL-SCREEN CHAT UI (Clean Top Bar + Job Strip + Pinned Composer)
+   ========================================================================= */
 html.jl-chat-open,
 body.jl-chat-open {
   overflow: hidden !important;
+  overscroll-behavior: none !important;
 }
 #chatModal.show {
   position: fixed !important;
@@ -14701,8 +14707,7 @@ body.jl-chat-open {
   bottom: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  height: 100dvh !important;
-  max-height: 100dvh !important;
+  max-height: 100% !important;
   align-items: stretch !important;
   justify-content: center !important;
   padding: 0 !important;
@@ -14710,7 +14715,8 @@ body.jl-chat-open {
   overflow: hidden !important;
   animation: none !important;
   transform: none !important;
-  z-index: 90 !important;
+  z-index: 95 !important;
+  background: #ffffff !important;
 }
 #chatModal .chat-modal-card {
   width: min(940px, 100%) !important;
@@ -14737,16 +14743,14 @@ body.jl-chat-open {
   flex: 0 0 auto !important;
   position: relative !important;
   z-index: 30 !important;
+  padding: 10px 14px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e5e7eb !important;
 }
-#chatModal .chat-layout {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  height: 100% !important;
-  overflow: hidden !important;
-}
+/* On mobile, hide the outer "JoliLink Private Chat" bar when inside a thread so OLX single-header shows cleanly */
 @media (max-width: 740px) {
-  #chatModal.show {
-    background: #ffffff !important;
+  #chatModal.jl-in-thread .chat-modal-header {
+    display: none !important;
   }
   #chatModal .chat-layout {
     display: flex !important;
@@ -14764,6 +14768,12 @@ body.jl-chat-open {
     display: none !important;
   }
 }
+#chatModal .chat-layout {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
 #chatModal .chat-main {
   flex: 1 1 0% !important;
   min-height: 0 !important;
@@ -14771,31 +14781,173 @@ body.jl-chat-open {
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
+  background: #f5f7f9 !important;
 }
-#chatModal .chat-thread-head,
+
+/* OLX Top Header Bar inside Chat Thread */
+#chatModal .olx-chat-head {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  min-height: 56px !important;
+}
+#chatModal .olx-chat-head .chat-peer-info {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#chatModal .olx-back-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #111827 !important;
+  font-size: 22px !important;
+  font-weight: 900 !important;
+  border-radius: 50% !important;
+}
+#chatModal .olx-back-btn:active {
+  background: #f3f4f6 !important;
+}
+#chatModal .olx-avatar {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  font-size: 15px !important;
+  flex-shrink: 0 !important;
+}
+#chatModal .olx-chat-head .chat-peer-name {
+  font-size: 15.5px !important;
+  font-weight: 800 !important;
+  color: #111827 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#chatModal .olx-chat-head .chat-head-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+#chatModal .olx-chat-head .btn-req,
+#chatModal .olx-chat-head .btn-employer,
+#chatModal .olx-chat-head .btn-pending {
+  padding: 6px 11px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
+}
+#chatModal .olx-more-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #111827 !important;
+  font-size: 20px !important;
+  border-radius: 50% !important;
+}
+
+/* OLX Job Title Sub-Strip */
+.olx-job-strip {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 7px 14px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #374151 !important;
+}
+.olx-job-strip-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #111827;
+  font-weight: 800;
+}
+.olx-job-strip-loc {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
 #chatModal .chat-banners {
   flex: 0 0 auto !important;
   position: relative !important;
   z-index: 25 !important;
 }
-#chatModal .chat-messages {
+
+/* OLX Messages Area */
+#chatModal .olx-chat-messages {
   flex: 1 1 0% !important;
   min-height: 0 !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
   touch-action: pan-y !important;
+  padding: 12px 12px 10px !important;
+  background: #f5f7f9 !important;
 }
-#chatModal .chat-composer {
+
+/* OLX Bottom Composer Bar */
+#chatModal .olx-chat-composer {
   flex: 0 0 auto !important;
   position: relative !important;
-  z-index: 25 !important;
-  padding: 9px 10px calc(9px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 30 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   background: #ffffff !important;
   border-top: 1px solid #e5e7eb !important;
 }
-#chatMessageInput {
+#chatModal .olx-chat-composer input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
   font-size: 16px !important;
+  padding: 10px 14px !important;
+  border-radius: 22px !important;
+  background: #f3f4f6 !important;
+  border: 1px solid #e5e7eb !important;
+  color: #111827 !important;
+}
+#chatModal .olx-chat-composer input:focus {
+  background: #ffffff !important;
+  border-color: #e23744 !important;
+}
+.olx-send-btn {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, #e23744 0%, #cb202d 100%) !important;
+  color: #ffffff !important;
+  font-size: 17px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 3px 10px rgba(226, 55, 68, 0.28) !important;
 }
 </style>
 
@@ -16958,6 +17110,16 @@ body.jl-chat-open {
     if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
   };
 
+  var prevSelectConv = window.selectConversation;
+  if (typeof prevSelectConv === 'function') {
+    window.selectConversation = async function() {
+      var res = await prevSelectConv.apply(this, arguments);
+      var modal = document.getElementById('chatModal');
+      if (modal) modal.classList.add('jl-in-thread');
+      return res;
+    };
+  }
+
   var prevBackInbox = window.backToInboxList;
   window.backToInboxList = function() {
     blurActiveField();
@@ -16967,6 +17129,8 @@ body.jl-chat-open {
     activeConvId = null;
     var layout = document.getElementById('chatLayout');
     if (layout) layout.classList.remove('thread-open');
+    var modal = document.getElementById('chatModal');
+    if (modal) modal.classList.remove('jl-in-thread');
     if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
     if (typeof renderConversationsList === 'function') renderConversationsList();
     if (typeof renderActiveChatPane === 'function') renderActiveChatPane();
