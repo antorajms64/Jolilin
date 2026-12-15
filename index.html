@@ -6650,144 +6650,228 @@ body,
 }
 </style>
 <style id="jolilink-card-design-exact">
-/* Exact Crisp Job Ad Card Layout Matching Screenshot */
+/* Premium Horizontal Full-Width Job Ad Card Design */
 .tv-job-card{
   background:#FFFFFF !important;
-  border:1px solid #E5E7EB !important;
+  border:1px solid #E6ECF2 !important;
   border-left:4px solid #E23744 !important;
-  border-radius:18px !important;
-  box-shadow:0 4px 16px rgba(15, 23, 42, 0.05) !important;
-  padding:15px 16px !important;
+  border-radius:20px !important;
+  box-shadow:0 8px 24px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  padding:16px !important;
   display:flex !important;
   flex-direction:column !important;
-  gap:10px !important;
+  gap:11px !important;
+  transition:transform .18s ease, box-shadow .18s ease !important;
+}
+.tv-job-card:hover{
+  transform:translateY(-1px) !important;
+  box-shadow:0 12px 28px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
 }
 .tv-job-card.is-seeker{
-  border-left-color:#24963F !important;
+  border-left-color:#16A34A !important;
 }
 .tv-card-top-grid{
-  display:flex !important;
-  align-items:flex-start !important;
-  justify-content:space-between !important;
-  gap:12px !important;
+  display:grid !important;
+  grid-template-columns:minmax(0, 1fr) auto !important;
+  align-items:start !important;
+  gap:11px 12px !important;
 }
 .tv-card-main-info{
-  flex:1 !important;
+  grid-column:1 / 2 !important;
+  grid-row:1 / 2 !important;
   min-width:0 !important;
   display:flex !important;
   flex-direction:column !important;
-  gap:5px !important;
+  gap:7px !important;
 }
 .tv-card-cat{
-  font-size:12.5px !important;
+  display:inline-block !important;
+  width:fit-content !important;
+  max-width:100% !important;
+  padding:3px 9px !important;
+  border-radius:7px !important;
+  background:#FFF1F2 !important;
+  border:1px solid #FFE4E6 !important;
+  font-size:11.5px !important;
   font-weight:800 !important;
-  color:#E23744 !important;
+  color:#C81E2B !important;
   line-height:1.35 !important;
   margin:0 !important;
 }
+.tv-job-card.is-seeker .tv-card-cat{
+  background:#ECFDF5 !important;
+  border-color:#D1FAE5 !important;
+  color:#15803D !important;
+}
 .tv-card-title{
-  font-size:17.5px !important;
-  font-weight:900 !important;
-  color:#111827 !important;
-  line-height:1.32 !important;
+  font-size:16.5px !important;
+  font-weight:800 !important;
+  color:#0F172A !important;
+  line-height:1.38 !important;
+  letter-spacing:-0.01em !important;
   margin:0 !important;
+  word-break:normal !important;
+  overflow-wrap:break-word !important;
+}
+.tv-card-thumb-box{
+  grid-column:2 / 3 !important;
+  grid-row:1 / 2 !important;
+  width:68px !important;
+  height:68px !important;
+  border-radius:14px !important;
+  overflow:hidden !important;
+  flex-shrink:0 !important;
+  border:1px solid #E2E8F0 !important;
+  box-shadow:0 4px 12px rgba(15, 23, 42, 0.08) !important;
+  background:#F8FAFC !important;
+}
+.tv-card-thumb-box img{
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  display:block !important;
 }
 .tv-card-sal-col{
-  text-align:right !important;
-  flex-shrink:0 !important;
+  grid-column:1 / -1 !important;
+  grid-row:2 / 3 !important;
+  display:flex !important;
+  align-items:baseline !important;
+  justify-content:space-between !important;
+  flex-wrap:wrap !important;
+  gap:4px 10px !important;
+  text-align:left !important;
+  background:linear-gradient(135deg, #FFF5F6 0%, #FFF9FA 100%) !important;
+  border:1px solid #FDE2E5 !important;
+  border-radius:12px !important;
+  padding:9px 13px !important;
+}
+.tv-job-card.is-seeker .tv-card-sal-col{
+  background:linear-gradient(135deg, #F0FDF4 0%, #F7FEE7 100%) !important;
+  border-color:#BBF7D0 !important;
 }
 .tv-card-salary{
   font-family:"Plus Jakarta Sans","Anek Malayalam",sans-serif !important;
-  font-size:18px !important;
+  font-size:17.5px !important;
   font-weight:900 !important;
-  color:#E23744 !important;
-  line-height:1.2 !important;
+  color:#D92638 !important;
+  line-height:1.25 !important;
+  letter-spacing:-0.01em !important;
+}
+.tv-job-card.is-seeker .tv-card-salary{
+  color:#15803D !important;
 }
 .tv-card-sal-range{
   font-size:12px !important;
   font-weight:700 !important;
-  color:#6B7280 !important;
-  margin-top:2px !important;
+  color:#64748B !important;
+  margin-top:0 !important;
+  white-space:nowrap !important;
 }
 .tv-card-badges{
   display:flex !important;
   align-items:center !important;
   flex-wrap:wrap !important;
-  gap:7px !important;
-  margin-top:2px !important;
+  gap:6px !important;
+  margin-top:1px !important;
 }
 .tv-shift-badge{
   display:inline-flex !important;
   align-items:center !important;
-  padding:4px 11px !important;
+  white-space:nowrap !important;
+  padding:4px 10px !important;
   border-radius:999px !important;
-  font-size:12px !important;
+  font-size:11.5px !important;
   font-weight:800 !important;
   background:#16A34A !important;
   color:#FFFFFF !important;
   border:0 !important;
+  line-height:1.2 !important;
 }
 .tv-shift-badge.part{
-  background:#1C1C1C !important;
+  background:#1E293B !important;
   color:#FFFFFF !important;
 }
 .tv-verified-pill{
   display:inline-flex !important;
   align-items:center !important;
+  white-space:nowrap !important;
   gap:4px !important;
-  padding:3px 10px !important;
+  padding:3px 9px !important;
   border-radius:999px !important;
   font-size:11.5px !important;
   font-weight:800 !important;
   background:#ECFDF3 !important;
   color:#15803D !important;
   border:1px solid #86EFAC !important;
+  line-height:1.2 !important;
+}
+.tv-wfh-badge{
+  display:inline-flex !important;
+  align-items:center !important;
+  white-space:nowrap !important;
+  gap:4px !important;
+  padding:3px 9px !important;
+  border-radius:999px !important;
+  font-size:11.5px !important;
+  font-weight:800 !important;
+  background:#EFF6FF !important;
+  color:#1D4ED8 !important;
+  border:1px solid #BFDBFE !important;
+  line-height:1.2 !important;
 }
 .tv-meta-stack{
   display:flex !important;
   flex-direction:column !important;
-  gap:4px !important;
-  margin-top:3px !important;
+  gap:5px !important;
+  padding-top:9px !important;
+  margin-top:0 !important;
+  border-top:1px solid #F1F5F9 !important;
   font-size:13px !important;
   font-weight:700 !important;
-  color:#1F2937 !important;
+  color:#1E293B !important;
 }
 .tv-meta-line{
   display:flex !important;
-  align-items:center !important;
+  align-items:flex-start !important;
   gap:6px !important;
-  line-height:1.35 !important;
+  line-height:1.4 !important;
 }
 .tv-time-line{
   display:flex !important;
   align-items:center !important;
   gap:6px !important;
-  font-size:12.5px !important;
+  font-size:12px !important;
   font-weight:700 !important;
-  color:#6B7280 !important;
+  color:#64748B !important;
 }
 .tv-owner-strip{
   display:flex !important;
   align-items:center !important;
   gap:9px !important;
-  padding-top:6px !important;
-  font-size:13.5px !important;
+  padding-top:2px !important;
+  font-size:13px !important;
   font-weight:700 !important;
-  color:#374151 !important;
+  color:#334155 !important;
 }
 .tv-owner-circle{
   width:28px !important;
   height:28px !important;
   border-radius:50% !important;
-  background:#FEE2E2 !important;
-  color:#DC2626 !important;
+  background:linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%) !important;
+  color:#B91C1C !important;
+  border:1px solid #FCA5A5 !important;
   font-family:"Plus Jakarta Sans",sans-serif !important;
-  font-size:12.5px !important;
+  font-size:12px !important;
   font-weight:900 !important;
   display:inline-flex !important;
   align-items:center !important;
   justify-content:center !important;
   flex-shrink:0 !important;
+}
+.tv-job-card.is-seeker .tv-owner-circle{
+  background:linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%) !important;
+  color:#15803D !important;
+  border-color:#86EFAC !important;
 }
 .tv-card-btn-row{
   display:grid !important;
@@ -6797,44 +6881,49 @@ body,
 }
 .tv-card-btn-row .btn{
   width:100% !important;
+  min-height:42px !important;
   padding:10px 12px !important;
   font-size:13.5px !important;
   font-weight:800 !important;
-  border-radius:11px !important;
+  border-radius:12px !important;
+  letter-spacing:0.01em !important;
 }
 .tv-card-btn-row .btn-view-details{
-  background:#FFFFFF !important;
-  color:#111827 !important;
-  border:1.5px solid #D1D5DB !important;
+  background:#F8FAFC !important;
+  color:#0F172A !important;
+  border:1.5px solid #CBD5E1 !important;
   box-shadow:none !important;
 }
 .tv-card-btn-row .btn-view-details:hover{
-  background:#F9FAFB !important;
-  border-color:#9CA3AF !important;
-  color:#111827 !important;
+  background:#F1F5F9 !important;
+  border-color:#94A3B8 !important;
+  color:#0F172A !important;
 }
 .tv-card-btn-row .btn-contact-crimson{
-  background:#E23744 !important;
+  background:linear-gradient(135deg, #E23744 0%, #C81E2B 100%) !important;
   color:#FFFFFF !important;
   border:0 !important;
-  box-shadow:0 4px 12px rgba(226, 55, 68, 0.24) !important;
+  box-shadow:0 4px 14px rgba(226, 55, 68, 0.28) !important;
 }
 .tv-card-btn-row .btn-contact-crimson:hover{
-  background:#CB202D !important;
+  background:linear-gradient(135deg, #D12635 0%, #B41724 100%) !important;
 }
-.tv-card-thumb-box{
-  width:72px !important;
-  height:72px !important;
-  border-radius:12px !important;
-  overflow:hidden !important;
-  flex-shrink:0 !important;
-  border:1px solid #E5E7EB !important;
-}
-.tv-card-thumb-box img{
-  width:100% !important;
-  height:100% !important;
-  object-fit:cover !important;
-  display:block !important;
+@media(max-width:480px){
+  .tv-job-card{
+    padding:14px !important;
+    border-radius:18px !important;
+  }
+  .tv-card-thumb-box{
+    width:62px !important;
+    height:62px !important;
+    border-radius:12px !important;
+  }
+  .tv-card-title{
+    font-size:15.5px !important;
+  }
+  .tv-card-salary{
+    font-size:16.5px !important;
+  }
 }
 </style>
 <style id="jolilink-mobile-screen-fit-fix">
@@ -8836,22 +8925,44 @@ function openJobDetailsModal(adId) {
   const box = document.getElementById('jobDetailsContent');
   if (!ad || !box) return;
 
-  const roleLabel = ad.role === 'seeker' ? 'ജോലി ആവശ്യം ഉള്ളവർ' : 'ജോലിക്കാരെ ആവശ്യം ഉള്ളവർ';
-  const rows = [
-    ['സ്റ്റാറ്റസ്', ad.verified !== false ? '✓ Verified Job (പരിശോധിച്ച ജോലി)' : 'Active'],
+  const isEn = typeof getJoliLang === 'function' && getJoliLang() === 'en';
+  const tx = (v) => isEn
+    ? (typeof jlToEn === 'function' ? jlToEn(v) : String(v || ''))
+    : (typeof jlToMl === 'function' ? jlToMl(v) : String(v || ''));
+  const roleLabel = isEn
+    ? (ad.role === 'seeker' ? 'Job Seeker' : 'Hiring Staff')
+    : (ad.role === 'seeker' ? 'ജോലി ആവശ്യം ഉള്ളവർ' : 'ജോലിക്കാരെ ആവശ്യം ഉള്ളവർ');
+  const rows = isEn ? [
+    ['Status', ad.verified !== false ? '✓ Verified Job' : 'Active'],
+    ['Category', roleLabel],
+    ['Main Category', tx(ad.mainCategory) || '—'],
+    ['Job / Subcategory', tx(ad.job) || '—'],
+    ['Salary', tx(ad.salary) || '—'],
+    ['Salary Range', tx(ad.salaryRange) || '—'],
+    ['District', tx(ad.district) || '—'],
+    ['Panchayat / Municipality', tx(ad.village) || '—'],
+    ['Work Shift', tx(ad.shift) || '—'],
+    ['Education', (ad.education && ad.education !== 'Any') ? tx(ad.education) : 'Any'],
+    ['Experience', (ad.experience && ad.experience !== 'Any') ? tx(ad.experience) : 'Any'],
+    ['Gender', (ad.gender && ad.gender !== 'Any') ? tx(ad.gender) : 'Any'],
+    ['Accommodation', ad.accommodation === 'Yes' ? 'Available' : 'No'],
+    ['Work From Home', ad.workFromHome === 'Yes' ? 'Available' : 'On-site'],
+    ['Posted By', ad.ownerName || '—']
+  ] : [
+    ['സ്റ്റാറ്റസ്', ad.verified !== false ? '✓ പരിശോധിച്ച ജോലി' : 'സജീവം'],
     ['വിഭാഗം', roleLabel],
-    ['പ്രധാന വിഭാഗം', ad.mainCategory || '—'],
-    ['ജോലി / ഉപവിഭാഗം', ad.job || '—'],
-    ['ശമ്പളം', ad.salary || '—'],
-    ['ശമ്പള പരിധി', ad.salaryRange || '—'],
-    ['ജില്ല', ad.district || '—'],
-    ['പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി', ad.village || '—'],
-    ['ജോലി സമയം', ad.shift || '—'],
-    ['വിദ്യാഭ്യാസം', (ad.education && ad.education !== 'Any') ? ad.education : 'ഏതും (Any)'],
-    ['പരിചയം', (ad.experience && ad.experience !== 'Any') ? ad.experience : 'നിർബന്ധമില്ല (Any)'],
-    ['ലിംഗഭേദം', (ad.gender && ad.gender !== 'Any') ? ad.gender : 'ആർക്കും (Any)'],
-    ['താമസസൗകര്യം', ad.accommodation === 'Yes' ? 'ലഭ്യമാണ് (Yes)' : 'ഇല്ല (No)'],
-    ['വർക്ക് ഫ്രം ഹോം', ad.workFromHome === 'Yes' ? 'ലഭ്യമാണ് (Yes)' : 'ഓൺ-സൈറ്റ് (No)'],
+    ['പ്രധാന വിഭാഗം', tx(ad.mainCategory) || '—'],
+    ['ജോലി / ഉപവിഭാഗം', tx(ad.job) || '—'],
+    ['ശമ്പളം', tx(ad.salary) || '—'],
+    ['ശമ്പള പരിധി', tx(ad.salaryRange) || '—'],
+    ['ജില്ല', tx(ad.district) || '—'],
+    ['പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി', tx(ad.village) || '—'],
+    ['ജോലി സമയം', tx(ad.shift) || '—'],
+    ['വിദ്യാഭ്യാസം', (ad.education && ad.education !== 'Any') ? tx(ad.education) : 'ഏതും'],
+    ['പരിചയം', (ad.experience && ad.experience !== 'Any') ? tx(ad.experience) : 'നിർബന്ധമില്ല'],
+    ['ലിംഗഭേദം', (ad.gender && ad.gender !== 'Any') ? tx(ad.gender) : 'ആർക്കും'],
+    ['താമസസൗകര്യം', ad.accommodation === 'Yes' ? 'ലഭ്യമാണ്' : 'ഇല്ല'],
+    ['വർക്ക് ഫ്രം ഹോം', ad.workFromHome === 'Yes' ? 'ലഭ്യമാണ്' : 'ഓൺ-സൈറ്റ്'],
     ['പേര്', ad.ownerName || '—']
   ];
 
@@ -8967,16 +9078,17 @@ function lastTenDigits(p) {
 }
 
 function formatAdTime(iso) {
-  if (!iso) return 'ഇപ്പോൾ';
+  const isEn = typeof getJoliLang === 'function' && getJoliLang() === 'en';
+  if (!iso) return isEn ? 'Just now' : 'ഇപ്പോൾ';
   const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return String(iso);
+  if (Number.isNaN(dt.getTime())) return (isEn && typeof jlToEn === 'function') ? jlToEn(iso) : String(iso);
   const diffMin = Math.floor((Date.now() - dt.getTime()) / 60000);
-  if (diffMin < 2) return 'ഇപ്പോൾ';
-  if (diffMin < 60) return `${diffMin} മിനിറ്റ് മുമ്പ്`;
+  if (diffMin < 2) return isEn ? 'Just now' : 'ഇപ്പോൾ';
+  if (diffMin < 60) return isEn ? `${diffMin} min ago` : `${diffMin} മിനിറ്റ് മുമ്പ്`;
   const today = new Date();
-  if (dt.toDateString() === today.toDateString()) return 'ഇന്ന്';
+  if (dt.toDateString() === today.toDateString()) return isEn ? 'Today' : 'ഇന്ന്';
   const yesterday = new Date(Date.now() - 86400000);
-  if (dt.toDateString() === yesterday.toDateString()) return 'ഇന്നലെ';
+  if (dt.toDateString() === yesterday.toDateString()) return isEn ? 'Yesterday' : 'ഇന്നലെ';
   return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
@@ -14965,6 +15077,135 @@ body.jl-chat-open {
     return currentLang;
   };
 
+  var DISTRICT_ML_TO_EN = {
+    'തിരുവനന്തപുരം': 'Thiruvananthapuram',
+    'കൊല്ലം': 'Kollam',
+    'പത്തനംതിട്ട': 'Pathanamthitta',
+    'ആലപ്പുഴ': 'Alappuzha',
+    'കോട്ടയം': 'Kottayam',
+    'ഇടുക്കി': 'Idukki',
+    'എറണാകുളം': 'Ernakulam',
+    'തൃശ്ശൂർ': 'Thrissur',
+    'തൃശൂർ': 'Thrissur',
+    'പാലക്കാട്': 'Palakkad',
+    'മലപ്പുറം': 'Malappuram',
+    'കോഴിക്കോട്': 'Kozhikode',
+    'വയനാട്': 'Wayanad',
+    'കണ്ണൂർ': 'Kannur',
+    'കാസർഗോഡ്': 'Kasaragod'
+  };
+
+  window.jlToEn = function(text) {
+    if (text === null || text === undefined) return '';
+    var s = String(text).trim();
+    if (!s) return '';
+    if (DISTRICT_ML_TO_EN[s]) return DISTRICT_ML_TO_EN[s];
+
+    // If bilingual with '|' or '·' where left side has English and right side has Malayalam, keep English side
+    if (/[A-Za-z]/.test(s) && /[ഀ-ൿ]/.test(s)) {
+      if (s.indexOf('|') !== -1) {
+        var pipeParts = s.split('|').map(function(p) { return p.trim(); }).filter(function(p) { return p && !/[ഀ-ൿ]/.test(p); });
+        if (pipeParts.length) s = pipeParts.join(' | ');
+      }
+      // Remove parenthetical Malayalam translations like "(കാർ / പേഴ്സണൽ ഡ്രൈവർ)"
+      s = s.replace(/\s*\([^()]*[ഀ-ൿ][^()]*\)/g, '').trim();
+    }
+
+    // Replace known Kerala district names & local body labels
+    Object.keys(DISTRICT_ML_TO_EN).forEach(function(mlDist) {
+      if (s.indexOf(mlDist) !== -1) {
+        s = s.split(mlDist).join(DISTRICT_ML_TO_EN[mlDist]);
+      }
+    });
+
+    s = s
+      .replace(/\(കോർപ്പറേഷൻ\)/g, '(Corporation)')
+      .replace(/\(മുനിസിപ്പാലിറ്റി\)/g, '(Municipality)')
+      .replace(/\(പഞ്ചായത്ത്\)/g, '(Panchayat)')
+      .replace(/\/\s*മാസം/g, '/ month')
+      .replace(/\/\s*ദിവസം/g, '/ day')
+      .replace(/\/\s*ആഴ്ച/g, '/ week')
+      .replace(/\/\s*മണിക്കൂർ/g, '/ hour')
+      .replace(/മാസം/g, 'month')
+      .replace(/ദിവസം മുമ്പ്/g, 'days ago')
+      .replace(/മണിക്കൂർ മുമ്പ്/g, 'hr ago')
+      .replace(/മിനിറ്റ് മുമ്പ്/g, 'min ago')
+      .replace(/ദിവസം/g, 'day')
+      .replace(/ഇപ്പോൾ/g, 'Just now')
+      .replace(/ഇന്ന്/g, 'Today')
+      .replace(/ഇന്നലെ/g, 'Yesterday');
+
+    return s.replace(/\s{2,}/g, ' ').trim();
+  };
+
+  var DISTRICT_EN_TO_ML = {
+    'Thiruvananthapuram': 'തിരുവനന്തപുരം',
+    'Kollam': 'കൊല്ലം',
+    'Pathanamthitta': 'പത്തനംതിട്ട',
+    'Alappuzha': 'ആലപ്പുഴ',
+    'Kottayam': 'കോട്ടയം',
+    'Idukki': 'ഇടുക്കി',
+    'Ernakulam': 'എറണാകുളം',
+    'Thrissur': 'തൃശ്ശൂർ',
+    'Palakkad': 'പാലക്കാട്',
+    'Malappuram': 'മലപ്പുറം',
+    'Kozhikode': 'കോഴിക്കോട്',
+    'Wayanad': 'വയനാട്',
+    'Kannur': 'കണ്ണൂർ',
+    'Kasaragod': 'കാസർഗോഡ്'
+  };
+
+  window.jlToMl = function(text) {
+    if (text === null || text === undefined) return '';
+    var s = String(text).trim();
+    if (!s) return '';
+    if (DISTRICT_EN_TO_ML[s]) return DISTRICT_EN_TO_ML[s];
+
+    // If bilingual with '|' where one side has Malayalam, keep only the Malayalam side
+    if (/[A-Za-z]/.test(s) && /[ഀ-ൿ]/.test(s)) {
+      if (s.indexOf('|') !== -1) {
+        var mlPipeParts = s.split('|').map(function(p) { return p.trim(); }).filter(function(p) { return /[ഀ-ൿ]/.test(p); });
+        if (mlPipeParts.length) s = mlPipeParts.join(' | ');
+      }
+      // If formatted like "English Role (മലയാളം റോൾ)", extract the Malayalam part inside parentheses
+      var parenMatch = s.match(/^\s*[A-Za-z0-9\s\/&.,+\-]+?\s*\(([^()]*[ഀ-ൿ][^()]*)\)\s*$/);
+      if (parenMatch && parenMatch[1]) {
+        s = parenMatch[1].trim();
+      } else {
+        // Or if formatted like "മലയാളം (English)", remove English parenthetical
+        s = s.replace(/\s*\([A-Za-z0-9\s\/&.,+\-]+\)/g, '').trim();
+      }
+    }
+
+    Object.keys(DISTRICT_EN_TO_ML).forEach(function(enDist) {
+      var re = new RegExp('\b' + enDist + '\b', 'gi');
+      if (re.test(s)) s = s.replace(re, DISTRICT_EN_TO_ML[enDist]);
+    });
+
+    s = s
+      .replace(/\(Corporation\)/gi, '(കോർപ്പറേഷൻ)')
+      .replace(/\(Municipality\)/gi, '(മുനിസിപ്പാലിറ്റി)')
+      .replace(/\(Panchayat\)/gi, '(പഞ്ചായത്ത്)')
+      .replace(/Full[\s\-]*Time/gi, 'ഫുൾ ടൈം')
+      .replace(/Part[\s\-]*Time/gi, 'പാർട്ട് ടൈം')
+      .replace(/Work\s*From\s*Home/gi, 'വർക്ക് ഫ്രം ഹോം')
+      .replace(/Daily\s*Wage/gi, 'ദിവസക്കൂലി')
+      .replace(/Temporary/gi, 'താൽക്കാലികം')
+      .replace(/Contract/gi, 'കരാർ')
+      .replace(/\/\s*month/gi, '/ മാസം')
+      .replace(/\/\s*day/gi, '/ ദിവസം')
+      .replace(/\/\s*week/gi, '/ ആഴ്ച')
+      .replace(/\/\s*hour/gi, '/ മണിക്കൂർ')
+      .replace(/Just now/gi, 'ഇപ്പോൾ')
+      .replace(/Today/gi, 'ഇന്ന്')
+      .replace(/Yesterday/gi, 'ഇന്നലെ')
+      .replace(/min ago/gi, 'മിനിറ്റ് മുമ്പ്')
+      .replace(/hr ago/gi, 'മണിക്കൂർ മുമ്പ്')
+      .replace(/days ago/gi, 'ദിവസം മുമ്പ്');
+
+    return s.replace(/\s{2,}/g, ' ').trim();
+  };
+
   var I18N = {
     ml: {
       brandJoli: 'ജോലി',
@@ -14977,7 +15218,7 @@ body.jl-chat-open {
       menuInbox: 'ഇൻബോക്സ് / ചാറ്റ്',
       menuNotifs: 'നോട്ടിഫിക്കേഷൻസ്',
       menuMyAd: 'My Ad',
-      menuSettings: 'Settings / സെറ്റിംഗ്സ്',
+      menuSettings: 'സെറ്റിംഗ്സ്',
       menuLogin: 'Google ലോഗിൻ',
       menuLogout: 'ലോഗൗട്ട്',
       searchPillText: 'ജോലി, വിഭാഗം, ജില്ല തിരയുക...',
@@ -15046,13 +15287,13 @@ body.jl-chat-open {
       profileHeading: 'മൈ പ്രൊഫൈൽ',
       notifHeading: 'നോട്ടിഫിക്കേഷനുകൾ',
       notifMarkRead: 'എല്ലാം വായിച്ചു',
-      settingsHeading: 'Settings / സെറ്റിംഗ്സ്',
-      settingsLangTitle: 'ഭാഷ തിരഞ്ഞെടുക്കുക (Language)',
-      settingsLangSub: 'നിങ്ങൾക്ക് സൗകര്യപ്രദമായ ഭാഷ തിരഞ്ഞെടുക്കുക (മലയാളം / English)',
-      settingsLogoutTitle: 'ലോഗൗട്ട് (Log Out)',
+      settingsHeading: 'സെറ്റിംഗ്സ്',
+      settingsLangTitle: 'ഭാഷ തിരഞ്ഞെടുക്കുക',
+      settingsLangSub: 'നിങ്ങൾക്ക് സൗകര്യപ്രദമായ ഭാഷ തിരഞ്ഞെടുക്കുക',
+      settingsLogoutTitle: 'ലോഗൗട്ട്',
       settingsLogoutSub: 'നിങ്ങളുടെ നിലവിലെ അക്കൗണ്ടിൽ നിന്ന് സുരക്ഷിതമായി ലോഗൗട്ട് ചെയ്യുക.',
-      settingsLogoutBtn: 'ലോഗൗട്ട് ചെയ്യുക (Log Out)',
-      settingsDelTitle: 'അക്കൗണ്ട് ഡിലീറ്റ് ചെയ്യുക (Delete Account)',
+      settingsLogoutBtn: 'ലോഗൗട്ട് ചെയ്യുക',
+      settingsDelTitle: 'അക്കൗണ്ട് ഡിലീറ്റ് ചെയ്യുക',
       settingsDelDesc: 'നിങ്ങളുടെ അക്കൗണ്ടും, പോസ്റ്റ് ചെയ്ത എല്ലാ ജോലി Ads-ഉം, ചാറ്റ് സന്ദേശങ്ങളും സ്ഥിരമായി നീക്കം ചെയ്യപ്പെടും.',
       settingsDelBtn: 'അക്കൗണ്ട് ഡിലീറ്റ് ചെയ്യുക',
       settingsDelConfirmPrompt: 'സ്ഥിരീകരിക്കാൻ താഴെ DELETE എന്ന് ടൈപ്പ് ചെയ്യുക:',
@@ -15146,8 +15387,8 @@ body.jl-chat-open {
       notifHeading: 'Notifications',
       notifMarkRead: 'Mark All Read',
       settingsHeading: 'Settings',
-      settingsLangTitle: 'Language / ഭാഷ',
-      settingsLangSub: 'Choose your preferred app language (English / മലയാളം)',
+      settingsLangTitle: 'Language',
+      settingsLangSub: 'Choose your preferred app language',
       settingsLogoutTitle: 'Log Out',
       settingsLogoutSub: 'Sign out safely from your current account on this device.',
       settingsLogoutBtn: 'Log Out',
@@ -15250,9 +15491,11 @@ body.jl-chat-open {
     setText('#roleSegEmployer', t('formRoleEmp'));
     setText('#roleSegSeeker', t('formRoleSek'));
     if (typeof onRoleChange === 'function') onRoleChange();
-    setText('#expressStep1Label', currentLang === 'en' ? '1. Job Role' : '1. ഏത് ജോലിയാണ്? (Job Role)');
-    setText('#expressStep2Label', currentLang === 'en' ? '2. Location (Kerala)' : '2. സ്ഥലം (Location)');
+    setText('#expressStep1Label', currentLang === 'en' ? '1. Job Role' : '1. ഏത് ജോലിയാണ്?');
+    setText('#expressStep2Label', currentLang === 'en' ? '2. Location (Kerala)' : '2. സ്ഥലം');
     setText('#expressStep3Label', currentLang === 'en' ? '3. Salary & Mobile Number' : '3. ശമ്പളവും മൊബൈൽ നമ്പറും');
+    setText('#shiftPillFull', currentLang === 'en' ? 'Full Time' : 'ഫുൾ ടൈം');
+    setText('#shiftPillPart', currentLang === 'en' ? 'Part Time' : 'പാർട്ട് ടൈം');
     setAttr('#formSalary', 'placeholder', t('formPhSalary'));
     setText('#photoDropzoneLabel .photo-drop-title', t('formPhotoTitle'));
     setText('#photoDropzoneLabel .photo-drop-sub', t('formPhotoSub'));
@@ -15261,9 +15504,41 @@ body.jl-chat-open {
     setText('#adForm .field-helper', t('formPhoneHelp'));
     setText('#formOptToggleBtn strong', currentLang === 'en' ? 'Add Photo & Extra Details (Optional)' : 'ഫോട്ടോ & കൂടുതൽ വിവരങ്ങൾ ചേർക്കുക (Optional)');
     setText('#formOptToggleBtn small', currentLang === 'en' ? 'Job photo, Education, Experience, Accommodation, WFH' : 'ജോലി ഫോട്ടോ, വിദ്യാഭ്യാസം, പരിചയം, താമസസൗകര്യം, WFH');
-    setText('#publishSubmitBtn', currentLang === 'en' ? '✓ Verify & Publish Job Ad' : '✓ Verify & Publish Ad (പോസ്റ്റ് ചെയ്യുക)');
+    setText('#publishSubmitBtn', currentLang === 'en' ? '✓ Publish Job Ad' : '✓ ജോലി പോസ്റ്റ് ചെയ്യുക');
 
-    // Other Modals
+    // Home TV Redesign Controls (Pure English in EN mode, Pure Malayalam in ML mode)
+    var isEn = currentLang === 'en';
+    setText('.tv-reg-col-btn.hire .tv-reg-col-title', isEn ? '+ Post Job Vacancy' : '+ ജോലിക്കാരെ ആവശ്യമുണ്ട്');
+    setText('.tv-reg-col-btn.hire .tv-reg-col-sub', isEn ? 'Hiring Staff' : 'ജോലി ഒഴിവ് പോസ്റ്റ് ചെയ്യുക');
+    setText('.tv-reg-col-btn.seek .tv-reg-col-title', isEn ? '+ Need a Job' : '+ ജോലി ആവശ്യമുണ്ട്');
+    setText('.tv-reg-col-btn.seek .tv-reg-col-sub', isEn ? 'Post Seeker Profile' : 'പ്രൊഫൈൽ പോസ്റ്റ് ചെയ്യുക');
+    setAttr('#tvTopKeyword', 'placeholder', isEn ? 'Search jobs (Driver, Office, Nurse, Sales...)' : 'ജോലി തിരയുക (ഡ്രൈവർ, ഓഫീസ്, നഴ്സ്...)');
+    setText('.tv-search-btn span', isEn ? 'Search' : 'തിരയുക');
+    setText('#tvMainTabSeeker > span:first-child', isEn ? 'Job Seekers' : 'ജോലി അന്വേഷിക്കുന്നവർ');
+    setText('#tvMainTabEmployer > span:first-child', isEn ? 'Hiring' : 'ജോലിക്കാരെ ആവശ്യമുള്ളവർ');
+    setText('#backToTopPill span:last-child', isEn ? 'Back to top' : 'മുകളിലേക്ക്');
+    setText('.active-filter-actions button', isEn ? 'Reset Filters' : 'ഫിൽട്ടർ മാറ്റുക');
+    var sortLatestOpt = document.querySelector('#tvSortSelect option[value="latest"]');
+    if (sortLatestOpt) sortLatestOpt.textContent = isEn ? 'Sort: Latest' : 'പുതിയത് ആദ്യം';
+    var sortHighOpt = document.querySelector('#tvSortSelect option[value="salary_desc"]');
+    if (sortHighOpt) sortHighOpt.textContent = isEn ? 'Salary: High to Low' : 'ശമ്പളം: കൂടുതൽ മുതൽ';
+    var sortLowOpt = document.querySelector('#tvSortSelect option[value="salary_asc"]');
+    if (sortLowOpt) sortLowOpt.textContent = isEn ? 'Salary: Low to High' : 'ശമ്പളം: കുറവ് മുതൽ';
+    setText('.legal-back-btn', isEn ? '← Back to Home' : '← ഹോം പേജിലേക്ക് മടങ്ങുക');
+
+    // Google Auth & Other Modals
+    setText('#googleAuthHeading', isEn ? 'Google Login' : 'Google ലോഗിൻ');
+    setText('#googleAuthReason', isEn ? 'Sign in with your Google account to continue.' : 'തുടരാൻ നിങ്ങളുടെ Google അക്കൗണ്ട് ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക.');
+    setText('.google-auth-note', isEn ? 'Continue securely on JoliLink using your Google account.' : 'നിങ്ങളുടെ Google അക്കൗണ്ട് സുരക്ഷിതമായി ഉപയോഗിച്ച് JoliLink-ൽ തുടരാം.');
+    setText('.g-verified-pill', isEn ? '✓ Google Account Verified' : '✓ Google അക്കൗണ്ട് സ്ഥിരീകരിച്ചു');
+    setText('label[for="googleConfirmNameInput"]', isEn ? 'Your Name' : 'നിങ്ങളുടെ പേര് നൽകുക / മാറ്റുക (Your Name)');
+    setAttr('#googleConfirmNameInput', 'placeholder', isEn ? 'Type your name' : 'നിങ്ങളുടെ പേര് ടൈപ്പ് ചെയ്യുക');
+    setText('.g-name-hint', isEn ? 'You can edit the display name shown on job ads and chat.' : 'ജോലി പരസ്യങ്ങളിലും ചാറ്റിലും മറ്റുള്ളവർക്ക് കാണിക്കേണ്ട പേര് ഇവിടെ മാറ്റാം.');
+    setText('#googleConfirmContinueBtn', isEn ? 'Continue & Login →' : 'Continue & Login (തുടരുക) →');
+    setText('.g-switch-acc-btn', isEn ? 'Use another Google account' : 'മറ്റൊരു Google അക്കൗണ്ട് ഉപയോഗിക്കുക');
+    setText('#reportModalHeading', isEn ? 'Report User' : 'ഉപയോക്താവിനെ റിപ്പോർട്ട് ചെയ്യുക');
+    setText('#deleteModalHeading', isEn ? 'Delete Ad' : 'Ad ഡിലീറ്റ് ചെയ്യുക');
+
     setText('#jobDetailsHeading', t('detailsHeading'));
     setText('#profileModalHeading', t('profileHeading'));
     setText('#notifModalHeading', t('notifHeading'));
@@ -15811,6 +16086,8 @@ body.jl-chat-open {
       if (el && el.classList.contains('show')) {
         if (id === 'chatModal' && typeof orig.closeChatModal === 'function') {
           orig.closeChatModal();
+          document.documentElement.classList.remove('jl-chat-open');
+          document.body.classList.remove('jl-chat-open');
         } else {
           el.classList.remove('show');
         }
@@ -16825,10 +17102,14 @@ body.jl-chat-open {
 
   window.populateTvSelects = function(){
     const topDist = document.getElementById('tvTopDistrict');
+    const isEn = typeof getJoliLang === 'function' && getJoliLang() === 'en';
     if (topDist && typeof keralaDistricts === 'object'){
       const prev = topDist.value;
-      topDist.innerHTML = '<option value="">All Kerala (എല്ലാ ജില്ലകളും)</option>' +
-        Object.keys(keralaDistricts).map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      topDist.innerHTML = `<option value="">${isEn ? 'All Kerala' : 'എല്ലാ ജില്ലകളും'}</option>` +
+        Object.keys(keralaDistricts).map(d => {
+          const lbl = (isEn && typeof jlToEn === 'function') ? jlToEn(d) : d;
+          return `<option value="${escapeHtml(d)}">${escapeHtml(lbl)}</option>`;
+        }).join('');
       if (prev) topDist.value = prev;
     }
   };
@@ -16881,9 +17162,9 @@ body.jl-chat-open {
     renderAds();
   };
 
-  window.switchTvRoleTab = function(role){
-    window.tvActiveRoleTab = role === 'seeker' ? 'seeker' : 'employer';
-    window.tvCurrentPage = 1;
+  let userManuallySwitchedTab = false;
+
+  function syncTvRoleTabButtons(){
     const empBtn = document.getElementById('tvMainTabEmployer');
     const seekBtn = document.getElementById('tvMainTabSeeker');
     if (empBtn){
@@ -16896,6 +17177,13 @@ body.jl-chat-open {
       seekBtn.classList.toggle('active', act);
       seekBtn.setAttribute('aria-selected', String(act));
     }
+  }
+
+  window.switchTvRoleTab = function(role){
+    userManuallySwitchedTab = true;
+    window.tvActiveRoleTab = role === 'seeker' ? 'seeker' : 'employer';
+    window.tvCurrentPage = 1;
+    syncTvRoleTabButtons();
     renderAds();
   };
 
@@ -16908,11 +17196,21 @@ body.jl-chat-open {
 
   window.renderAds = function(){
     populateTvSelects();
+    const adsFeedEl = document.getElementById('adsFeed');
+    if (adsFeedEl) adsFeedEl.style.display = '';
     const active = typeof getActiveAds === 'function' ? getActiveAds() : [];
     const filteredAll = active.filter(matchesExactJobAndDistrict);
 
     const empMatches = filteredAll.filter(a => a.role !== 'seeker');
     const seekMatches = filteredAll.filter(a => a.role === 'seeker');
+
+    if (!userManuallySwitchedTab && (empMatches.length > 0 || seekMatches.length > 0)){
+      const bestRole = seekMatches.length > empMatches.length ? 'seeker' : 'employer';
+      if (window.tvActiveRoleTab !== bestRole){
+        window.tvActiveRoleTab = bestRole;
+      }
+      syncTvRoleTabButtons();
+    }
 
     const empBadge = document.getElementById('tvTabEmployerBadge');
     const seekBadge = document.getElementById('tvTabSeekerBadge');
@@ -16931,15 +17229,28 @@ body.jl-chat-open {
     const matchNumEl = document.getElementById('tvMatchCountNum');
     if (matchNumEl) matchNumEl.textContent = String(tabList.length);
 
+    const isEn = typeof getJoliLang === 'function' && getJoliLang() === 'en';
+    const tx = (v) => isEn
+      ? (typeof jlToEn === 'function' ? jlToEn(v) : String(v || ''))
+      : (typeof jlToMl === 'function' ? jlToMl(v) : String(v || ''));
+
+    const summaryEl = document.getElementById('tvResultsSummaryText');
+    if (summaryEl) {
+      summaryEl.innerHTML = isEn
+        ? `Showing <strong id="tvMatchCountNum">${tabList.length}</strong> matching listings`
+        : `<strong id="tvMatchCountNum">${tabList.length}</strong> ജോലികൾ ലഭ്യമാണ്`;
+    }
+
     // Active filter chips bar
     const kwVal = (document.getElementById('tvTopKeyword')?.value || '').trim();
     const distVal = (document.getElementById('tvTopDistrict')?.value || '').trim();
+    const distLabel = tx(distVal);
     const stripWrap = document.getElementById('activeFilterBar');
     const chipsBox = document.getElementById('activeFilterChips');
     if (stripWrap && chipsBox){
       const chips = [];
-      if (kwVal) chips.push(`<span class="af-chip">ജോലി: ${escapeHtml(kwVal)}</span>`);
-      if (distVal) chips.push(`<span class="af-chip">ജില്ല: ${escapeHtml(distVal)}</span>`);
+      if (kwVal) chips.push(`<span class="af-chip">${isEn ? 'Job' : 'ജോലി'}: ${escapeHtml(kwVal)}</span>`);
+      if (distVal) chips.push(`<span class="af-chip">${isEn ? 'District' : 'ജില്ല'}: ${escapeHtml(distLabel)}</span>`);
       stripWrap.style.display = chips.length ? 'block' : 'none';
       chipsBox.innerHTML = chips.join('');
     }
@@ -16950,8 +17261,10 @@ body.jl-chat-open {
 
     if (!tabList.length){
       const msg = (kwVal || distVal)
-        ? `തിരച്ചിലിന് അനുയോജ്യമായ പരസ്യങ്ങൾ ഒന്നും കണ്ടെത്താനായില്ല (${kwVal ? 'ജോലി: ' + kwVal : ''}${kwVal && distVal ? ' · ' : ''}${distVal ? 'ജില്ല: ' + distVal : ''}).`
-        : 'നിലവിൽ ഈ വിഭാഗത്തിൽ പരസ്യങ്ങൾ ഒന്നും ലഭ്യമല്ല.';
+        ? (isEn
+            ? `No matching ads found (${kwVal ? 'Job: ' + kwVal : ''}${kwVal && distLabel ? ' · ' : ''}${distLabel ? 'District: ' + distLabel : ''}).`
+            : `തിരച്ചിലിന് അനുയോജ്യമായ പരസ്യങ്ങൾ ഒന്നും കണ്ടെത്താനായില്ല (${kwVal ? 'ജോലി: ' + kwVal : ''}${kwVal && distVal ? ' · ' : ''}${distVal ? 'ജില്ല: ' + distVal : ''}).`)
+        : (isEn ? 'No ads available in this category right now.' : 'നിലവിൽ ഈ വിഭാഗത്തിൽ പരസ്യങ്ങൾ ഒന്നും ലഭ്യമല്ല.');
       feedEl.innerHTML = `<div class="empty-box"><p>${escapeHtml(msg)}</p></div>`;
       if (pagEl) pagEl.style.display = 'none';
       return;
@@ -16970,42 +17283,51 @@ body.jl-chat-open {
       const me10 = typeof getMyPhone10 === 'function' ? getMyPhone10() : '';
       const adOwner10 = ad.ownerPhone10 || (typeof lastTenDigits === 'function' ? lastTenDigits(ad.phone) : '');
       const isOwnAd = Boolean(me10 && adOwner10 && me10 === adOwner10);
+      const dispCat = tx(ad.mainCategory) || (isEn ? (isSeeker ? 'Job Seekers' : 'Hiring') : (isSeeker ? 'ജോലി ആവശ്യം ഉള്ളവർ' : 'ജോലിക്കാരെ ആവശ്യം ഉള്ളവർ'));
+      const dispJob = tx(ad.job);
+      const dispShift = tx(ad.shift || 'Full Time');
+      const dispSal = tx(ad.salary);
+      const dispSalRange = tx(ad.salaryRange);
+      const dispDist = tx(ad.district);
+      const dispVillage = tx(ad.village);
+      const dispTime = ad.createdAtIso ? formatAdTime(ad.createdAtIso) : tx(ad.createdAt);
+      const dispExp = tx(expInfo.shortLabel);
       const thumbHtml = ad.photo
-        ? `<div class="tv-card-thumb-box"><img src="${ad.photo}" alt="${escapeHtml(ad.job || 'Job Photo')}"></div>`
+        ? `<div class="tv-card-thumb-box"><img src="${ad.photo}" alt="${escapeHtml(dispJob || 'Job Photo')}"></div>`
         : '';
 
       return `
         <article class="tv-job-card ${isSeeker ? 'is-seeker' : ''}">
           <div class="tv-card-top-grid">
             <div class="tv-card-main-info">
-              <div class="tv-card-cat">${escapeHtml(ad.mainCategory || (isSeeker ? 'ജോലി ആവശ്യം ഉള്ളവർ' : 'ജോലിക്കാരെ ആവശ്യം ഉള്ളവർ'))}</div>
-              <h3 class="tv-card-title">${escapeHtml(ad.job || '')}</h3>
+              <div class="tv-card-cat">${escapeHtml(dispCat)}</div>
+              <h3 class="tv-card-title">${escapeHtml(dispJob)}</h3>
               <div class="tv-card-badges">
-                <span class="tv-shift-badge ${isPart ? 'part' : ''}">${escapeHtml(ad.shift || 'Full Time')}</span>
-                ${ad.verified !== false ? `<span class="tv-verified-pill">✓ Verified</span>` : ''}
-                ${ad.workFromHome === 'Yes' ? `<span class="tv-wfh-badge">🏠 Work From Home</span>` : ''}
+                <span class="tv-shift-badge ${isPart ? 'part' : ''}">${escapeHtml(dispShift)}</span>
+                ${ad.verified !== false ? `<span class="tv-verified-pill">${isEn ? '✓ Verified' : '✓ സ്ഥിരീകരിച്ചത്'}</span>` : ''}
+                ${ad.workFromHome === 'Yes' ? `<span class="tv-wfh-badge">${isEn ? '🏠 Work From Home' : '🏠 വർക്ക് ഫ്രം ഹോം'}</span>` : ''}
               </div>
             </div>
-            <div class="tv-card-sal-col">
-              <div class="tv-card-salary">${escapeHtml(ad.salary || '')}</div>
-              ${ad.salaryRange ? `<div class="tv-card-sal-range">${escapeHtml(ad.salaryRange)}</div>` : ''}
-            </div>
+            ${(dispSal || dispSalRange) ? `<div class="tv-card-sal-col">
+              ${dispSal ? `<div class="tv-card-salary">${escapeHtml(dispSal)}</div>` : ''}
+              ${dispSalRange ? `<div class="tv-card-sal-range">${escapeHtml(dispSalRange)}</div>` : ''}
+            </div>` : ''}
             ${thumbHtml}
           </div>
 
           <div class="tv-meta-stack">
-            <div class="tv-meta-line">📍 <span>${escapeHtml(ad.district || '')}${ad.village ? ' · ' + escapeHtml(ad.village) : ''}</span></div>
-            <div class="tv-time-line">🕒 <span>${escapeHtml(ad.createdAt || formatAdTime(ad.createdAtIso))}${(isOwnAd && expInfo.shortLabel) ? ' · ' + escapeHtml(expInfo.shortLabel) : ''}</span></div>
+            <div class="tv-meta-line">📍 <span>${escapeHtml(dispDist)}${dispVillage ? ' · ' + escapeHtml(dispVillage) : ''}</span></div>
+            <div class="tv-time-line">🕒 <span>${escapeHtml(dispTime)}${(isOwnAd && dispExp) ? ' · ' + escapeHtml(dispExp) : ''}</span></div>
           </div>
 
           <div class="tv-owner-strip">
             <span class="tv-owner-circle">${escapeHtml(ownerInitial)}</span>
-            <span>${escapeHtml(ad.ownerName || 'ഉപയോക്താവ്')}</span>
+            <span>${escapeHtml(ad.ownerName || (isEn ? 'User' : 'ഉപയോക്താവ്'))}</span>
           </div>
 
           <div class="tv-card-btn-row">
-            <button type="button" class="btn btn-view-details" onclick="openJobDetailsModal('${escapeHtml(ad.id)}')">വിവരങ്ങൾ</button>
-            <button type="button" class="btn btn-contact-crimson" onclick="startOrOpenChatFromAd('${escapeHtml(ad.id)}')">ചാറ്റ് ചെയ്യുക</button>
+            <button type="button" class="btn btn-view-details" onclick="openJobDetailsModal('${escapeHtml(ad.id)}')">${isEn ? 'Details' : 'വിവരങ്ങൾ'}</button>
+            <button type="button" class="btn btn-contact-crimson" onclick="startOrOpenChatFromAd('${escapeHtml(ad.id)}')">${isEn ? 'Chat Now' : 'ചാറ്റ് ചെയ്യുക'}</button>
           </div>
         </article>
       `;
@@ -17015,10 +17337,10 @@ body.jl-chat-open {
       if (totalPages > 1){
         pagEl.style.display = 'flex';
         pagEl.innerHTML = `
-          <span style="font-size:12.5px;font-weight:800;color:#334155">Page ${window.tvCurrentPage} of ${totalPages}</span>
+          <span style="font-size:12.5px;font-weight:800;color:#334155">${isEn ? `Page ${window.tvCurrentPage} of ${totalPages}` : `പേജ് ${window.tvCurrentPage} / ${totalPages}`}</span>
           <div style="display:flex;gap:8px">
-            <button type="button" class="btn btn-ghost btn-sm" ${window.tvCurrentPage <= 1 ? 'disabled' : ''} onclick="window.tvCurrentPage--;renderAds()">← Prev</button>
-            <button type="button" class="btn btn-ghost btn-sm" ${window.tvCurrentPage >= totalPages ? 'disabled' : ''} onclick="window.tvCurrentPage++;renderAds()">Next →</button>
+            <button type="button" class="btn btn-ghost btn-sm" ${window.tvCurrentPage <= 1 ? 'disabled' : ''} onclick="window.tvCurrentPage--;renderAds()">${isEn ? '← Prev' : '← മുമ്പത്തേത്'}</button>
+            <button type="button" class="btn btn-ghost btn-sm" ${window.tvCurrentPage >= totalPages ? 'disabled' : ''} onclick="window.tvCurrentPage++;renderAds()">${isEn ? 'Next →' : 'അടുത്തത് →'}</button>
           </div>
         `;
       } else {
@@ -17163,6 +17485,40 @@ body.jl-chat-open {
       }
     }, true);
   }
+
+  function syncChatScrollLock() {
+    var modal = document.getElementById('chatModal');
+    var isOpen = Boolean(modal && modal.classList.contains('show'));
+    if (document.documentElement.classList.contains('jl-chat-open') !== isOpen) {
+      document.documentElement.classList.toggle('jl-chat-open', isOpen);
+    }
+    if (document.body.classList.contains('jl-chat-open') !== isOpen) {
+      document.body.classList.toggle('jl-chat-open', isOpen);
+    }
+    if (!isOpen && modal) {
+      if (document.activeElement && modal.contains(document.activeElement)) {
+        blurActiveField();
+      }
+      if (modal.classList.contains('kbd-open')) modal.classList.remove('kbd-open');
+      if (modal.classList.contains('jl-in-thread')) modal.classList.remove('jl-in-thread');
+      if (modal.style.top) modal.style.top = '';
+      if (modal.style.left) modal.style.left = '';
+      if (modal.style.width) modal.style.width = '';
+      if (modal.style.height) modal.style.height = '';
+      if (modal.style.maxHeight) modal.style.maxHeight = '';
+    }
+  }
+
+  if (chatModalEl && typeof MutationObserver === 'function') {
+    new MutationObserver(syncChatScrollLock).observe(chatModalEl, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+  }
+  window.addEventListener('popstate', function() {
+    setTimeout(syncChatScrollLock, 0);
+  });
+  syncChatScrollLock();
 })();
 </script>
 
@@ -17323,6 +17679,360 @@ body.jl-chat-open {
   } else {
     ensureWebsiteSchema();
     syncSeoFromCloudAndApply();
+  }
+})();
+</script>
+
+
+<style id="jolilink-olx-premium-form-css">
+/* =========================================================================
+   OLX-STYLE SIMPLE, PREMIUM & KEYBOARD-SAFE JOB REGISTRATION FORM
+   ========================================================================= */
+#formModal {
+  z-index: 120 !important;
+}
+#formModal .form-modal-card {
+  background: #F4F6F9 !important;
+  border-radius: 22px !important;
+  max-width: 560px !important;
+  width: 100% !important;
+  max-height: 92vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+  border: 1px solid #E2E8F0 !important;
+}
+#formModal .modal-top {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 10 !important;
+  background: #FFFFFF !important;
+  padding: 14px 16px 12px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid #E8EDF3 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+#formModal .modal-top::before {
+  display: none !important;
+  content: none !important;
+}
+#formModal .express-time-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: #ECFDF5 !important;
+  color: #15803D !important;
+  border: 1px solid #BBF7D0 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  margin-bottom: 4px !important;
+}
+#formModal #modalHeading {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  color: #0F172A !important;
+  margin: 0 !important;
+  line-height: 1.25 !important;
+}
+#formModal #modalSubHint {
+  font-size: 12.5px !important;
+  color: #64748B !important;
+  margin: 2px 0 0 !important;
+  line-height: 1.35 !important;
+}
+#formModal .modal-top .close-btn {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  flex-shrink: 0 !important;
+}
+#formModal #adForm {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  padding: 14px 14px 28px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: #F4F6F9 !important;
+}
+/* OLX-style Segmented Role Switcher */
+#formModal .seg-control {
+  background: #FFFFFF !important;
+  padding: 5px !important;
+  border-radius: 15px !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+#formModal .seg-control .seg-btn {
+  min-height: 44px !important;
+  border-radius: 11px !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: #475569 !important;
+  background: transparent !important;
+  border: 0 !important;
+  transition: all .18s ease !important;
+}
+#formModal .seg-control #roleSegEmployer.active {
+  background: linear-gradient(135deg, #E23744 0%, #C81E2B 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(226, 55, 68, 0.28) !important;
+}
+#formModal .seg-control #roleSegSeeker.active {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22) !important;
+}
+/* Clean Premium Step Cards */
+#formModal .form-section-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E6ECF2 !important;
+  border-radius: 16px !important;
+  padding: 14px !important;
+  margin: 0 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+#formModal .form-sec-label {
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  color: #C81E2B !important;
+  letter-spacing: 0.01em !important;
+  margin-bottom: 10px !important;
+  padding-bottom: 7px !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+}
+#formModal .fg label {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #1E293B !important;
+  margin-bottom: 6px !important;
+}
+#formModal input[type="text"],
+#formModal input[type="tel"],
+#formModal input:not([type="hidden"]):not([type="file"]),
+#formModal select,
+#formModal .sdd-trigger {
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid #D8E1EB !important;
+  background: #FAFBFD !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  color: #0F172A !important;
+  padding: 10px 13px !important;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease !important;
+}
+#formModal input:focus,
+#formModal select:focus,
+#formModal .sdd.open .sdd-trigger {
+  background: #FFFFFF !important;
+  border-color: #E23744 !important;
+  box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.12) !important;
+  outline: none !important;
+}
+/* 1-Tap Quick Chips */
+#formModal .quick-chips-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+}
+#formModal .q-chip-btn {
+  padding: 6px 11px !important;
+  border-radius: 999px !important;
+  background: #F8FAFC !important;
+  border: 1px solid #DCE3EC !important;
+  color: #1E293B !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+#formModal .q-chip-btn:active,
+#formModal .q-chip-btn:hover {
+  background: #FFF1F2 !important;
+  border-color: #FDA4AF !important;
+  color: #C81E2B !important;
+}
+/* Shift Pills */
+#formModal .shift-pill-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+#formModal .shift-pill {
+  min-height: 42px !important;
+  border-radius: 11px !important;
+  border: 1.5px solid #D8E1EB !important;
+  background: #FAFBFD !important;
+  color: #334155 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+#formModal .shift-pill.active {
+  background: #ECFDF5 !important;
+  border-color: #16A34A !important;
+  color: #15803D !important;
+}
+/* Dropdown menu inside form: never clipped by keyboard */
+#formModal .sdd.open .sdd-menu {
+  position: relative !important;
+  top: 6px !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  border-radius: 13px !important;
+  border: 1.5px solid #CBD5E1 !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12) !important;
+  z-index: 30 !important;
+}
+#formModal .sdd-list {
+  max-height: 210px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+#formModal.form-kbd-open .sdd-list {
+  max-height: 145px !important;
+}
+/* Unstick submit footer so it NEVER covers inputs/dropdowns above keyboard */
+#formModal .form-submit-bar,
+#formModal .modal-sticky-footer,
+#formModal .form-actions {
+  position: static !important;
+  bottom: auto !important;
+  background: transparent !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 0 10px !important;
+  margin: 0 !important;
+}
+#formModal #publishSubmitBtn {
+  width: 100% !important;
+  min-height: 52px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #16A34A 0%, #15803D 100%) !important;
+  color: #FFFFFF !important;
+  font-size: 15.5px !important;
+  font-weight: 900 !important;
+  border: 0 !important;
+  box-shadow: 0 8px 22px rgba(22, 163, 74, 0.28) !important;
+  letter-spacing: 0.01em !important;
+}
+/* Keyboard-Open Compact Header Mode: maximizes visible form area */
+#formModal.form-kbd-open .express-time-pill,
+#formModal.form-kbd-open #modalSubHint {
+  display: none !important;
+}
+#formModal.form-kbd-open .modal-top {
+  padding: 9px 14px !important;
+}
+#formModal.form-kbd-open #modalHeading {
+  font-size: 16px !important;
+}
+#formModal.form-kbd-open #adForm {
+  padding: 10px 12px 24px !important;
+}
+/* Full-Screen Native OLX Sheet on Mobile */
+@media (max-width: 740px) {
+  #formModal.show {
+    position: fixed !important;
+    inset: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    background: #F4F6F9 !important;
+  }
+  #formModal.show .form-modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}
+</style>
+
+<script id="jolilink-olx-premium-form-js">
+(function() {
+  var formModal = document.getElementById('formModal');
+  var adForm = document.getElementById('adForm');
+  if (!formModal) return;
+
+  function syncFormViewport() {
+    if (!formModal.classList.contains('show')) {
+      if (formModal.classList.contains('form-kbd-open')) formModal.classList.remove('form-kbd-open');
+      if (formModal.style.height) formModal.style.height = '';
+      if (formModal.style.top) formModal.style.top = '';
+      return;
+    }
+    if (window.innerWidth <= 740 && window.visualViewport) {
+      var vv = window.visualViewport;
+      var kbdOpen = vv.height < (window.innerHeight * 0.80);
+      formModal.style.height = Math.round(vv.height) + 'px';
+      formModal.style.top = Math.round(vv.offsetTop) + 'px';
+      if (formModal.classList.contains('form-kbd-open') !== kbdOpen) {
+        formModal.classList.toggle('form-kbd-open', kbdOpen);
+      }
+    } else {
+      if (formModal.classList.contains('form-kbd-open')) formModal.classList.remove('form-kbd-open');
+      if (formModal.style.height) formModal.style.height = '';
+      if (formModal.style.top) formModal.style.top = '';
+    }
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncFormViewport);
+    window.visualViewport.addEventListener('scroll', syncFormViewport);
+  }
+  window.addEventListener('resize', syncFormViewport);
+
+  // Scroll focused input cleanly into view above mobile keyboard
+  formModal.addEventListener('focusin', function(e) {
+    var target = e.target;
+    if (!target || !/^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
+    setTimeout(function() {
+      syncFormViewport();
+      try {
+        var box = target.closest('.sdd') || target.closest('.fg') || target;
+        if (box && typeof box.scrollIntoView === 'function') {
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } catch (err) {}
+    }, 240);
+  });
+
+  formModal.addEventListener('focusout', function() {
+    setTimeout(syncFormViewport, 120);
+  });
+
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(function() {
+      syncFormViewport();
+      if (formModal.classList.contains('show') && adForm && !formModal.classList.contains('form-kbd-open')) {
+        adForm.scrollTop = 0;
+      }
+    }).observe(formModal, { attributes: true, attributeFilter: ['class'] });
   }
 })();
 </script>
