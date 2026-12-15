@@ -39,6 +39,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ജോലി ലിങ്ക്">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.json">
 <title>ജോലി ലിങ്ക് | JoliLink.com</title>
 <meta name="description" content="കേരളത്തിലെ 14 ജില്ലകളിലെയും ഏറ്റവും പുതിയ സ്വകാര്യ ജോലി ഒഴിവുകളും തൊഴിലന്വേഷകരെയും ബന്ധിപ്പിക്കുന്ന തൊഴിൽ വേദി - JoliLink.com (ജോലി ലിങ്ക്).">
 <link rel="canonical" href="https://jolilink.com/">
@@ -19131,6 +19132,15 @@ body.jl-search-kbd-open .mobile-app-nav {
   }
   syncOptSectionLabels();
 })();
+</script>
+
+
+<script id="jolilink-pwa-sw-register">
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js').catch(function() {});
+  });
+}
 </script>
 
 </body>
