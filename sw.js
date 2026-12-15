@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jolilink-pwa-v2';
+const CACHE_NAME = 'jolilink-pwa-v3';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -56,6 +56,32 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached);
       return cached || networkFetch;
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const targetUrl = data.url || '/';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({
+            type: 'JL_NOTIFICATION_CLICK',
+            convId: data.convId || null,
+            notifId: data.notifId || null,
+            kind: data.kind || 'chat'
+          });
+          return;
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
     })
   );
 });
