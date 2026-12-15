@@ -17166,5 +17166,166 @@ body.jl-chat-open {
 })();
 </script>
 
+
+<script id="jolilink-seo-gsc-auto-apply">
+(function() {
+  var SEO_LOCAL_KEY = 'jolilink_seo_gsc_settings_v1';
+
+  function extractGscContent(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    var m = s.match(/content=["']?([^"'\s>]+)["']?/i);
+    if (m && m[1]) return m[1].trim();
+    return s;
+  }
+
+  function applyGscMetaTag(rawVal) {
+    var val = extractGscContent(rawVal);
+    var existing = document.querySelector('meta[name="google-site-verification"]');
+    if (!val) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (!existing) {
+      existing = document.createElement('meta');
+      existing.name = 'google-site-verification';
+      document.head.appendChild(existing);
+    }
+    existing.content = val;
+  }
+
+  function saveSeoLocal(cfg) {
+    try {
+      localStorage.setItem(SEO_LOCAL_KEY, JSON.stringify({
+        siteUrl: 'https://jolilink.com',
+        gscRaw: String(cfg.gscRaw || ''),
+        gscContent: extractGscContent(cfg.gscRaw || ''),
+        updatedAt: new Date().toISOString()
+      }));
+    } catch (e) {}
+  }
+
+  function loadSeoLocal() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(SEO_LOCAL_KEY) || 'null');
+      if (raw && (raw.gscRaw || raw.gscContent)) {
+        return {
+          siteUrl: 'https://jolilink.com',
+          gscRaw: String(raw.gscRaw || raw.gscContent || ''),
+          gscContent: extractGscContent(raw.gscRaw || raw.gscContent || '')
+        };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  // Wrap jlSaveSeoSettings so it saves locally AND in Cloudflare D1 site_pages, and applies immediately
+  var prevSaveSeo = window.jlSaveSeoSettings;
+  window.jlSaveSeoSettings = async function() {
+    var inp = document.getElementById('jlGscMetaInput');
+    var rawVal = inp ? inp.value.trim() : '';
+    var cleanContent = extractGscContent(rawVal);
+
+    saveSeoLocal({ gscRaw: rawVal });
+    applyGscMetaTag(cleanContent);
+
+    if (typeof ADMIN_STATE !== 'undefined' && ADMIN_STATE.seoSettings) {
+      ADMIN_STATE.seoSettings.gscTag = rawVal;
+      ADMIN_STATE.seoSettings.gscVerified = Boolean(cleanContent);
+    }
+
+    if (typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
+      try {
+        await sbClient.from('site_pages').upsert({
+          slug: '__seo_gsc_settings__',
+          title: 'Google Search Console & SEO Settings',
+          badge: 'seo',
+          subtitle: 'https://jolilink.com',
+          html: JSON.stringify({
+            siteUrl: 'https://jolilink.com',
+            gscRaw: rawVal,
+            gscContent: cleanContent,
+            updatedAt: new Date().toISOString()
+          }),
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+    }
+
+    if (typeof prevSaveSeo === 'function') {
+      try { await prevSaveSeo.apply(this, arguments); } catch (e) {}
+    } else if (typeof toast === 'function') {
+      toast(cleanContent ? '✅ Google Search Console & SEO settings saved!' : '✅ SEO settings updated.');
+    }
+  };
+
+  async function syncSeoFromCloudAndApply() {
+    var localCfg = loadSeoLocal();
+    if (localCfg && localCfg.gscContent) {
+      applyGscMetaTag(localCfg.gscContent);
+      if (typeof ADMIN_STATE !== 'undefined' && ADMIN_STATE.seoSettings) {
+        ADMIN_STATE.seoSettings.gscTag = localCfg.gscRaw || localCfg.gscContent;
+        ADMIN_STATE.seoSettings.gscVerified = true;
+      }
+    }
+
+    if (typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
+      try {
+        var res = await sbClient
+          .from('site_pages')
+          .select('html')
+          .eq('slug', '__seo_gsc_settings__')
+          .maybeSingle();
+        if (res && res.data && res.data.html) {
+          var parsed = JSON.parse(res.data.html);
+          if (parsed && parsed.gscContent) {
+            saveSeoLocal(parsed);
+            applyGscMetaTag(parsed.gscContent);
+            if (typeof ADMIN_STATE !== 'undefined' && ADMIN_STATE.seoSettings) {
+              ADMIN_STATE.seoSettings.gscTag = parsed.gscRaw || parsed.gscContent;
+              ADMIN_STATE.seoSettings.gscVerified = true;
+            }
+            var inp = document.getElementById('jlGscMetaInput');
+            if (inp && !inp.value) inp.value = parsed.gscRaw || parsed.gscContent;
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  // Ensure WebSite + SearchAction JSON-LD exists for rich search appearance
+  function ensureWebsiteSchema() {
+    if (document.getElementById('jolilink-website-jsonld')) return;
+    var s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.id = 'jolilink-website-jsonld';
+    s.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      'name': 'JoliLink.com',
+      'alternateName': 'ജോലി ലിങ്ക്',
+      'url': 'https://jolilink.com/',
+      'inLanguage': ['ml', 'en'],
+      'potentialAction': {
+        '@type': 'SearchAction',
+        'target': 'https://jolilink.com/?q={search_term_string}',
+        'query-input': 'required name=search_term_string'
+      }
+    });
+    document.head.appendChild(s);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      ensureWebsiteSchema();
+      syncSeoFromCloudAndApply();
+    });
+  } else {
+    ensureWebsiteSchema();
+    syncSeoFromCloudAndApply();
+  }
+})();
+</script>
+
 </body>
 </html>
