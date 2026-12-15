@@ -7891,26 +7891,48 @@ body,
         <button type="button" class="seg-btn" id="roleSegSeeker" onclick="setFormRole('seeker')">ജോലി ആവശ്യം</button>
       </div>
 
-      <!-- Step 2: Job Title (1-Tap Quick Chips + Auto-Category Search) -->
-      <div class="form-section-card">
-        <div class="form-sec-label" id="expressStep1Label">1. ഏത് ജോലിയാണ്? (Job Role)</div>
+      <!-- Step 2: Redesigned Premium Job Title & Category Picker -->
+      <div class="form-section-card jl-job-picker-card" id="jlJobPickerSection">
+        <div class="form-sec-label" id="expressStep1Label">1. ഏത് ജോലിയാണ്?</div>
         <div class="form-grid">
           <div class="fg full">
-            <label for="sddInput_formSubCategory">ജോലി / തസ്തിക തിരഞ്ഞെടുക്കുക <span class="req-star">*</span></label>
-            <div class="sdd sdd-inline" id="sddFormSubCategory">
+            <label for="jlJobSmartInput" id="jlJobSearchLabel">ജോലി തിരയുക / തിരഞ്ഞെടുക്കുക <span class="req-star">*</span></label>
+
+            <!-- Direct Large Bilingual Job Search Box -->
+            <div class="jl-job-search-wrap" id="jlJobSearchWrap">
+              <span class="jl-job-search-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              </span>
+              <input type="text" id="jlJobSmartInput" class="jl-job-search-input" placeholder="ജോലി പേര് ടൈപ്പ് ചെയ്യുക (Driver, ഡ്രൈവർ, Office, Nurse...)" autocomplete="off" spellcheck="false">
+              <button type="button" id="jlJobSmartClear" class="jl-job-search-clear" aria-label="Clear" style="display:none">✕</button>
+              <div id="jlJobSmartDropdown" class="jl-job-dropdown" role="listbox" aria-label="Job suggestions"></div>
+            </div>
+
+            <!-- Selected Job Card (Full text, never truncated, 1-tap Remove/Change) -->
+            <div id="jlSelectedJobCard" class="jl-selected-job-card" style="display:none" aria-live="polite">
+              <div class="jl-sel-job-top">
+                <span class="jl-sel-job-badge" id="jlSelectedMainCatText"></span>
+                <button type="button" class="jl-sel-job-remove" id="jlSelectedJobRemoveBtn">✕ മാറ്റുക</button>
+              </div>
+              <div class="jl-sel-job-sub-label" id="jlSelectedSubLabel">തിരഞ്ഞെടുത്ത ജോലി (Subcategory)</div>
+              <div class="jl-sel-job-title" id="jlSelectedJobTitleText"></div>
+            </div>
+
+            <!-- Hidden Legacy Subcategory SDD preserved for 100% form/DB compatibility -->
+            <div class="sdd sdd-inline" id="sddFormSubCategory" style="display:none" aria-hidden="true">
               <input type="hidden" id="formSubCategory" value="">
               <button type="button" class="sdd-trigger" aria-expanded="false" onclick="toggleSdd('formSubCategory')">
                 <span class="sdd-left">
-                  <span class="sdd-label" id="sddLabel_formSubCategory">ജോലി ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ തിരഞ്ഞെടുക്കുക (Driver, Office, Cook...)</span>
+                  <span class="sdd-label" id="sddLabel_formSubCategory"></span>
                 </span>
                 <span class="sdd-right">
-                  <span class="sdd-x" role="button" tabindex="0" aria-label="ക്ലിയർ" onclick="clearSddValue('formSubCategory', event)">✕</span>
+                  <span class="sdd-x" role="button" tabindex="0" onclick="clearSddValue('formSubCategory', event)">✕</span>
                   <span class="sdd-arrow" aria-hidden="true"></span>
                 </span>
               </button>
               <div class="sdd-menu" id="sddMenu_formSubCategory">
                 <div class="sdd-search-bar">
-                  <input type="text" class="sdd-search-input" id="sddInput_formSubCategory" placeholder="ജോലി പേര് ടൈപ്പ് ചെയ്യുക (Driver / Nurse / Sales)..." oninput="onSddSearch('formSubCategory')" onkeydown="onSddKeydown('formSubCategory', event)" autocomplete="off">
+                  <input type="text" class="sdd-search-input" id="sddInput_formSubCategory" autocomplete="off">
                   <button type="button" class="sdd-search-clear" id="sddSearchClear_formSubCategory" onclick="clearSddSearch('formSubCategory', event)">✕</button>
                 </div>
                 <div class="sdd-meta-bar" id="sddMeta_formSubCategory"></div>
@@ -7919,23 +7941,27 @@ body,
             </div>
             <input type="hidden" id="selectedJobName" required>
 
-            <!-- 1-Tap Popular Job Quick Chips -->
-            <div class="quick-chips-row" id="quickJobChips">
-              <button type="button" class="q-chip-btn" onclick="quickPickJob('Car / Personal Driver (കാർ / പേഴ്സണൽ ഡ്രൈവർ)', 'Driving & Transportation | ഡ്രൈവിംഗ് & ഗതാഗതം')">Driver / ഡ്രൈവർ</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickJob('Office Assistant (ഓഫീസ് അസിസ്റ്റന്റ്)', 'Office & Administration | ഓഫീസ് & അഡ്മിനിസ്ട്രേഷൻ')">Office Staff</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickJob('Shop Salesman / Salesgirl (കട സെയിൽസ്മാൻ / സെയിൽസ്ഗേൾ)', 'Shop & Retail | കട & റീട്ടെയിൽ')">Sales / സെയിൽസ്</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickJob('Cook / Chef (കുക്ക് / ഷെഫ്)', 'Hotel & Restaurant | ഹോട്ടൽ & റെസ്റ്റോറന്റ്')">Cook / ഹോട്ടൽ</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickJob('Home Nurse (Stay-in / Day Shift) (ഹോം നഴ്സ്)', 'Home Nursing & Caregiving | ഹോം നഴ്സിംഗ് & പരിചരണം')">Home Nurse</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickJob('Accountant (അക്കൗണ്ടന്റ്)', 'Accounting & Finance | അക്കൗണ്ടിംഗ് & ഫിനാൻസ്')">Accountant</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickJob('General Helper / Manual Worker (ദിവസക്കൂലി സഹായി)', 'Daily Wage Jobs | ദിവസക്കൂലി ജോലികൾ')">Helper / സഹായി</button>
+            <!-- 1-Tap Popular Job Categories Clickable Chips -->
+            <div class="jl-popular-wrap">
+              <div class="jl-popular-label" id="jlPopularJobsLabel">ജനപ്രിയ ജോലികൾ</div>
+              <div class="quick-chips-row" id="quickJobChips">
+                <button type="button" class="q-chip-btn" onclick="quickPickJob('Car / Personal Driver (കാർ / പേഴ്സണൽ ഡ്രൈവർ)', 'Driving & Transportation | ഡ്രൈവിംഗ് & ഗതാഗതം')">🚗 Driver</button>
+                <button type="button" class="q-chip-btn" onclick="quickPickJob('Office Assistant (ഓഫീസ് അസിസ്റ്റന്റ്)', 'Office & Administration | ഓഫീസ് & അഡ്മിനിസ്ട്രേഷൻ')">🗂️ Office Staff</button>
+                <button type="button" class="q-chip-btn" onclick="quickPickJob('Shop Salesman / Salesgirl (കട സെയിൽസ്മാൻ / സെയിൽസ്ഗേൾ)', 'Shop & Retail | കട & റീട്ടെയിൽ')">🛍️ Sales</button>
+                <button type="button" class="q-chip-btn" onclick="quickPickJob('Cook / Chef (കുക്ക് / ഷെഫ്)', 'Hotel & Restaurant | ഹോട്ടൽ & റെസ്റ്റോറന്റ്')">🍳 Cook</button>
+                <button type="button" class="q-chip-btn" onclick="quickPickJob('Home Nurse (Stay-in / Day Shift) (ഹോം നഴ്സ്)', 'Home Nursing & Caregiving | ഹോം നഴ്സിംഗ് & പരിചരണം')">🩺 Nurse</button>
+                <button type="button" class="q-chip-btn" onclick="quickPickJob('Accountant (അക്കൗണ്ടന്റ്)', 'Accounting & Finance | അക്കൗണ്ടിംഗ് & ഫിനാൻസ്')">🧾 Accountant</button>
+                <button type="button" class="q-chip-btn" onclick="quickPickJob('General Helper / Manual Worker (ദിവസക്കൂലി സഹായി)', 'Daily Wage Jobs | ദിവസക്കൂലി ജോലികൾ')">🛠️ Helper</button>
+              </div>
             </div>
           </div>
 
-          <div class="fg full">
-            <label for="sddInput_formMainCategory">പ്രധാന വിഭാഗം (തനിയെ തിരഞ്ഞെടുക്കപ്പെടും / മാറ്റാം) <span class="req-star">*</span></label>
+          <!-- Clearly Separated Main Category Picker (Full text, never truncated) -->
+          <div class="fg full jl-main-cat-box">
+            <label for="sddInput_formMainCategory" id="jlMainCatFieldLabel">പ്രധാന വിഭാഗം (Main Category) <span class="req-star">*</span></label>
             <div class="sdd sdd-inline" id="sddFormMainCategory">
               <input type="hidden" id="formMainCategory" value="">
-              <button type="button" class="sdd-trigger" aria-expanded="false" onclick="toggleSdd('formMainCategory')">
+              <button type="button" class="sdd-trigger jl-fulltext-trigger" aria-expanded="false" onclick="toggleSdd('formMainCategory')">
                 <span class="sdd-left">
                   <span class="sdd-label" id="sddLabel_formMainCategory">പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക</span>
                 </span>
@@ -17913,6 +17939,7 @@ body.jl-chat-open {
   max-height: 145px !important;
 }
 /* Unstick submit footer so it NEVER covers inputs/dropdowns above keyboard */
+#formModal .form-sticky-footer,
 #formModal .form-submit-bar,
 #formModal .modal-sticky-footer,
 #formModal .form-actions {
@@ -18034,6 +18061,803 @@ body.jl-chat-open {
       }
     }).observe(formModal, { attributes: true, attributeFilter: ['class'] });
   }
+})();
+</script>
+
+
+<style id="jolilink-search-kbd-suggest-css">
+/* Keep search bar visible above keyboard by hiding floating bottom nav while typing in search */
+body.jl-search-kbd-open #mobileAppNav,
+body.jl-search-kbd-open .mobile-app-nav {
+  display: none !important;
+}
+.tv-top-search-card {
+  scroll-margin-top: 10px !important;
+  overflow: visible !important;
+}
+.tv-kw-col {
+  position: relative !important;
+  overflow: visible !important;
+}
+.tv-job-suggest-box {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #DCE3EC !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16) !important;
+  z-index: 999 !important;
+  max-height: 240px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  padding: 5px !important;
+  display: none;
+}
+.tv-job-suggest-box.show {
+  display: block !important;
+}
+.tv-job-suggest-item {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 10px !important;
+  text-align: left !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+  cursor: pointer !important;
+  line-height: 1.3 !important;
+}
+.tv-job-suggest-item:hover,
+.tv-job-suggest-item:active {
+  background: #FFF1F2 !important;
+  color: #C81E2B !important;
+}
+.tv-job-suggest-ico {
+  color: #94A3B8 !important;
+  flex-shrink: 0 !important;
+  font-size: 13px !important;
+}
+.tv-job-suggest-match {
+  color: #E23744 !important;
+  font-weight: 900 !important;
+}
+</style>
+
+<script id="jolilink-search-kbd-suggest-js">
+(function() {
+  var kwInput = document.getElementById('tvTopKeyword');
+  if (!kwInput) return;
+  var kwCol = kwInput.closest('.tv-kw-col') || kwInput.parentElement;
+  var searchCard = kwInput.closest('.tv-top-search-card');
+
+  var suggestBox = document.createElement('div');
+  suggestBox.id = 'tvTopJobSuggestions';
+  suggestBox.className = 'tv-job-suggest-box';
+  suggestBox.setAttribute('role', 'listbox');
+  if (kwCol) kwCol.appendChild(suggestBox);
+
+  var blurTimer = null;
+
+  function collectEnglishJobNames() {
+    var seen = Object.create(null);
+    var out = [];
+    function addName(raw) {
+      if (!raw) return;
+      var s = String(raw).trim();
+      if (typeof jlToEn === 'function') s = jlToEn(s);
+      // Clean out any leftover Malayalam characters so suggestions stay pure English
+      s = s.replace(/\s*\([^()]*[ഀ-ൿ][^()]*\)/g, '').replace(/[ഀ-ൿ]+/g, '').replace(/\s{2,}/g, ' ').trim();
+      if (!s || !/[A-Za-z]/.test(s)) return;
+      var key = s.toLowerCase();
+      if (!seen[key]) {
+        seen[key] = true;
+        out.push(s);
+      }
+    }
+
+    var cats = (typeof jobCategoriesData !== 'undefined' && Array.isArray(jobCategoriesData) && jobCategoriesData.length)
+      ? jobCategoriesData
+      : (typeof DEFAULT_JOB_CATEGORIES !== 'undefined' && Array.isArray(DEFAULT_JOB_CATEGORIES) ? DEFAULT_JOB_CATEGORIES : []);
+
+    for (var i = 0; i < cats.length; i++) {
+      var subs = cats[i] && Array.isArray(cats[i].subs) ? cats[i].subs : [];
+      for (var j = 0; j < subs.length; j++) {
+        if (subs[j] && subs[j].en) addName(subs[j].en);
+      }
+    }
+
+    if (typeof getActiveAds === 'function') {
+      try {
+        var ads = getActiveAds() || [];
+        for (var k = 0; k < ads.length; k++) {
+          if (ads[k] && ads[k].job) addName(ads[k].job);
+        }
+      } catch (e) {}
+    }
+
+    return out;
+  }
+
+  function hideSuggestions() {
+    suggestBox.classList.remove('show');
+    suggestBox.innerHTML = '';
+  }
+
+  function esc(str) {
+    return typeof escapeHtml === 'function'
+      ? escapeHtml(str)
+      : String(str).replace(/[&<>"']/g, function(ch) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+        });
+  }
+
+  function renderSuggestions() {
+    var raw = String(kwInput.value || '').trim();
+    if (!raw || !/[A-Za-z]/.test(raw)) {
+      hideSuggestions();
+      return;
+    }
+
+    var q = raw.toLowerCase();
+    var allJobs = collectEnglishJobNames();
+    var startsExact = [];
+    var startsWord = [];
+
+    for (var i = 0; i < allJobs.length; i++) {
+      var name = allJobs[i];
+      var lower = name.toLowerCase();
+      if (lower.indexOf(q) === 0) {
+        startsExact.push(name);
+      } else {
+        var words = lower.split(/[\s\/,\-&()]+/);
+        var matchedWord = false;
+        for (var w = 0; w < words.length; w++) {
+          if (words[w] && words[w].indexOf(q) === 0) {
+            matchedWord = true;
+            break;
+          }
+        }
+        if (matchedWord) startsWord.push(name);
+      }
+    }
+
+    var matches = startsExact.concat(startsWord).slice(0, 25);
+    if (!matches.length) {
+      hideSuggestions();
+      return;
+    }
+
+    suggestBox.innerHTML = matches.map(function(name) {
+      return '<button type="button" class="tv-job-suggest-item" data-job="' + esc(name) + '">' +
+        '<span class="tv-job-suggest-ico" aria-hidden="true">🔍</span>' +
+        '<span>' + esc(name) + '</span>' +
+      '</button>';
+    }).join('');
+    suggestBox.classList.add('show');
+  }
+
+  function bringSearchIntoView() {
+    document.body.classList.add('jl-search-kbd-open');
+    if (searchCard && typeof searchCard.scrollIntoView === 'function') {
+      try { searchCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    }
+  }
+
+  var interactingWithSuggest = false;
+
+  kwInput.addEventListener('focus', function() {
+    interactingWithSuggest = false;
+    if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+    bringSearchIntoView();
+    setTimeout(bringSearchIntoView, 180);
+    setTimeout(bringSearchIntoView, 360);
+    renderSuggestions();
+  });
+
+  kwInput.addEventListener('input', function() {
+    renderSuggestions();
+  });
+
+  kwInput.addEventListener('blur', function() {
+    blurTimer = setTimeout(function() {
+      document.body.classList.remove('jl-search-kbd-open');
+      if (!interactingWithSuggest) {
+        hideSuggestions();
+      }
+    }, 200);
+  });
+
+  kwInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      interactingWithSuggest = false;
+      hideSuggestions();
+      if (e.key === 'Enter') {
+        document.body.classList.remove('jl-search-kbd-open');
+        kwInput.blur();
+      }
+    }
+  });
+
+  // Allow smooth touch/mouse scrolling inside dropdown without closing or prematurely selecting
+  suggestBox.addEventListener('touchstart', function() {
+    interactingWithSuggest = true;
+    if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+  }, { passive: true });
+
+  suggestBox.addEventListener('pointerdown', function() {
+    interactingWithSuggest = true;
+    if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+  });
+
+  suggestBox.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.tv-job-suggest-item') : null;
+    if (!btn) return;
+    e.preventDefault();
+    interactingWithSuggest = false;
+    if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+    var chosen = btn.getAttribute('data-job') || '';
+    kwInput.value = chosen;
+    if (typeof syncTopSearchToFilters === 'function') syncTopSearchToFilters();
+    hideSuggestions();
+    document.body.classList.remove('jl-search-kbd-open');
+    kwInput.blur();
+    if (typeof executeTvSearch === 'function') executeTvSearch();
+  });
+
+  // Close suggestions when tapping outside the search box and dropdown
+  document.addEventListener('pointerdown', function(e) {
+    if (!suggestBox.classList.contains('show')) return;
+    if (kwCol && kwCol.contains(e.target)) return;
+    interactingWithSuggest = false;
+    hideSuggestions();
+  });
+
+  // Also ensure bottom-nav "Search" (focusTvSearch) keeps search bar cleanly visible above keyboard
+  var prevFocusTvSearch = window.focusTvSearch;
+  window.focusTvSearch = function() {
+    document.body.classList.add('jl-search-kbd-open');
+    if (typeof prevFocusTvSearch === 'function') {
+      prevFocusTvSearch.apply(this, arguments);
+    } else {
+      kwInput.focus();
+    }
+    setTimeout(bringSearchIntoView, 160);
+    setTimeout(bringSearchIntoView, 340);
+  };
+})();
+</script>
+
+
+<style id="jolilink-job-picker-redesign-css">
+/* =========================================================================
+   PREMIUM MOBILE-FRIENDLY JOB TITLE & CATEGORY PICKER (STEP 1 ONLY)
+   ========================================================================= */
+.jl-job-picker-card {
+  overflow: visible !important;
+}
+.jl-job-search-wrap {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+.jl-job-search-ico {
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  color: #E23744 !important;
+  display: inline-flex !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+#formModal .jl-job-search-input {
+  width: 100% !important;
+  min-height: 50px !important;
+  padding: 12px 42px 12px 42px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid #CBD5E1 !important;
+  background: #FFFFFF !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+#formModal .jl-job-search-input:focus {
+  border-color: #E23744 !important;
+  box-shadow: 0 0 0 3.5px rgba(226, 55, 68, 0.14) !important;
+  background: #FFFFFF !important;
+}
+.jl-job-search-clear {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 2 !important;
+}
+.jl-job-dropdown {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #CBD5E1 !important;
+  border-radius: 15px !important;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16) !important;
+  z-index: 50 !important;
+  max-height: 230px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  padding: 6px !important;
+  display: none;
+}
+.jl-job-dropdown.show {
+  display: block !important;
+}
+#formModal.form-kbd-open .jl-job-dropdown {
+  max-height: 165px !important;
+}
+.jl-job-opt {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  padding: 10px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+  background: transparent !important;
+  border-radius: 10px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+.jl-job-opt:last-child {
+  border-bottom: 0 !important;
+}
+.jl-job-opt:hover,
+.jl-job-opt:active {
+  background: #FFF1F2 !important;
+}
+.jl-job-opt-title {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #0F172A !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}
+.jl-job-opt-ml {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #C81E2B !important;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+}
+.jl-job-opt-cat {
+  display: inline-block !important;
+  margin-top: 2px !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+}
+.jl-job-empty {
+  padding: 14px 12px !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #64748B !important;
+}
+/* Selected Job Card — Full Text, Zero Truncation, Easy Remove/Change */
+.jl-selected-job-card {
+  margin-top: 10px !important;
+  padding: 12px 13px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%) !important;
+  border: 1.5px solid #86EFAC !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+.jl-sel-job-top {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.jl-sel-job-badge {
+  display: inline-block !important;
+  padding: 3px 9px !important;
+  border-radius: 7px !important;
+  background: #DCFCE7 !important;
+  color: #15803D !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}
+.jl-sel-job-remove {
+  flex-shrink: 0 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid #FCA5A5 !important;
+  background: #FFF1F2 !important;
+  color: #DC2626 !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+.jl-sel-job-sub-label {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #64748B !important;
+  margin-top: 2px !important;
+}
+.jl-sel-job-title {
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: #0F172A !important;
+  line-height: 1.4 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}
+/* Popular Job Chips */
+.jl-popular-wrap {
+  margin-top: 10px !important;
+}
+.jl-popular-label {
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: #64748B !important;
+  margin-bottom: 6px !important;
+}
+#formModal #quickJobChips .q-chip-btn.active {
+  background: #E23744 !important;
+  border-color: #E23744 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px rgba(226, 55, 68, 0.25) !important;
+}
+/* Clearly Separated Main Category Box with Full Wrapping Text (No '...' cutoff) */
+.jl-main-cat-box {
+  margin-top: 4px !important;
+  padding-top: 10px !important;
+  border-top: 1px dashed #E2E8F0 !important;
+}
+#formModal .jl-fulltext-trigger {
+  height: auto !important;
+  min-height: 46px !important;
+  align-items: center !important;
+}
+#formModal .jl-fulltext-trigger .sdd-left,
+#formModal .jl-fulltext-trigger .sdd-label {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.38 !important;
+  text-align: left !important;
+  word-break: break-word !important;
+}
+</style>
+
+<script id="jolilink-job-picker-redesign-js">
+(function() {
+  var inp = document.getElementById('jlJobSmartInput');
+  var clrBtn = document.getElementById('jlJobSmartClear');
+  var dd = document.getElementById('jlJobSmartDropdown');
+  var wrap = document.getElementById('jlJobSearchWrap');
+  var selCard = document.getElementById('jlSelectedJobCard');
+  var selMainEl = document.getElementById('jlSelectedMainCatText');
+  var selTitleEl = document.getElementById('jlSelectedJobTitleText');
+  var selRemoveBtn = document.getElementById('jlSelectedJobRemoveBtn');
+  var pickerSec = document.getElementById('jlJobPickerSection');
+  if (!inp || !dd) return;
+
+  var interactingWithDd = false;
+
+  function isEnMode() {
+    return typeof getJoliLang === 'function' && getJoliLang() === 'en';
+  }
+
+  function esc(str) {
+    return typeof escapeHtml === 'function'
+      ? escapeHtml(str)
+      : String(str || '').replace(/[&<>"']/g, function(c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+  }
+
+  function getCatalogItems() {
+    var cats = (typeof jobCategoriesData !== 'undefined' && Array.isArray(jobCategoriesData) && jobCategoriesData.length)
+      ? jobCategoriesData
+      : (typeof DEFAULT_JOB_CATEGORIES !== 'undefined' && Array.isArray(DEFAULT_JOB_CATEGORIES) ? DEFAULT_JOB_CATEGORIES : []);
+    var items = [];
+    for (var i = 0; i < cats.length; i++) {
+      var c = cats[i];
+      if (!c) continue;
+      var mainVal = (typeof formatMainCatLabel === 'function')
+        ? formatMainCatLabel(c)
+        : ((c.en || '') + (c.ml ? ' | ' + c.ml : ''));
+      var subs = Array.isArray(c.subs) ? c.subs : [];
+      for (var j = 0; j < subs.length; j++) {
+        var s = subs[j];
+        if (!s) continue;
+        var subVal = (s.en || '') + (s.ml ? ' (' + s.ml + ')' : '');
+        items.push({
+          en: s.en || '',
+          ml: s.ml || '',
+          subVal: subVal,
+          catEn: c.en || '',
+          catMl: c.ml || '',
+          mainVal: mainVal,
+          searchHay: ((s.en || '') + ' ' + (s.ml || '') + ' ' + (c.en || '') + ' ' + (c.ml || '')).toLowerCase()
+        });
+      }
+    }
+    return items;
+  }
+
+  function hideDropdown() {
+    dd.classList.remove('show');
+    dd.innerHTML = '';
+  }
+
+  function syncSelectedCardUI() {
+    var subVal = (document.getElementById('formSubCategory')?.value || '').trim();
+    var mainVal = (document.getElementById('formMainCategory')?.value || '').trim();
+    var en = isEnMode();
+
+    // Update static labels for language
+    var lblSearch = document.getElementById('jlJobSearchLabel');
+    if (lblSearch) lblSearch.innerHTML = (en ? 'Search or Select Job Title ' : 'ജോലി തിരയുക / തിരഞ്ഞെടുക്കുക ') + '<span class="req-star">*</span>';
+    inp.placeholder = en ? 'Type job title (Driver, Office, Nurse, Cook...)' : 'ജോലി പേര് ടൈപ്പ് ചെയ്യുക (Driver, ഡ്രൈവർ, Office, Nurse...)';
+    var popLbl = document.getElementById('jlPopularJobsLabel');
+    if (popLbl) popLbl.textContent = en ? 'Popular Job Categories' : 'ജനപ്രിയ ജോലികൾ';
+    var mainLbl = document.getElementById('jlMainCatFieldLabel');
+    if (mainLbl) mainLbl.innerHTML = (en ? 'Main Category ' : 'പ്രധാന വിഭാഗം ') + '<span class="req-star">*</span>';
+    var subLbl = document.getElementById('jlSelectedSubLabel');
+    if (subLbl) subLbl.textContent = en ? 'Selected Job Title (Subcategory)' : 'തിരഞ്ഞെടുത്ത ജോലി (ഉപവിഭാഗം)';
+    if (selRemoveBtn) selRemoveBtn.textContent = en ? '✕ Change' : '✕ മാറ്റുക';
+
+    if (subVal) {
+      var dispTitle = en
+        ? (typeof jlToEn === 'function' ? jlToEn(subVal) : subVal)
+        : (typeof jlToMl === 'function' ? jlToMl(subVal) : subVal);
+      var dispMain = mainVal
+        ? (en ? (typeof jlToEn === 'function' ? jlToEn(mainVal) : mainVal) : (typeof jlToMl === 'function' ? jlToMl(mainVal) : mainVal))
+        : (en ? 'Selected Category' : 'തിരഞ്ഞെടുത്ത വിഭാഗം');
+
+      if (selMainEl) selMainEl.textContent = '📂 ' + dispMain;
+      if (selTitleEl) selTitleEl.textContent = dispTitle || subVal;
+      if (selCard) selCard.style.display = 'flex';
+    } else {
+      if (selCard) selCard.style.display = 'none';
+    }
+
+    document.querySelectorAll('#quickJobChips .q-chip-btn').forEach(function(btn) {
+      var oc = btn.getAttribute('onclick') || '';
+      btn.classList.toggle('active', Boolean(subVal && oc.indexOf(subVal) !== -1));
+    });
+  }
+
+  function selectJobItem(subVal, mainVal) {
+    if (mainVal && typeof setSddDisplay === 'function') {
+      setSddDisplay('formMainCategory', mainVal);
+    }
+    if (typeof setSddDisplay === 'function') {
+      setSddDisplay('formSubCategory', subVal);
+    } else {
+      var subEl = document.getElementById('formSubCategory');
+      if (subEl) subEl.value = subVal;
+    }
+    var hid = document.getElementById('selectedJobName');
+    if (hid) hid.value = subVal;
+
+    inp.value = '';
+    if (clrBtn) clrBtn.style.display = 'none';
+    interactingWithDd = false;
+    hideDropdown();
+    syncSelectedCardUI();
+    inp.blur();
+  }
+
+  function renderJobResults() {
+    var q = String(inp.value || '').trim().toLowerCase();
+    if (clrBtn) clrBtn.style.display = q ? 'inline-flex' : 'none';
+    if (!q) {
+      hideDropdown();
+      return;
+    }
+
+    var all = getCatalogItems();
+    var activeMain = (document.getElementById('formMainCategory')?.value || '').trim();
+    var starts = [];
+    var wordMatch = [];
+    var contains = [];
+
+    for (var i = 0; i < all.length; i++) {
+      var it = all[i];
+      var enL = it.en.toLowerCase();
+      var mlL = it.ml.toLowerCase();
+      if (enL.indexOf(q) === 0 || mlL.indexOf(q) === 0) {
+        starts.push(it);
+      } else if (
+        enL.split(/[\s\/,\-&()]+/).some(function(w) { return w && w.indexOf(q) === 0; }) ||
+        mlL.split(/[\s\/,\-&()]+/).some(function(w) { return w && w.indexOf(q) === 0; })
+      ) {
+        wordMatch.push(it);
+      } else if (it.searchHay.indexOf(q) !== -1) {
+        contains.push(it);
+      }
+    }
+
+    var results = starts.concat(wordMatch, contains);
+    if (activeMain) {
+      // Gently boost items matching currently selected Main Category without hiding other valid matches
+      results.sort(function(a, b) {
+        var am = a.mainVal === activeMain ? 0 : 1;
+        var bm = b.mainVal === activeMain ? 0 : 1;
+        return am - bm;
+      });
+    }
+    results = results.slice(0, 20);
+
+    var en = isEnMode();
+    if (!results.length) {
+      dd.innerHTML = '<div class="jl-job-empty">' +
+        (en ? 'No matching job found. Try another keyword.' : 'അനുയോജ്യമായ ജോലി കണ്ടെത്തിയില്ല. മറ്റൊരു പേര് ടൈപ്പ് ചെയ്യുക.') +
+      '</div>';
+      dd.classList.add('show');
+      return;
+    }
+
+    dd.innerHTML = results.map(function(it) {
+      var catText = en ? it.catEn : (it.catMl || it.catEn);
+      return '<button type="button" class="jl-job-opt" data-sub="' + esc(it.subVal) + '" data-main="' + esc(it.mainVal) + '">' +
+        '<span class="jl-job-opt-title">' + esc(it.en) + '</span>' +
+        (it.ml ? '<span class="jl-job-opt-ml">' + esc(it.ml) + '</span>' : '') +
+        '<span class="jl-job-opt-cat">' + esc(catText) + '</span>' +
+      '</button>';
+    }).join('');
+    dd.classList.add('show');
+  }
+
+  inp.addEventListener('focus', function() {
+    interactingWithDd = false;
+    if (pickerSec && typeof pickerSec.scrollIntoView === 'function') {
+      setTimeout(function() {
+        try { pickerSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }, 220);
+    }
+    if (inp.value.trim()) renderJobResults();
+  });
+
+  inp.addEventListener('input', function() {
+    renderJobResults();
+  });
+
+  inp.addEventListener('blur', function() {
+    setTimeout(function() {
+      if (!interactingWithDd) hideDropdown();
+    }, 200);
+  });
+
+  if (clrBtn) {
+    clrBtn.addEventListener('click', function() {
+      inp.value = '';
+      clrBtn.style.display = 'none';
+      hideDropdown();
+      inp.focus();
+    });
+  }
+
+  dd.addEventListener('touchstart', function() {
+    interactingWithDd = true;
+  }, { passive: true });
+
+  dd.addEventListener('pointerdown', function() {
+    interactingWithDd = true;
+  });
+
+  dd.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.jl-job-opt') : null;
+    if (!btn) return;
+    e.preventDefault();
+    selectJobItem(btn.getAttribute('data-sub') || '', btn.getAttribute('data-main') || '');
+  });
+
+  document.addEventListener('pointerdown', function(e) {
+    if (!dd.classList.contains('show')) return;
+    if (wrap && wrap.contains(e.target)) return;
+    interactingWithDd = false;
+    hideDropdown();
+  });
+
+  if (selRemoveBtn) {
+    selRemoveBtn.addEventListener('click', function() {
+      if (typeof clearSddValue === 'function') {
+        clearSddValue('formSubCategory');
+      } else {
+        var subEl = document.getElementById('formSubCategory');
+        if (subEl) subEl.value = '';
+        var hid = document.getElementById('selectedJobName');
+        if (hid) hid.value = '';
+      }
+      syncSelectedCardUI();
+      inp.focus();
+    });
+  }
+
+  // Keep UI synced with quickPickJob, setSddDisplay, openFormModal, and applyLanguageUI
+  var prevQuickPickJob = window.quickPickJob;
+  window.quickPickJob = function(subLabel, mainLabel) {
+    if (typeof prevQuickPickJob === 'function') prevQuickPickJob.apply(this, arguments);
+    inp.value = '';
+    if (clrBtn) clrBtn.style.display = 'none';
+    hideDropdown();
+    syncSelectedCardUI();
+  };
+
+  var prevSetSddDisplay = window.setSddDisplay;
+  if (typeof prevSetSddDisplay === 'function') {
+    window.setSddDisplay = function(key, val) {
+      var r = prevSetSddDisplay.apply(this, arguments);
+      if (key === 'formSubCategory' || key === 'formMainCategory') {
+        syncSelectedCardUI();
+      }
+      return r;
+    };
+  }
+
+  var prevOpenSdd = window.openSdd;
+  if (typeof prevOpenSdd === 'function') {
+    window.openSdd = function(key) {
+      if (key === 'formSubCategory') {
+        inp.focus();
+        return;
+      }
+      return prevOpenSdd.apply(this, arguments);
+    };
+  }
+
+  var prevApplyLang = window.applyLanguageUI;
+  if (typeof prevApplyLang === 'function') {
+    window.applyLanguageUI = function() {
+      var r = prevApplyLang.apply(this, arguments);
+      syncSelectedCardUI();
+      return r;
+    };
+  }
+
+  syncSelectedCardUI();
 })();
 </script>
 
