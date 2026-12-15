@@ -2,6 +2,15 @@
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
+<script>
+(function(){
+  if (location.hostname === 'jolilink.com' || location.hostname === 'www.jolilink.com') {
+    if (location.protocol !== 'https:' || location.hostname === 'www.jolilink.com') {
+      location.replace('https://jolilink.com' + location.pathname + location.search + location.hash);
+    }
+  }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -8101,9 +8110,9 @@ function initGoogleIdentity() {
   google.accounts.id.initialize({
     client_id: GOOGLE_CLIENT_ID,
     callback: handleGoogleCredentialResponse,
-    auto_select: true,
+    auto_select: false,
     cancel_on_tap_outside: true,
-    use_fedcm_for_prompt: true
+    use_fedcm_for_prompt: false
   });
   googleAuthInitialized = true;
   return true;
@@ -14783,23 +14792,23 @@ setInterval(() => {
 
 
 <style id="jolilink-chat-keypad-fix">
-/* Rock-solid mobile keyboard, visualViewport, and close/back z-index fix */
+/* Rock-solid mobile keyboard & visualViewport fix for #chatModal */
 html.jl-chat-open,
 body.jl-chat-open {
   overflow: hidden !important;
   overscroll-behavior: none !important;
-  touch-action: manipulation !important;
 }
 #chatModal.show {
   position: fixed !important;
   top: var(--jl-chat-top, 0px) !important;
-  left: 0 !important;
-  right: 0 !important;
+  left: 0px !important;
+  right: 0px !important;
   bottom: auto !important;
   width: 100% !important;
-  max-width: 100% !important;
+  max-width: 100vw !important;
   height: var(--jl-chat-h, 100dvh) !important;
   max-height: var(--jl-chat-h, 100dvh) !important;
+  transform: none !important;
   align-items: stretch !important;
   justify-content: center !important;
   padding: 0 !important;
@@ -14810,27 +14819,7 @@ body.jl-chat-open {
   -webkit-backdrop-filter: none !important;
   background: rgba(18, 18, 22, 0.55) !important;
   animation: none !important;
-  transform: none !important;
-  z-index: 60 !important;
-}
-.modal.show {
-  z-index: 75 !important;
-}
-#chatModal.show {
-  z-index: 60 !important;
-}
-#reportModal.show,
-#deleteModal.show,
-#googleAuthModal.show {
-  z-index: 95 !important;
-}
-.close-btn,
-.chat-back-btn,
-.legal-back-btn {
-  touch-action: manipulation !important;
-  position: relative !important;
-  z-index: 15 !important;
-  cursor: pointer !important;
+  z-index: 90 !important;
 }
 #chatModal .chat-modal-card {
   width: min(940px, 100%) !important;
@@ -14855,7 +14844,7 @@ body.jl-chat-open {
 #chatModal .chat-modal-header {
   flex: 0 0 auto !important;
   position: relative !important;
-  z-index: 8 !important;
+  z-index: 4 !important;
 }
 #chatModal .chat-layout {
   flex: 1 1 0% !important;
@@ -14962,6 +14951,8 @@ body.jl-chat-open {
 
     var vv = window.visualViewport;
     var topPx = 0;
+    var leftPx = 0;
+    var widthPx = window.innerWidth || document.documentElement.clientWidth || 360;
     var heightPx = window.innerHeight || document.documentElement.clientHeight || 640;
 
     if (vv && vv.height > 120) {
@@ -14970,6 +14961,8 @@ body.jl-chat-open {
     }
 
     modal.style.setProperty('--jl-chat-top', topPx + 'px');
+    modal.style.setProperty('--jl-chat-left', '0px');
+    modal.style.setProperty('--jl-chat-w', '100%');
     modal.style.setProperty('--jl-chat-h', heightPx + 'px');
 
     var baseH = Math.max(window.innerHeight || 0, (window.screen && window.screen.height) ? window.screen.height * 0.72 : 0);
@@ -14993,14 +14986,13 @@ body.jl-chat-open {
     var modal = document.getElementById('chatModal');
     if (modal) {
       modal.style.removeProperty('--jl-chat-top');
+      modal.style.removeProperty('--jl-chat-left');
+      modal.style.removeProperty('--jl-chat-w');
       modal.style.removeProperty('--jl-chat-h');
       modal.classList.remove('kbd-open');
     }
     unlockBodyForChat();
   }
-
-  window.jlSyncChatViewport = applyChatViewportNow;
-  window.jlResetChatViewport = resetChatModalViewport;
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', syncChatModalViewport);
@@ -15029,6 +15021,7 @@ body.jl-chat-open {
     }
   });
 
+  // Watch #chatModal open/close regardless of how it is toggled (including Back button)
   function attachModalObserver() {
     var modal = document.getElementById('chatModal');
     if (!modal || typeof MutationObserver === 'undefined') return;
@@ -15047,6 +15040,35 @@ body.jl-chat-open {
     document.addEventListener('DOMContentLoaded', attachModalObserver);
   } else {
     attachModalObserver();
+  }
+
+  var origOpenChat = window.openChatInbox;
+  if (typeof origOpenChat === 'function') {
+    window.openChatInbox = function() {
+      var res = origOpenChat.apply(this, arguments);
+      applyChatViewportNow();
+      setTimeout(applyChatViewportNow, 80);
+      return res;
+    };
+  }
+
+  var origCloseChat = window.closeChatModal;
+  if (typeof origCloseChat === 'function') {
+    window.closeChatModal = function() {
+      var res = origCloseChat.apply(this, arguments);
+      resetChatModalViewport();
+      return res;
+    };
+  }
+
+  var origSelectConv = window.selectConversation;
+  if (typeof origSelectConv === 'function') {
+    window.selectConversation = async function() {
+      var res = await origSelectConv.apply(this, arguments);
+      applyChatViewportNow();
+      setTimeout(applyChatViewportNow, 80);
+      return res;
+    };
   }
 })();
 </script>
@@ -15654,255 +15676,759 @@ body.jl-chat-open {
 
 <script id="jolilink-back-navigation-js">
 (function() {
-  var SECONDARY_MODALS = ['googleAuthModal', 'reportModal', 'deleteModal', 'jobDetailsModal', 'guestLegalModal'];
-  var PRIMARY_MODALS = ['settingsModal', 'profileModal', 'myAdsModal', 'notificationsModal', 'searchModal', 'formModal'];
-  var ALL_MODALS = SECONDARY_MODALS.concat(['chatModal']).concat(PRIMARY_MODALS);
-  var guardArmed = false;
+  var ALL_MODAL_IDS = [
+    'googleAuthModal',
+    'searchModal',
+    'profileModal',
+    'settingsModal',
+    'myAdsModal',
+    'chatModal',
+    'notificationsModal',
+    'reportModal',
+    'guestLegalModal',
+    'formModal',
+    'jobDetailsModal',
+    'deleteModal'
+  ];
 
-  function blurActiveInput() {
+  var navStack = [];
+  var currentIdx = 0;
+  var isRestoring = false;
+  var ignorePopCount = 0;
+  var pendingCloseTimer = null;
+  var historyApiWorks = true;
+
+  function makeState(idx, view, params, bg) {
+    return {
+      jlNav: true,
+      idx: idx,
+      view: view || 'home',
+      params: params || {},
+      bg: bg || { type: 'home' }
+    };
+  }
+
+  function getUrlForState(st) {
     try {
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
+      var base = location.pathname + location.search;
+      if (st && st.view === 'sitePage' && st.params && st.params.slug) {
+        return base + '#page/' + st.params.slug;
       }
-    } catch (e) {}
-  }
-
-  function hasAnyOpenOverlay() {
-    for (var i = 0; i < ALL_MODALS.length; i++) {
-      var m = document.getElementById(ALL_MODALS[i]);
-      if (m && m.classList.contains('show')) return true;
+      if (st && st.bg && st.bg.type === 'sitePage' && st.bg.slug) {
+        return base + '#page/' + st.bg.slug;
+      }
+      return base;
+    } catch (e) {
+      return '';
     }
-    var dd = document.getElementById('navDropdown');
-    if (dd && dd.classList.contains('show')) return true;
-    var adm = document.getElementById('adminDashboardView');
-    if (adm && adm.style.display === 'block') return true;
-    var leg = document.getElementById('legalPageView');
-    if (leg && leg.style.display === 'block') return true;
-    return false;
   }
 
-  function armBackGuard() {
-    if (guardArmed) return;
+  function safeReplaceState(st, url) {
     try {
-      history.pushState({ jlSafeGuard: true }, '');
-      guardArmed = true;
-    } catch (e) {}
-  }
-
-  function safeCloseModalById(id) {
-    blurActiveInput();
-    var el = document.getElementById(id);
-    if (el) el.classList.remove('show');
-
-    if (id === 'chatModal') {
-      if (typeof activeConvId !== 'undefined') activeConvId = null;
-      var lay = document.getElementById('chatLayout');
-      if (lay) lay.classList.remove('thread-open');
-      if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
-      if (typeof window.jlResetChatViewport === 'function') window.jlResetChatViewport();
-    }
-    if (id === 'searchModal' || id === 'formModal') {
-      if (typeof closeAllSdds === 'function') closeAllSdds();
-    }
-    if (id === 'deleteModal') {
-      if (typeof pendingDeleteId !== 'undefined') pendingDeleteId = null;
-      var df = document.getElementById('deleteForm');
-      if (df) df.reset();
-      var de = document.getElementById('deleteError');
-      if (de) de.classList.remove('show');
-    }
-    if (id === 'reportModal') {
-      if (typeof pendingReportTarget !== 'undefined') pendingReportTarget = null;
-    }
-    if (id === 'googleAuthModal') {
-      if (typeof resetGoogleModalToStep1 === 'function') resetGoogleModalToStep1();
-      if (typeof pendingGoogleAuth !== 'undefined') pendingGoogleAuth = null;
-      if (typeof pendingAuthCallback !== 'undefined') pendingAuthCallback = null;
-    }
-    if (id === 'guestLegalModal') {
-      if (typeof activeSitePageSlug !== 'undefined') activeSitePageSlug = '';
-    }
-  }
-
-  // Direct, instant Close & Back functions without conflicting history rewinds
-  window.backToInboxList = function() {
-    blurActiveInput();
-    if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
-    if (typeof activeConvId !== 'undefined') activeConvId = null;
-    var lay = document.getElementById('chatLayout');
-    if (lay) lay.classList.remove('thread-open');
-    if (typeof window.renderConversationsList === 'function') window.renderConversationsList();
-    if (typeof window.jlSyncChatViewport === 'function') window.jlSyncChatViewport();
-  };
-
-  window.closeChatModal = function() { safeCloseModalById('chatModal'); };
-  window.closeProfileModal = function() { safeCloseModalById('profileModal'); };
-  window.closeSettingsModal = function() { safeCloseModalById('settingsModal'); };
-  window.closeMyAdsModal = function() { safeCloseModalById('myAdsModal'); };
-  window.closeNotificationsModal = function() { safeCloseModalById('notificationsModal'); };
-  window.closeSearchModal = function() { safeCloseModalById('searchModal'); };
-  window.closeFormModal = function() { safeCloseModalById('formModal'); };
-  window.closeJobDetailsModal = function() { safeCloseModalById('jobDetailsModal'); };
-  window.closeDeleteModal = function() { safeCloseModalById('deleteModal'); };
-  window.closeReportModal = function() { safeCloseModalById('reportModal'); };
-  window.closeGoogleAuthModal = function() { safeCloseModalById('googleAuthModal'); };
-  window.closeGuestLegalModal = function() { safeCloseModalById('guestLegalModal'); };
-
-  window.closeNavMenu = function() {
-    var dd = document.getElementById('navDropdown');
-    var btn = document.getElementById('menuToggleBtn');
-    if (dd) dd.classList.remove('show');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  };
-
-  window.closeSitePage = function() {
-    if (typeof activeSitePageSlug !== 'undefined') activeSitePageSlug = '';
-    var leg = document.getElementById('legalPageView');
-    var home = document.getElementById('homeView');
-    if (leg) leg.style.display = 'none';
-    if (home) home.style.display = '';
-    if (typeof updateFooterChrome === 'function') updateFooterChrome();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  window.closeAdminDashboard = function() {
-    var adm = document.getElementById('adminDashboardView');
-    var home = document.getElementById('homeView');
-    if (adm) adm.style.display = 'none';
-    if (home) home.style.display = '';
-    if (typeof window.renderAds === 'function') window.renderAds();
-  };
-
-  window.appNavGoHome = function() {
-    blurActiveInput();
-    if (typeof closeAllSdds === 'function') closeAllSdds();
-    window.closeNavMenu();
-    ALL_MODALS.forEach(safeCloseModalById);
-    window.closeAdminDashboard();
-    window.closeSitePage();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Non-blocking selectConversation: opens thread immediately, marks read in background
-  window.selectConversation = async function(convId) {
-    var conv = (typeof conversations !== 'undefined' ? conversations : []).find(function(c) { return c.id === convId; });
-    if (!conv || (typeof isAuthorizedForConversation === 'function' && !isAuthorizedForConversation(conv))) {
-      var en = typeof window.getJoliLang === 'function' && window.getJoliLang() === 'en';
-      if (typeof toast === 'function') toast(en ? '🔒 You are not authorized to view this conversation.' : '🔒 ഈ സംഭാഷണം കാണാൻ നിങ്ങൾക്ക് അനുമതിയില്ല.');
-      return;
-    }
-    activeConvId = convId;
-    var lay = document.getElementById('chatLayout');
-    if (lay) lay.classList.add('thread-open');
-    if (typeof window.renderConversationsList === 'function') window.renderConversationsList();
-    if (typeof window.renderActiveChatPane === 'function') window.renderActiveChatPane();
-    if (typeof window.jlSyncChatViewport === 'function') {
-      window.jlSyncChatViewport();
-      setTimeout(window.jlSyncChatViewport, 80);
-    }
-    armBackGuard();
-    if (typeof markConversationMessagesRead === 'function') {
-      markConversationMessagesRead(convId).then(function() {
-        if (document.getElementById('chatModal')?.classList.contains('show')) {
-          if (typeof window.renderConversationsList === 'function') window.renderConversationsList();
-        }
-      }).catch(function() {});
-    }
-  };
-
-  // Close exactly ONE top-most open layer on phone Back / Escape press
-  function closeTopLayer() {
-    if (document.querySelector('.sdd.open') && typeof closeAllSdds === 'function') {
-      closeAllSdds();
-      return true;
-    }
-    var moreMenu = document.getElementById('chatMoreMenu');
-    if (moreMenu && moreMenu.classList.contains('show')) {
-      moreMenu.classList.remove('show');
-      return true;
-    }
-    for (var i = 0; i < SECONDARY_MODALS.length; i++) {
-      var sm = document.getElementById(SECONDARY_MODALS[i]);
-      if (sm && sm.classList.contains('show')) {
-        safeCloseModalById(SECONDARY_MODALS[i]);
-        return true;
-      }
-    }
-    var cm = document.getElementById('chatModal');
-    if (cm && cm.classList.contains('show')) {
-      var lay = document.getElementById('chatLayout');
-      if (lay && lay.classList.contains('thread-open')) {
-        window.backToInboxList();
+      if (url && location.protocol !== 'file:' && location.protocol !== 'content:') {
+        history.replaceState(st, '', url);
       } else {
-        window.closeChatModal();
+        history.replaceState(st, '');
       }
-      return true;
+    } catch (e) {
+      try { history.replaceState(st, ''); } catch (e2) { historyApiWorks = false; }
     }
-    for (var j = 0; j < PRIMARY_MODALS.length; j++) {
-      var pm = document.getElementById(PRIMARY_MODALS[j]);
-      if (pm && pm.classList.contains('show')) {
-        safeCloseModalById(PRIMARY_MODALS[j]);
-        return true;
+  }
+
+  function safePushState(st, url) {
+    try {
+      if (url && location.protocol !== 'file:' && location.protocol !== 'content:') {
+        history.pushState(st, '', url);
+      } else {
+        history.pushState(st, '');
       }
+    } catch (e) {
+      try { history.pushState(st, ''); } catch (e2) { historyApiWorks = false; }
     }
-    var dd = document.getElementById('navDropdown');
-    if (dd && dd.classList.contains('show')) {
-      window.closeNavMenu();
-      return true;
-    }
+  }
+
+  function getCurrentBg() {
     var adm = document.getElementById('adminDashboardView');
     if (adm && adm.style.display === 'block') {
-      window.closeAdminDashboard();
-      return true;
+      return { type: 'admin' };
     }
     var leg = document.getElementById('legalPageView');
     if (leg && leg.style.display === 'block') {
-      window.closeSitePage();
+      var slug = (typeof activeSitePageSlug !== 'undefined' && activeSitePageSlug) ? activeSitePageSlug : 'privacy';
+      return { type: 'sitePage', slug: slug };
+    }
+    return { type: 'home' };
+  }
+
+  function sameState(a, b) {
+    if (!a || !b) return false;
+    if (a.view !== b.view) return false;
+    var ap = a.params || {};
+    var bp = b.params || {};
+    var ak = Object.keys(ap);
+    var bk = Object.keys(bp);
+    if (ak.length !== bk.length) return false;
+    for (var i = 0; i < ak.length; i++) {
+      if (ap[ak[i]] !== bp[ak[i]]) return false;
+    }
+    return true;
+  }
+
+  function cancelPendingCloseSync() {
+    if (pendingCloseTimer) {
+      clearTimeout(pendingCloseTimer);
+      pendingCloseTimer = null;
+    }
+  }
+
+  function recordOpen(view, params, bgOverride) {
+    if (isRestoring) return;
+    cancelPendingCloseSync();
+
+    var bg = bgOverride;
+    if (!bg) {
+      if (view === 'home') bg = { type: 'home' };
+      else if (view === 'sitePage') bg = { type: 'sitePage', slug: (params && params.slug) || 'privacy' };
+      else if (view === 'admin') bg = { type: 'admin' };
+      else bg = getCurrentBg();
+    }
+
+    var curr = navStack[currentIdx];
+    var candidate = makeState(currentIdx, view, params || {}, bg);
+
+    // Avoid duplicate consecutive entries for the exact same screen
+    if (curr && sameState(curr, candidate) && curr.bg && curr.bg.type === bg.type) {
+      navStack[currentIdx] = candidate;
+      safeReplaceState(candidate, getUrlForState(candidate));
+      return;
+    }
+
+    // Replace ephemeral overlays (hamburger menu or login prompt) with the actual opened screen
+    if (curr && (curr.view === 'navMenu' || (curr.view === 'googleAuth' && view !== 'googleAuth'))) {
+      navStack[currentIdx] = candidate;
+      safeReplaceState(candidate, getUrlForState(candidate));
+      return;
+    }
+
+    navStack = navStack.slice(0, currentIdx + 1);
+    var nextIdx = currentIdx + 1;
+    var nextState = makeState(nextIdx, view, params || {}, bg);
+    navStack.push(nextState);
+    currentIdx = nextIdx;
+    safePushState(nextState, getUrlForState(nextState));
+  }
+
+  function detectVisibleDomState() {
+    if (document.getElementById('googleAuthModal')?.classList.contains('show')) return { view: 'googleAuth' };
+    if (document.getElementById('reportModal')?.classList.contains('show')) return { view: 'report' };
+    if (document.getElementById('deleteModal')?.classList.contains('show')) return { view: 'delete' };
+    if (document.getElementById('jobDetailsModal')?.classList.contains('show')) return { view: 'jobDetails' };
+    if (document.getElementById('formModal')?.classList.contains('show')) return { view: 'form' };
+    if (document.getElementById('searchModal')?.classList.contains('show')) return { view: 'search' };
+    if (document.getElementById('profileModal')?.classList.contains('show')) return { view: 'profile' };
+    if (document.getElementById('settingsModal')?.classList.contains('show')) return { view: 'settings' };
+    if (document.getElementById('myAdsModal')?.classList.contains('show')) return { view: 'myAds' };
+    if (document.getElementById('notificationsModal')?.classList.contains('show')) return { view: 'notifications' };
+    if (document.getElementById('guestLegalModal')?.classList.contains('show')) return { view: 'guestLegal' };
+    if (document.getElementById('chatModal')?.classList.contains('show')) {
+      var layout = document.getElementById('chatLayout');
+      if (layout && layout.classList.contains('thread-open')) return { view: 'chatThread' };
+      return { view: 'chatInbox' };
+    }
+    if (document.getElementById('navDropdown')?.classList.contains('show')) return { view: 'navMenu' };
+    var adm = document.getElementById('adminDashboardView');
+    if (adm && adm.style.display === 'block') return { view: 'admin' };
+    var leg = document.getElementById('legalPageView');
+    if (leg && leg.style.display === 'block') return { view: 'sitePage' };
+    return { view: 'home' };
+  }
+
+  function silentGoToIdx(targetIdx) {
+    if (targetIdx < 0) targetIdx = 0;
+    var delta = currentIdx - targetIdx;
+    if (delta <= 0) return;
+    currentIdx = targetIdx;
+    navStack = navStack.slice(0, targetIdx + 1);
+    if (historyApiWorks) {
+      ignorePopCount++;
+      try {
+        history.go(-delta);
+      } catch (e) {
+        ignorePopCount = Math.max(0, ignorePopCount - 1);
+      }
+    }
+  }
+
+  function scheduleCloseSync() {
+    if (isRestoring) return;
+    cancelPendingCloseSync();
+    pendingCloseTimer = setTimeout(function() {
+      pendingCloseTimer = null;
+      if (isRestoring) return;
+      if (currentIdx <= 0) return;
+
+      var vis = detectVisibleDomState();
+      var curr = navStack[currentIdx];
+      if (curr && curr.view === vis.view) return;
+
+      // Find the nearest matching earlier state in our stack
+      for (var i = currentIdx - 1; i >= 0; i--) {
+        if (navStack[i] && navStack[i].view === vis.view) {
+          silentGoToIdx(i);
+          return;
+        }
+      }
+      // Fallback: rewind cleanly to base (home) if everything is closed
+      if (vis.view === 'home') {
+        silentGoToIdx(0);
+      }
+    }, 35);
+  }
+
+  // Capture original functions BEFORE wrapping
+  var orig = {
+    openSearchModal: window.openSearchModal,
+    closeSearchModal: window.closeSearchModal,
+    openProfileModal: window.openProfileModal,
+    closeProfileModal: window.closeProfileModal,
+    openSettingsModal: window.openSettingsModal,
+    closeSettingsModal: window.closeSettingsModal,
+    openMyAdsModal: window.openMyAdsModal,
+    closeMyAdsModal: window.closeMyAdsModal,
+    openChatInbox: window.openChatInbox,
+    closeChatModal: window.closeChatModal,
+    selectConversation: window.selectConversation,
+    backToInboxList: window.backToInboxList,
+    openNotificationsModal: window.openNotificationsModal,
+    closeNotificationsModal: window.closeNotificationsModal,
+    openReportModal: window.openReportModal,
+    closeReportModal: window.closeReportModal,
+    openFormModal: window.openFormModal,
+    closeFormModal: window.closeFormModal,
+    openJobDetailsModal: window.openJobDetailsModal,
+    closeJobDetailsModal: window.closeJobDetailsModal,
+    openDeleteModal: window.openDeleteModal,
+    closeDeleteModal: window.closeDeleteModal,
+    openGoogleAuthModal: window.openGoogleAuthModal,
+    closeGoogleAuthModal: window.closeGoogleAuthModal,
+    closeGuestLegalModal: window.closeGuestLegalModal,
+    openSitePage: window.openSitePage,
+    closeSitePage: window.closeSitePage,
+    openAdminDashboard: window.openAdminDashboard,
+    closeAdminDashboard: window.closeAdminDashboard,
+    toggleNavMenu: window.toggleNavMenu,
+    closeNavMenu: window.closeNavMenu,
+    appNavGoHome: window.appNavGoHome,
+    handleLogout: window.handleLogout
+  };
+
+  function hideAllModalsExcept(keepId) {
+    if (typeof closeAllSdds === 'function') closeAllSdds();
+    if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
+    if (typeof orig.closeNavMenu === 'function') orig.closeNavMenu();
+
+    ALL_MODAL_IDS.forEach(function(id) {
+      if (id === keepId) return;
+      var el = document.getElementById(id);
+      if (el && el.classList.contains('show')) {
+        if (id === 'chatModal' && typeof orig.closeChatModal === 'function') {
+          orig.closeChatModal();
+        } else {
+          el.classList.remove('show');
+        }
+      }
+    });
+  }
+
+  function restoreBackground(bg) {
+    var home = document.getElementById('homeView');
+    var leg = document.getElementById('legalPageView');
+    var adm = document.getElementById('adminDashboardView');
+
+    if (bg && bg.type === 'sitePage' && bg.slug) {
+      if (adm) adm.style.display = 'none';
+      if (typeof orig.openSitePage === 'function') {
+        orig.openSitePage(bg.slug, false);
+      }
+    } else if (bg && bg.type === 'admin') {
+      if (leg) leg.style.display = 'none';
+      if (home) home.style.display = 'none';
+      if (adm) adm.style.display = 'block';
+    } else {
+      if (adm) adm.style.display = 'none';
+      if (leg && leg.style.display !== 'none') {
+        if (typeof orig.closeSitePage === 'function') orig.closeSitePage(false);
+        else leg.style.display = 'none';
+      }
+      if (home) home.style.display = '';
+    }
+  }
+
+  async function restoreView(st) {
+    cancelPendingCloseSync();
+    isRestoring = true;
+    try {
+      var target = st || makeState(0, 'home', {}, { type: 'home' });
+      var view = target.view || 'home';
+      var p = target.params || {};
+      var bg = target.bg || { type: 'home' };
+
+      // Keep chatModal visible without flicker when moving between chatThread / chatInbox / report
+      var keepModalId = null;
+      if (view === 'chatInbox' || view === 'chatThread' || view === 'report') {
+        keepModalId = 'chatModal';
+      }
+
+      restoreBackground(bg);
+      hideAllModalsExcept(keepModalId);
+
+      if (view === 'home' || view === 'sitePage' || view === 'admin') {
+        hideAllModalsExcept(null);
+      } else if (view === 'navMenu') {
+        hideAllModalsExcept(null);
+        var dd = document.getElementById('navDropdown');
+        var btn = document.getElementById('menuToggleBtn');
+        if (dd) dd.classList.add('show');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      } else if (view === 'search') {
+        if (typeof orig.openSearchModal === 'function') orig.openSearchModal(p.tab || 'filters');
+      } else if (view === 'profile') {
+        if (typeof orig.openProfileModal === 'function') orig.openProfileModal();
+      } else if (view === 'settings') {
+        if (typeof orig.openSettingsModal === 'function') orig.openSettingsModal();
+      } else if (view === 'myAds') {
+        if (typeof currentUser !== 'undefined' && currentUser && typeof orig.openMyAdsModal === 'function') {
+          orig.openMyAdsModal();
+        }
+      } else if (view === 'notifications') {
+        if (typeof currentUser !== 'undefined' && currentUser && typeof orig.openNotificationsModal === 'function') {
+          orig.openNotificationsModal(p.tab || 'all');
+        }
+      } else if (view === 'form') {
+        if (typeof currentUser !== 'undefined' && currentUser && typeof orig.openFormModal === 'function') {
+          orig.openFormModal(p.role || 'employer');
+        }
+      } else if (view === 'jobDetails') {
+        if (p.adId && typeof orig.openJobDetailsModal === 'function') {
+          orig.openJobDetailsModal(p.adId);
+        }
+      } else if (view === 'delete') {
+        if (p.adId && typeof orig.openDeleteModal === 'function') {
+          orig.openDeleteModal(p.adId);
+        }
+      } else if (view === 'googleAuth') {
+        if (typeof currentUser === 'undefined' || !currentUser) {
+          if (typeof orig.openGoogleAuthModal === 'function') orig.openGoogleAuthModal(p.reason);
+        }
+      } else if (view === 'chatInbox') {
+        if (typeof currentUser !== 'undefined' && currentUser) {
+          var cm = document.getElementById('chatModal');
+          if (cm && cm.classList.contains('show')) {
+            if (typeof orig.backToInboxList === 'function') orig.backToInboxList();
+          } else if (typeof orig.openChatInbox === 'function') {
+            orig.openChatInbox(null);
+          }
+        } else {
+          hideAllModalsExcept(null);
+        }
+      } else if (view === 'chatThread') {
+        if (typeof currentUser !== 'undefined' && currentUser && p.convId) {
+          var cm2 = document.getElementById('chatModal');
+          if (cm2 && cm2.classList.contains('show') && typeof activeConvId !== 'undefined' && activeConvId === p.convId) {
+            document.getElementById('chatLayout')?.classList.add('thread-open');
+          } else if (typeof orig.openChatInbox === 'function') {
+            await orig.openChatInbox(p.convId);
+          }
+        } else {
+          hideAllModalsExcept(null);
+        }
+      } else if (view === 'report') {
+        if (typeof currentUser !== 'undefined' && currentUser && typeof orig.openReportModal === 'function') {
+          if (p.convId && !document.getElementById('chatModal')?.classList.contains('show') && typeof orig.openChatInbox === 'function') {
+            await orig.openChatInbox(p.convId);
+          }
+          orig.openReportModal(p.phone10, p.name, p.convId);
+        } else {
+          hideAllModalsExcept(null);
+        }
+      } else if (view === 'guestLegal') {
+        if (p.slug && typeof orig.openSitePage === 'function') {
+          orig.openSitePage(p.slug, false);
+        }
+      }
+    } finally {
+      isRestoring = false;
+    }
+  }
+
+  // Wrap open / close functions
+  if (typeof orig.openSearchModal === 'function') {
+    window.openSearchModal = function(tab) {
+      var res = orig.openSearchModal.apply(this, arguments);
+      if (document.getElementById('searchModal')?.classList.contains('show')) {
+        recordOpen('search', { tab: tab || 'filters' });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeSearchModal === 'function') {
+    window.closeSearchModal = function() {
+      var res = orig.closeSearchModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openProfileModal === 'function') {
+    window.openProfileModal = function() {
+      var res = orig.openProfileModal.apply(this, arguments);
+      if (document.getElementById('profileModal')?.classList.contains('show')) {
+        recordOpen('profile', {});
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeProfileModal === 'function') {
+    window.closeProfileModal = function() {
+      var res = orig.closeProfileModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openSettingsModal === 'function') {
+    window.openSettingsModal = function() {
+      var res = orig.openSettingsModal.apply(this, arguments);
+      if (document.getElementById('settingsModal')?.classList.contains('show')) {
+        recordOpen('settings', {});
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeSettingsModal === 'function') {
+    window.closeSettingsModal = function() {
+      var res = orig.closeSettingsModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openMyAdsModal === 'function') {
+    window.openMyAdsModal = function() {
+      var res = orig.openMyAdsModal.apply(this, arguments);
+      if (document.getElementById('myAdsModal')?.classList.contains('show')) {
+        recordOpen('myAds', {});
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeMyAdsModal === 'function') {
+    window.closeMyAdsModal = function() {
+      var res = orig.closeMyAdsModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openNotificationsModal === 'function') {
+    window.openNotificationsModal = function(tab) {
+      var res = orig.openNotificationsModal.apply(this, arguments);
+      if (document.getElementById('notificationsModal')?.classList.contains('show')) {
+        recordOpen('notifications', { tab: tab || 'all' });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeNotificationsModal === 'function') {
+    window.closeNotificationsModal = function() {
+      var res = orig.closeNotificationsModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openFormModal === 'function') {
+    window.openFormModal = function(role) {
+      var res = orig.openFormModal.apply(this, arguments);
+      if (document.getElementById('formModal')?.classList.contains('show')) {
+        recordOpen('form', { role: role || 'seeker' });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeFormModal === 'function') {
+    window.closeFormModal = function() {
+      var res = orig.closeFormModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openJobDetailsModal === 'function') {
+    window.openJobDetailsModal = function(adId) {
+      var res = orig.openJobDetailsModal.apply(this, arguments);
+      if (document.getElementById('jobDetailsModal')?.classList.contains('show')) {
+        recordOpen('jobDetails', { adId: adId });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeJobDetailsModal === 'function') {
+    window.closeJobDetailsModal = function() {
+      var res = orig.closeJobDetailsModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openDeleteModal === 'function') {
+    window.openDeleteModal = function(adId) {
+      var res = orig.openDeleteModal.apply(this, arguments);
+      if (document.getElementById('deleteModal')?.classList.contains('show')) {
+        recordOpen('delete', { adId: adId });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeDeleteModal === 'function') {
+    window.closeDeleteModal = function() {
+      var res = orig.closeDeleteModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openGoogleAuthModal === 'function') {
+    window.openGoogleAuthModal = function(reasonText) {
+      var res = orig.openGoogleAuthModal.apply(this, arguments);
+      if (document.getElementById('googleAuthModal')?.classList.contains('show')) {
+        recordOpen('googleAuth', { reason: reasonText || '' });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeGoogleAuthModal === 'function') {
+    window.closeGoogleAuthModal = function() {
+      var res = orig.closeGoogleAuthModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openChatInbox === 'function') {
+    window.openChatInbox = function(convIdToOpen) {
+      var res = orig.openChatInbox.apply(this, arguments);
+      // Only push chatInbox when opening the inbox list directly (not jumping straight into a thread)
+      if (!convIdToOpen && document.getElementById('chatModal')?.classList.contains('show')) {
+        recordOpen('chatInbox', {});
+      }
+      return res;
+    };
+  }
+  if (typeof orig.selectConversation === 'function') {
+    window.selectConversation = async function(convId) {
+      var res = await orig.selectConversation.apply(this, arguments);
+      if (document.getElementById('chatModal')?.classList.contains('show') &&
+          document.getElementById('chatLayout')?.classList.contains('thread-open')) {
+        recordOpen('chatThread', { convId: convId });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.backToInboxList === 'function') {
+    window.backToInboxList = function() {
+      var res = orig.backToInboxList.apply(this, arguments);
+      if (!isRestoring) {
+        if (currentIdx > 0 && navStack[currentIdx - 1] && navStack[currentIdx - 1].view === 'chatInbox') {
+          silentGoToIdx(currentIdx - 1);
+        } else {
+          // Opened chatThread directly from Home/Notification, user tapped <- to view inbox list
+          var curr = navStack[currentIdx];
+          var bg = (curr && curr.bg) ? curr.bg : getCurrentBg();
+          if (curr && curr.view === 'chatThread') {
+            navStack[currentIdx] = makeState(currentIdx, 'chatInbox', {}, bg);
+            safeReplaceState(navStack[currentIdx], getUrlForState(navStack[currentIdx]));
+          } else {
+            recordOpen('chatInbox', {});
+          }
+        }
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeChatModal === 'function') {
+    window.closeChatModal = function() {
+      var res = orig.closeChatModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openReportModal === 'function') {
+    window.openReportModal = function(targetPhone10, targetName, convId) {
+      var res = orig.openReportModal.apply(this, arguments);
+      if (document.getElementById('reportModal')?.classList.contains('show')) {
+        recordOpen('report', { phone10: targetPhone10, name: targetName, convId: convId || '' });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeReportModal === 'function') {
+    window.closeReportModal = function() {
+      var res = orig.closeReportModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openSitePage === 'function') {
+    window.openSitePage = function(slug, pushHash) {
+      var res = orig.openSitePage.apply(this, arguments);
+      var effectiveSlug = (typeof activeSitePageSlug !== 'undefined' && activeSitePageSlug) ? activeSitePageSlug : slug;
+      if (document.getElementById('legalPageView')?.style.display === 'block') {
+        recordOpen('sitePage', { slug: effectiveSlug }, { type: 'sitePage', slug: effectiveSlug });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeSitePage === 'function') {
+    window.closeSitePage = function() {
+      var res = orig.closeSitePage.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.openAdminDashboard === 'function') {
+    window.openAdminDashboard = async function() {
+      var res = await orig.openAdminDashboard.apply(this, arguments);
+      if (document.getElementById('adminDashboardView')?.style.display === 'block') {
+        recordOpen('admin', {}, { type: 'admin' });
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeAdminDashboard === 'function') {
+    window.closeAdminDashboard = function() {
+      var res = orig.closeAdminDashboard.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.toggleNavMenu === 'function') {
+    window.toggleNavMenu = function() {
+      var res = orig.toggleNavMenu.apply(this, arguments);
+      if (document.getElementById('navDropdown')?.classList.contains('show')) {
+        recordOpen('navMenu', {});
+      } else {
+        scheduleCloseSync();
+      }
+      return res;
+    };
+  }
+  if (typeof orig.closeNavMenu === 'function') {
+    window.closeNavMenu = function() {
+      var wasOpen = document.getElementById('navDropdown')?.classList.contains('show');
+      var res = orig.closeNavMenu.apply(this, arguments);
+      if (wasOpen) scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.closeGuestLegalModal === 'function') {
+    window.closeGuestLegalModal = function() {
+      var res = orig.closeGuestLegalModal.apply(this, arguments);
+      scheduleCloseSync();
+      return res;
+    };
+  }
+
+  if (typeof orig.appNavGoHome === 'function') {
+    window.appNavGoHome = function() {
+      cancelPendingCloseSync();
+      isRestoring = true;
+      try {
+        hideAllModalsExcept(null);
+        restoreBackground({ type: 'home' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } finally {
+        isRestoring = false;
+      }
+      silentGoToIdx(0);
+    };
+  }
+
+  if (typeof orig.handleLogout === 'function') {
+    window.handleLogout = function() {
+      cancelPendingCloseSync();
+      var res = orig.handleLogout.apply(this, arguments);
+      silentGoToIdx(0);
+      return res;
+    };
+  }
+
+  // Handle Browser / Phone Hardware Back & Forward Buttons
+  window.addEventListener('popstate', function(e) {
+    if (ignorePopCount > 0) {
+      ignorePopCount--;
+      if (e.state && e.state.jlNav && typeof e.state.idx === 'number') {
+        currentIdx = e.state.idx;
+      }
+      return;
+    }
+
+    var target = null;
+    if (e.state && e.state.jlNav) {
+      target = e.state;
+      currentIdx = typeof target.idx === 'number' ? target.idx : 0;
+      navStack[currentIdx] = target;
+    } else if (currentIdx > 0) {
+      currentIdx--;
+      target = navStack[currentIdx] || makeState(0, 'home', {}, { type: 'home' });
+    } else {
+      currentIdx = 0;
+      target = makeState(0, 'home', {}, { type: 'home' });
+    }
+
+    restoreView(target);
+  });
+
+  // Expose hook for Escape key & Android WebView native back bridge if needed
+  window.jlHandleBackPress = function() {
+    if (currentIdx > 0) {
+      if (historyApiWorks) {
+        history.back();
+      } else {
+        currentIdx--;
+        restoreView(navStack[currentIdx]);
+      }
+      return true;
+    }
+    // Safety net: if any modal/page is visibly open even at idx 0, close it to home
+    var vis = detectVisibleDomState();
+    if (vis.view !== 'home') {
+      restoreView(makeState(0, 'home', {}, { type: 'home' }));
       return true;
     }
     return false;
-  }
+  };
 
-  window.jlHandleBackPress = closeTopLayer;
-
-  window.addEventListener('popstate', function() {
-    guardArmed = false;
-    if (hasAnyOpenOverlay()) {
-      closeTopLayer();
-      if (hasAnyOpenOverlay()) {
-        armBackGuard();
+  // Initialize Base Home State
+  var initBase = makeState(0, 'home', {}, { type: 'home' });
+  navStack = [initBase];
+  currentIdx = 0;
+  var initialHash = location.hash || '';
+  if (initialHash.startsWith('#page/')) {
+    var deepSlug = initialHash.slice(6);
+    safeReplaceState(initBase, location.pathname + location.search);
+    setTimeout(function() {
+      if (typeof window.openSitePage === 'function') {
+        window.openSitePage(deepSlug, true);
       }
-    }
-  });
-
-  // First-tap close/back response even when mobile keyboard is open
-  document.addEventListener('pointerdown', function(e) {
-    var target = e.target && e.target.closest ? e.target.closest('.close-btn, .chat-back-btn') : null;
-    if (!target) return;
-    var activeTag = document.activeElement ? document.activeElement.tagName : '';
-    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
-      e.preventDefault();
-      blurActiveInput();
-      setTimeout(function() { target.click(); }, 15);
-    }
-  }, true);
-
-  function watchOverlayChanges() {
-    if (typeof MutationObserver === 'undefined') return;
-    var mo = new MutationObserver(function() {
-      if (hasAnyOpenOverlay()) armBackGuard();
-    });
-    var watchIds = ALL_MODALS.concat(['navDropdown', 'adminDashboardView', 'legalPageView']);
-    watchIds.forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watchOverlayChanges);
+    }, 0);
   } else {
-    watchOverlayChanges();
+    safeReplaceState(initBase, getUrlForState(initBase));
   }
 })();
 </script>
@@ -17810,6 +18336,235 @@ html[lang="en"] .legal-block .ml-note {
     });
   } else {
     setTimeout(bootFullI18n, 90);
+  }
+})();
+</script>
+
+
+<style id="jolilink-final-all-fixes-css">
+/* Ensure Chat Back (<-) and Close (X) buttons always have clean tap targets & never get blocked */
+#chatModal .chat-modal-header,
+#chatModal .chat-thread-head {
+  position: relative !important;
+  z-index: 30 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+#chatModal button,
+#chatModal a,
+#chatModal input {
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+}
+#chatModal .close-btn,
+#chatModal .chat-back-btn {
+  position: relative !important;
+  z-index: 60 !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  -webkit-tap-highlight-color: rgba(226, 55, 68, 0.16) !important;
+}
+@media (max-width: 740px) {
+  #chatModal .chat-modal-card {
+    width: 100% !important;
+    max-width: 100vw !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+  }
+}
+
+/* Facebook / Instagram In-App Browser Guidance Card */
+.fb-inapp-box {
+  width: 100%;
+  background: #fff5f6;
+  border: 1.5px solid #fecdd3;
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fb-inapp-box p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #9f1239;
+  line-height: 1.5;
+}
+.fb-chrome-btn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 0;
+  background: linear-gradient(135deg, #e23744 0%, #cb202d 100%);
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  box-shadow: 0 5px 15px rgba(226, 55, 68, 0.28);
+}
+</style>
+
+<script id="jolilink-final-all-fixes-js">
+(function() {
+  // 1. Detect Facebook / Instagram / Messenger / Line In-App Browsers
+  function isInAppSocialBrowser() {
+    var ua = navigator.userAgent || navigator.vendor || window.opera || '';
+    return /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Messenger|Line\//i.test(ua);
+  }
+
+  function getChromeIntentUrl() {
+    var cleanUrl = location.href.replace(/^https?:\/\//i, '');
+    return 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;end';
+  }
+
+  // Avoid One-Tap inside social in-app browsers
+  var origOneTap = window.triggerGoogleOneTapAutoLogin;
+  window.triggerGoogleOneTapAutoLogin = function() {
+    if (isInAppSocialBrowser()) return;
+    if (typeof origOneTap === 'function') return origOneTap.apply(this, arguments);
+  };
+
+  // Override renderGoogleButtonInto so both Login Modal & Profile Modal handle Facebook In-App Browser cleanly
+  var origRenderGoogleBtn = window.renderGoogleButtonInto;
+  window.renderGoogleButtonInto = function(containerId) {
+    var box = document.getElementById(containerId);
+    if (!box) return;
+
+    if (isInAppSocialBrowser()) {
+      var isAndroid = /Android/i.test(navigator.userAgent || '');
+      var isEn = (typeof window.getJoliLang === 'function' && window.getJoliLang() === 'en');
+      var msg = isEn
+        ? 'Google Sign-In is blocked inside Facebook / Instagram browser. Please open JoliLink in Chrome or Safari to log in.'
+        : 'Facebook / Instagram ബ്രൗസറിൽ Google ലോഗിൻ ലഭ്യമല്ല. തുടരാൻ Chrome അല്ലെങ്കിൽ Safari ബ്രൗസറിൽ തുറക്കുക.';
+      var iosHint = isEn
+        ? 'Tap the <strong>⋯ / ⋮</strong> menu at the top right and select <strong>Open in Browser</strong>.'
+        : 'മുകളിലെ <strong>⋯ / ⋮</strong> മെനുവിൽ ക്ലിക്ക് ചെയ്ത് <strong>Open in Browser</strong> തിരഞ്ഞെടുക്കുക.';
+      var openTxt = isEn ? '🌐 Open in Chrome' : '🌐 Chrome-ൽ തുറക്കുക (Open in Chrome)';
+      var copyTxt = isEn ? '📋 Copy Link' : '📋 ലിങ്ക് കോപ്പി ചെയ്യുക (Copy Link)';
+      var copiedToast = isEn ? '✅ Link copied! Paste it in Chrome.' : '✅ ലിങ്ക് കോപ്പി ചെയ്തു! Chrome-ൽ പേസ്റ്റ് ചെയ്യുക.';
+
+      box.innerHTML =
+        '<div class="fb-inapp-box">' +
+          '<p>' + msg + '</p>' +
+          (isAndroid
+            ? '<a class="fb-chrome-btn" href="' + getChromeIntentUrl() + '">' + openTxt + '</a>'
+            : '<p style="color:#1c1c1c;font-size:12px">' + iosHint + '</p>') +
+          '<button type="button" class="btn btn-ghost btn-sm" style="width:100%" id="fbCopyLinkBtn_' + containerId + '">' + copyTxt + '</button>' +
+        '</div>';
+
+      var copyBtn = document.getElementById('fbCopyLinkBtn_' + containerId);
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function() {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(location.href).then(function() {
+              if (typeof toast === 'function') toast(copiedToast);
+            }).catch(function() {
+              if (typeof toast === 'function') toast(location.href);
+            });
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = location.href;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            if (typeof toast === 'function') toast(copiedToast);
+          }
+        });
+      }
+      return;
+    }
+
+    if (typeof origRenderGoogleBtn === 'function') {
+      return origRenderGoogleBtn(containerId);
+    }
+  };
+
+  // 2. Rock-solid Chat Back (<-) & Close (X) handlers that work even with mobile keyboard open
+  function blurActiveInput() {
+    try {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    } catch (e) {}
+  }
+
+  var wrappedCloseChat = window.closeChatModal;
+  window.closeChatModal = function() {
+    blurActiveInput();
+    if (typeof wrappedCloseChat === 'function') {
+      wrappedCloseChat.apply(this, arguments);
+    } else {
+      var m = document.getElementById('chatModal');
+      if (m) m.classList.remove('show');
+    }
+    var modal = document.getElementById('chatModal');
+    if (modal) {
+      modal.classList.remove('show');
+      modal.classList.remove('kbd-open');
+    }
+    document.documentElement.classList.remove('jl-chat-open');
+    document.body.classList.remove('jl-chat-open');
+    if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
+  };
+
+  var wrappedBackInbox = window.backToInboxList;
+  window.backToInboxList = function() {
+    blurActiveInput();
+    if (typeof wrappedBackInbox === 'function') {
+      wrappedBackInbox.apply(this, arguments);
+    }
+    activeConvId = null;
+    var layout = document.getElementById('chatLayout');
+    if (layout) layout.classList.remove('thread-open');
+    var modal = document.getElementById('chatModal');
+    if (modal) modal.classList.remove('kbd-open');
+    if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
+    if (typeof renderConversationsList === 'function') renderConversationsList();
+    if (typeof renderActiveChatPane === 'function') renderActiveChatPane();
+  };
+
+  // Capture-phase listener on #chatModal so X and <- always fire reliably on first tap
+  var lastChatActionTs = 0;
+  function handleChatNavTap(ev) {
+    var target = ev.target;
+    if (!target || typeof target.closest !== 'function') return;
+    var closeBtn = target.closest('.chat-modal-header .close-btn');
+    var backBtn = target.closest('.chat-back-btn');
+    if (!closeBtn && !backBtn) return;
+
+    var now = Date.now();
+    if (now - lastChatActionTs < 250) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      return;
+    }
+    lastChatActionTs = now;
+
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (closeBtn) {
+      window.closeChatModal();
+    } else if (backBtn) {
+      window.backToInboxList();
+    }
+  }
+
+  var chatModalEl = document.getElementById('chatModal');
+  if (chatModalEl) {
+    chatModalEl.addEventListener('click', handleChatNavTap, true);
   }
 })();
 </script>
