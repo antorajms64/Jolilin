@@ -1,9 +1,11 @@
-const CACHE_NAME = 'jolilink-pwa-v3';
+const CACHE_NAME = 'jolilink-pwa-v4';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/favicon.png'
+  '/favicon.png',
+  '/icon-192.png',
+  '/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
