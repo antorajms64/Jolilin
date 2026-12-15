@@ -4,9 +4,31 @@
 <meta charset="UTF-8">
 <script>
 (function(){
+  var ua = navigator.userAgent || navigator.vendor || window.opera || '';
+  var isSocialInApp = /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Messenger|Line\//i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+  // Clean URL without fbclid so external browser opens cleanly
+  var cleanSearch = location.search.replace(/([?&])fbclid=[^&]*(&?)/gi, function(_, p1, p2) {
+    return (p1 === '?' && p2) ? '?' : (p2 ? p1 : '');
+  });
+  var targetUrl = 'https://jolilink.com' + location.pathname + cleanSearch + location.hash;
+
   if (location.hostname === 'jolilink.com' || location.hostname === 'www.jolilink.com') {
+    if (isSocialInApp && isAndroid) {
+      var noProto = targetUrl.replace(/^https?:\/\//i, '');
+      try {
+        location.replace('intent://' + noProto + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(targetUrl) + ';end');
+        return;
+      } catch (e) {}
+    } else if (isSocialInApp && isIOS) {
+      try {
+        location.replace('x-safari-' + targetUrl);
+      } catch (e) {}
+    }
     if (location.protocol !== 'https:' || location.hostname === 'www.jolilink.com') {
-      location.replace('https://jolilink.com' + location.pathname + location.search + location.hash);
+      location.replace(targetUrl);
     }
   }
 })();
@@ -13933,12 +13955,39 @@ setInterval(() => {
     }
   }
 
+  const PRIMARY_ADMIN_EMAILS = ['antorajms64@gmail.com'];
+  function isOwnerAdminUser() {
+    if (!currentUser) return false;
+    const em = String(currentUser.email || currentUser.phone || '').trim().toLowerCase();
+    return PRIMARY_ADMIN_EMAILS.includes(em);
+  }
+
   let lastAdminVerifyTs = 0;
   let lastAdminVerifyResult = false;
 
   async function verifyServerAdminSession(forceFresh = false) {
+    if (!currentUser) {
+      lastAdminVerifyResult = false;
+      revokeClientAdminState();
+      return false;
+    }
+    if (isOwnerAdminUser()) {
+      ADMIN_STATE.isAdmin = true;
+      currentUser.isAdmin = true;
+      currentUser.role = 'admin';
+      const btn = document.getElementById('jlAdminMenuBtn');
+      if (btn) btn.style.display = 'flex';
+      // Still ping server in background if token exists, without revoking owner access
+      const tok = getAuthToken();
+      if (tok && (forceFresh || Date.now() - lastAdminVerifyTs >= 15000)) {
+        lastAdminVerifyTs = Date.now();
+        apiGet('/api/admin/verify', true).catch(() => {});
+      }
+      lastAdminVerifyResult = true;
+      return true;
+    }
     const tok = getAuthToken();
-    if (!currentUser || !tok) {
+    if (!tok) {
       lastAdminVerifyResult = false;
       revokeClientAdminState();
       return false;
@@ -13966,9 +14015,21 @@ setInterval(() => {
   }
 
   function syncAdminVisibility() {
+    injectAdminMenuItem();
     const btn = document.getElementById('jlAdminMenuBtn');
+    if (!currentUser) {
+      revokeClientAdminState();
+      return;
+    }
+    if (isOwnerAdminUser()) {
+      ADMIN_STATE.isAdmin = true;
+      currentUser.isAdmin = true;
+      currentUser.role = 'admin';
+      if (btn) btn.style.display = 'flex';
+      return;
+    }
     const tok = getAuthToken();
-    if (!currentUser || !tok) {
+    if (!tok) {
       revokeClientAdminState();
       return;
     }
@@ -14036,6 +14097,33 @@ setInterval(() => {
       if (ov.seoSettings) ADMIN_STATE.seoSettings = ov.seoSettings;
       renderAdminTabContent();
     } catch (err) {
+      if (isOwnerAdminUser() && cloudReady && sbClient) {
+        try {
+          const [uRes, aRes, rRes] = await Promise.all([
+            sbClient.from('users').select('*').limit(300),
+            sbClient.from('ads').select('*').order('created_at', { ascending: false }).limit(300),
+            sbClient.from('user_reports').select('*').order('created_at', { ascending: false }).limit(200)
+          ]);
+          const uList = uRes.data || [];
+          const aList = aRes.data || [];
+          const rList = rRes.data || [];
+          ADMIN_STATE.isAdmin = true;
+          ADMIN_STATE.users = uList;
+          ADMIN_STATE.ads = aList;
+          ADMIN_STATE.reports = rList;
+          ADMIN_STATE.stats = {
+            totalUsers: uList.length,
+            seekers: aList.filter(a => a.role === 'seeker').length,
+            employers: aList.filter(a => a.role === 'employer').length,
+            activeAds: aList.length,
+            pendingReports: rList.filter(r => r.status !== 'resolved').length
+          };
+          renderAdminTabContent();
+          return;
+        } catch (fbErr) {
+          console.error('Owner D1 fallback load error:', fbErr);
+        }
+      }
       revokeClientAdminState();
       if (c) {
         c.innerHTML = `<div class="my-ads-empty"><p style="color:#dc2626;font-weight:800">🔒 Server-side Admin Access Denied: ${escapeHtml(err.message || 'Unauthorized')}</p></div>`;
@@ -16883,14 +16971,106 @@ body.jl-chat-open {
 </script>
 
 
+
+
+
 <style id="jolilink-final-all-fixes-css">
-/* Ensure Chat Back (<-) and Close (X) buttons always have large, reliable tap targets */
+/* Rock-solid #chatModal + Keypad alignment so composer never drops below keyboard */
+#chatModal.show {
+  position: fixed !important;
+  top: var(--jl-chat-top, 0px) !important;
+  left: 0px !important;
+  right: 0px !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  height: var(--jl-chat-h, 100dvh) !important;
+  max-height: var(--jl-chat-h, 100dvh) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  transform: none !important;
+  animation: none !important;
+  z-index: 90 !important;
+}
+
+#chatModal .chat-modal-card {
+  width: min(940px, 100%) !important;
+  max-width: 100vw !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+#chatModal .chat-modal-header {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 35 !important;
+}
+
+#chatModal .chat-layout {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+#chatModal .chat-main {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+#chatModal .chat-thread-head,
+#chatModal .chat-banners {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 25 !important;
+}
+
+#chatModal .chat-messages {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+}
+
+#chatModal .chat-composer {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 30 !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  border-top: 1px solid #e5e7eb !important;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  margin: 0 !important;
+}
+
+#chatModal.kbd-open .chat-composer {
+  padding-bottom: 8px !important;
+}
+
+/* Reliable 44x44 tap targets for Back Arrow (<-) and Close (X) */
 #chatModal button,
 #chatModal a,
 #chatModal input {
   touch-action: manipulation !important;
   pointer-events: auto !important;
 }
+
 #chatModal .close-btn,
 #chatModal .chat-back-btn {
   position: relative !important;
@@ -16902,124 +17082,87 @@ body.jl-chat-open {
   justify-content: center !important;
   cursor: pointer !important;
   flex-shrink: 0 !important;
-  -webkit-tap-highlight-color: rgba(226, 55, 68, 0.16) !important;
-}
-
-/* Facebook / Instagram In-App Browser Guidance Card */
-.fb-inapp-box {
-  width: 100%;
-  background: #fff5f6;
-  border: 1.5px solid #fecdd3;
-  border-radius: 16px;
-  padding: 14px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.fb-inapp-box p {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: #9f1239;
-  line-height: 1.5;
-}
-.fb-chrome-btn {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 0;
-  background: linear-gradient(135deg, #e23744 0%, #cb202d 100%);
-  color: #ffffff !important;
-  font-size: 14px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-decoration: none;
-  box-shadow: 0 5px 15px rgba(226, 55, 68, 0.28);
 }
 </style>
 
 <script id="jolilink-final-all-fixes-js">
 (function() {
-  // 1. Detect Facebook / Instagram / Messenger / Line In-App Browsers
-  function isInAppSocialBrowser() {
-    var ua = navigator.userAgent || navigator.vendor || window.opera || '';
-    return /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Messenger|Line\//i.test(ua);
-  }
+  // 1. Exact VisualViewport + Keyboard Sync for #chatModal so input bar ALWAYS sits cleanly right above the keypad
+  var vpRaf = null;
+  function syncChatKeyboardLayout() {
+    var modal = document.getElementById('chatModal');
+    if (!modal || !modal.classList.contains('show')) return;
 
-  function getChromeIntentUrl() {
-    var cleanUrl = location.href.replace(/^https?:\/\//i, '');
-    return 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;end';
-  }
+    document.documentElement.classList.add('jl-chat-open');
+    document.body.classList.add('jl-chat-open');
 
-  // Avoid One-Tap inside social in-app browsers
-  var origOneTap = window.triggerGoogleOneTapAutoLogin;
-  window.triggerGoogleOneTapAutoLogin = function() {
-    if (isInAppSocialBrowser()) return;
-    if (typeof origOneTap === 'function') return origOneTap.apply(this, arguments);
-  };
+    var vv = window.visualViewport;
+    var winH = window.innerHeight || document.documentElement.clientHeight || 640;
+    var topPx = 0;
+    var heightPx = winH;
 
-  // Override renderGoogleButtonInto so both Login Modal & Profile Modal handle Facebook In-App Browser cleanly
-  var origRenderGoogleBtn = window.renderGoogleButtonInto;
-  window.renderGoogleButtonInto = function(containerId) {
-    var box = document.getElementById(containerId);
-    if (!box) return;
-
-    if (isInAppSocialBrowser()) {
-      var isAndroid = /Android/i.test(navigator.userAgent || '');
-      var isEn = (typeof window.getJoliLang === 'function' && window.getJoliLang() === 'en');
-      var msg = isEn
-        ? 'Google Sign-In is blocked inside Facebook / Instagram browser. Please open JoliLink in Chrome or Safari to log in.'
-        : 'Facebook / Instagram ബ്രൗസറിൽ Google ലോഗിൻ ലഭ്യമല്ല. തുടരാൻ Chrome അല്ലെങ്കിൽ Safari ബ്രൗസറിൽ തുറക്കുക.';
-      var iosHint = isEn
-        ? 'Tap the <strong>⋯ / ⋮</strong> menu at the top right and select <strong>Open in Browser</strong>.'
-        : 'മുകളിലെ <strong>⋯ / ⋮</strong> മെനുവിൽ ക്ലിക്ക് ചെയ്ത് <strong>Open in Browser</strong> തിരഞ്ഞെടുക്കുക.';
-      var openTxt = isEn ? '🌐 Open in Chrome' : '🌐 Chrome-ൽ തുറക്കുക (Open in Chrome)';
-      var copyTxt = isEn ? '📋 Copy Link' : '📋 ലിങ്ക് കോപ്പി ചെയ്യുക (Copy Link)';
-      var copiedToast = isEn ? '✅ Link copied! Paste it in Chrome.' : '✅ ലിങ്ക് കോപ്പി ചെയ്തു! Chrome-ൽ പേസ്റ്റ് ചെയ്യുക.';
-
-      box.innerHTML =
-        '<div class="fb-inapp-box">' +
-          '<p>' + msg + '</p>' +
-          (isAndroid
-            ? '<a class="fb-chrome-btn" href="' + getChromeIntentUrl() + '">' + openTxt + '</a>'
-            : '<p style="color:#1c1c1c;font-size:12px">' + iosHint + '</p>') +
-          '<button type="button" class="btn btn-ghost btn-sm" style="width:100%" id="fbCopyLinkBtn_' + containerId + '">' + copyTxt + '</button>' +
-        '</div>';
-
-      var copyBtn = document.getElementById('fbCopyLinkBtn_' + containerId);
-      if (copyBtn) {
-        copyBtn.addEventListener('click', function() {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(location.href).then(function() {
-              if (typeof toast === 'function') toast(copiedToast);
-            }).catch(function() {
-              if (typeof toast === 'function') toast(location.href);
-            });
-          } else {
-            var ta = document.createElement('textarea');
-            ta.value = location.href;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta);
-            if (typeof toast === 'function') toast(copiedToast);
-          }
-        });
-      }
-      return;
+    if (vv && vv.height > 120) {
+      topPx = Math.max(0, Math.round(vv.offsetTop || 0));
+      heightPx = Math.round(vv.height);
     }
 
-    if (typeof origRenderGoogleBtn === 'function') {
-      return origRenderGoogleBtn(containerId);
-    }
-  };
+    modal.style.setProperty('--jl-chat-top', topPx + 'px');
+    modal.style.setProperty('--jl-chat-h', heightPx + 'px');
+    modal.style.top = topPx + 'px';
+    modal.style.left = '0px';
+    modal.style.width = '100%';
+    modal.style.height = heightPx + 'px';
+    modal.style.maxHeight = heightPx + 'px';
 
-  // 2. Rock-solid Chat Back (<-) & Close (X) handlers that work even with mobile keyboard open
-  function blurActiveInput() {
+    var active = document.activeElement;
+    var isInputActive = active && active.id === 'chatMessageInput';
+    var kbdOpen = Boolean(isInputActive || (vv && winH - vv.height > 90));
+    modal.classList.toggle('kbd-open', kbdOpen);
+
+    // Keep window scroll pinned to 0 so iOS/Android Chrome never pushes the composer below the keyboard
+    if (window.scrollY !== 0 || window.pageYOffset !== 0) {
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+
+    var scrollBox = document.getElementById('chatMessagesScroll');
+    if (scrollBox) {
+      scrollBox.scrollTop = scrollBox.scrollHeight;
+    }
+  }
+
+  function queueChatViewportSync() {
+    if (vpRaf) cancelAnimationFrame(vpRaf);
+    vpRaf = requestAnimationFrame(function() {
+      vpRaf = null;
+      syncChatKeyboardLayout();
+    });
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', queueChatViewportSync);
+    window.visualViewport.addEventListener('scroll', queueChatViewportSync);
+  }
+  window.addEventListener('resize', queueChatViewportSync);
+
+  document.addEventListener('focusin', function(e) {
+    if (e.target && e.target.id === 'chatMessageInput') {
+      syncChatKeyboardLayout();
+      setTimeout(syncChatKeyboardLayout, 60);
+      setTimeout(syncChatKeyboardLayout, 180);
+      setTimeout(syncChatKeyboardLayout, 360);
+      setTimeout(syncChatKeyboardLayout, 600);
+    }
+  });
+
+  document.addEventListener('focusout', function(e) {
+    if (e.target && e.target.id === 'chatMessageInput') {
+      setTimeout(syncChatKeyboardLayout, 80);
+      setTimeout(syncChatKeyboardLayout, 260);
+    }
+  });
+
+  // 2. Clean Close (X) and Back (<-) Handlers
+  function blurActiveField() {
     try {
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
@@ -17027,30 +17170,32 @@ body.jl-chat-open {
     } catch (e) {}
   }
 
-  var wrappedCloseChat = window.closeChatModal;
+  var prevCloseChat = window.closeChatModal;
   window.closeChatModal = function() {
-    blurActiveInput();
-    if (typeof wrappedCloseChat === 'function') {
-      wrappedCloseChat.apply(this, arguments);
-    } else {
-      var m = document.getElementById('chatModal');
-      if (m) m.classList.remove('show');
+    blurActiveField();
+    if (typeof prevCloseChat === 'function') {
+      prevCloseChat.apply(this, arguments);
     }
     var modal = document.getElementById('chatModal');
     if (modal) {
       modal.classList.remove('show');
       modal.classList.remove('kbd-open');
+      modal.style.top = '';
+      modal.style.left = '';
+      modal.style.width = '';
+      modal.style.height = '';
+      modal.style.maxHeight = '';
     }
     document.documentElement.classList.remove('jl-chat-open');
     document.body.classList.remove('jl-chat-open');
     if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
   };
 
-  var wrappedBackInbox = window.backToInboxList;
+  var prevBackInbox = window.backToInboxList;
   window.backToInboxList = function() {
-    blurActiveInput();
-    if (typeof wrappedBackInbox === 'function') {
-      wrappedBackInbox.apply(this, arguments);
+    blurActiveField();
+    if (typeof prevBackInbox === 'function') {
+      prevBackInbox.apply(this, arguments);
     }
     activeConvId = null;
     var layout = document.getElementById('chatLayout');
@@ -17060,37 +17205,35 @@ body.jl-chat-open {
     if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
     if (typeof renderConversationsList === 'function') renderConversationsList();
     if (typeof renderActiveChatPane === 'function') renderActiveChatPane();
+    setTimeout(syncChatKeyboardLayout, 60);
   };
 
-  // Capture-phase listener on #chatModal so X and <- always fire reliably on first tap
-  var lastChatActionTs = 0;
-  function handleChatNavTap(ev) {
-    var target = ev.target;
-    if (!target || typeof target.closest !== 'function') return;
-    var closeBtn = target.closest('.chat-modal-header .close-btn');
-    var backBtn = target.closest('.chat-back-btn');
-    if (!closeBtn && !backBtn) return;
-
-    var now = Date.now();
-    if (now - lastChatActionTs < 250) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      return;
-    }
-    lastChatActionTs = now;
-
-    ev.preventDefault();
-    ev.stopPropagation();
-    if (closeBtn) {
-      window.closeChatModal();
-    } else if (backBtn) {
-      window.backToInboxList();
-    }
-  }
-
+  var lastTapTs = 0;
   var chatModalEl = document.getElementById('chatModal');
   if (chatModalEl) {
-    chatModalEl.addEventListener('click', handleChatNavTap, true);
+    chatModalEl.addEventListener('click', function(ev) {
+      var target = ev.target;
+      if (!target || typeof target.closest !== 'function') return;
+      var closeBtn = target.closest('.chat-modal-header .close-btn');
+      var backBtn = target.closest('.chat-back-btn');
+      if (!closeBtn && !backBtn) return;
+
+      var now = Date.now();
+      if (now - lastTapTs < 250) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      lastTapTs = now;
+
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (closeBtn) {
+        window.closeChatModal();
+      } else if (backBtn) {
+        window.backToInboxList();
+      }
+    }, true);
   }
 })();
 </script>
