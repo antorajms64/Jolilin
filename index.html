@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ml">
 <head>
@@ -15812,8 +15811,6 @@ body.jl-chat-open {
       if (el && el.classList.contains('show')) {
         if (id === 'chatModal' && typeof orig.closeChatModal === 'function') {
           orig.closeChatModal();
-          document.documentElement.classList.remove('jl-chat-open');
-          document.body.classList.remove('jl-chat-open');
         } else {
           el.classList.remove('show');
         }
@@ -17166,35 +17163,6 @@ body.jl-chat-open {
       }
     }, true);
   }
-
-  function syncChatScrollLock() {
-    var modal = document.getElementById('chatModal');
-    var isOpen = Boolean(modal && modal.classList.contains('show'));
-    document.documentElement.classList.toggle('jl-chat-open', isOpen);
-    document.body.classList.toggle('jl-chat-open', isOpen);
-    if (!isOpen && modal) {
-      if (document.activeElement && modal.contains(document.activeElement)) {
-        blurActiveField();
-      }
-      modal.classList.remove('kbd-open', 'jl-in-thread');
-      modal.style.top = '';
-      modal.style.left = '';
-      modal.style.width = '';
-      modal.style.height = '';
-      modal.style.maxHeight = '';
-    }
-  }
-
-  if (chatModalEl && typeof MutationObserver === 'function') {
-    new MutationObserver(syncChatScrollLock).observe(chatModalEl, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-  }
-  window.addEventListener('popstate', function() {
-    setTimeout(syncChatScrollLock, 0);
-  });
-  syncChatScrollLock();
 })();
 </script>
 
@@ -17361,4 +17329,3 @@ body.jl-chat-open {
 
 </body>
 </html>
-```
