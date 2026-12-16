@@ -22,10 +22,6 @@
         location.replace('intent://' + noProto + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(targetUrl) + ';end');
         return;
       } catch (e) {}
-    } else if (isSocialInApp && isIOS) {
-      try {
-        location.replace('x-safari-' + targetUrl);
-      } catch (e) {}
     }
     if (location.protocol !== 'https:' || location.hostname === 'www.jolilink.com') {
       location.replace(targetUrl);
@@ -141,191 +137,6 @@ a{text-decoration:none;color:inherit}
 @keyframes modalSmoothIn{
   from{opacity:0;transform:translateY(12px) scale(0.985)}
   to{opacity:1;transform:translateY(0) scale(1)}
-}
-
-/* Initial Auth Entry Screen */
-.auth-screen{
-  position:fixed;
-  inset:0;
-  z-index:100;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
-  overflow:auto;
-  background:
-    radial-gradient(circle at 14% 12%, rgba(99, 102, 241, 0.22), transparent 42%),
-    radial-gradient(circle at 86% 15%, rgba(245, 185, 113, 0.20), transparent 44%),
-    radial-gradient(circle at 50% 90%, rgba(219, 39, 119, 0.15), transparent 46%),
-    linear-gradient(160deg, #090712 0%, #110d22 52%, #191333 100%);
-}
-.auth-screen.show{display:flex}
-.auth-card{
-  width:min(460px, 100%);
-  background:linear-gradient(160deg, rgba(26, 20, 50, 0.95), rgba(15, 11, 31, 0.97));
-  backdrop-filter:blur(22px);
-  border:1px solid rgba(245, 185, 113, 0.34);
-  border-radius:26px;
-  padding:26px 24px 24px;
-  box-shadow:0 28px 76px rgba(4, 2, 12, 0.80), inset 0 1px 0 rgba(255, 241, 230, 0.15);
-  margin:auto;
-  animation:modalSmoothIn .34s var(--ease);
-}
-.auth-brand{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  text-align:center;
-  margin-bottom:18px;
-}
-.auth-brand .brand-gem{
-  min-width:86px;height:54px;padding:0 16px;border-radius:18px;margin-bottom:10px;
-}
-.auth-brand .brand-gem .gem-text{
-  font-size:21px;
-}
-.auth-brand .brand-title{
-  font-size:clamp(26px, 6.5vw, 33px);
-  margin:0;
-  white-space:nowrap;
-}
-.auth-sub{
-  margin:6px 0 0;
-  padding:4px 2px;
-  font-family:"Gayathri","Manjari","Noto Sans Malayalam",sans-serif;
-  font-weight:700;
-  font-size:14px;
-  line-height:1.6;
-  letter-spacing:0;
-  background:linear-gradient(90deg, #ffe4c4 0%, #f5b971 50%, #c4b5fd 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
-}
-.auth-tabs{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-  background:rgba(13, 10, 26, 0.85);
-  border:1px solid rgba(245, 185, 113, 0.22);
-  border-radius:14px;
-  padding:5px;
-  margin-bottom:16px;
-}
-.auth-tab{
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  font-weight:800;
-  font-size:13.5px;
-  padding:10px 12px;
-  border-radius:10px;
-  transition:all .26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.auth-tab.active{
-  background:linear-gradient(135deg, #ffe4c4 0%, #d97706 100%);
-  color:#140e24;
-  box-shadow:0 6px 20px rgba(245, 185, 113, 0.30);
-}
-.auth-form{
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-}
-.pass-wrap{
-  position:relative;
-  display:flex;
-  align-items:center;
-}
-.pass-wrap input{
-  width:100%;
-  padding-right:46px;
-}
-.pass-toggle{
-  position:absolute;
-  right:8px;
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  font-size:16px;
-  padding:6px;
-}
-.auth-error{
-  display:none;
-  background:rgba(239, 68, 68, 0.14);
-  border:1px solid rgba(239, 68, 68, 0.38);
-  color:#fecaca;
-  border-radius:10px;
-  padding:9px 12px;
-  font-size:12.5px;
-  font-weight:700;
-}
-.auth-error.show{display:block}
-.auth-switch{
-  text-align:center;
-  font-size:12.5px;
-  color:var(--muted);
-  margin-top:4px;
-}
-.forgot-row{
-  display:flex;
-  justify-content:flex-end;
-  margin-top:-4px;
-}
-.forgot-btn{
-  border:0;
-  background:transparent;
-  color:#f5b971;
-  font-size:12.5px;
-  font-weight:800;
-  padding:2px 4px;
-}
-.forgot-btn:hover{
-  color:#fff1e6;
-  text-decoration:underline;
-}
-.reset-q-box{
-  background:rgba(245, 185, 113, 0.09);
-  border:1px solid rgba(245, 185, 113, 0.32);
-  border-radius:12px;
-  padding:11px 13px;
-  font-size:13px;
-  color:#ffedd5;
-}
-.reset-q-box small{
-  display:block;
-  color:#f5b971;
-  font-size:11.5px;
-  font-weight:700;
-  margin-bottom:3px;
-}
-.reset-q-box strong{
-  display:block;
-  color:#fff;
-  font-size:14.5px;
-}
-.reset-phone-badge{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  background:rgba(17, 13, 34, 0.78);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:8px 12px;
-  font-size:12.5px;
-  color:#ebe6fa;
-}
-.reset-phone-badge button{
-  border:0;
-  background:transparent;
-  color:#f5b971;
-  font-weight:800;
-  font-size:12px;
-  padding:0;
-}
-.auth-switch button{
-  border:0;background:transparent;color:#f5b971;font-weight:800;padding:0 2px;
 }
 
 /* Main App Wrapper */
@@ -1387,50 +1198,6 @@ a{text-decoration:none;color:inherit}
   margin-top:4px;
 }
 
-
-/* OTP Verification Box in Registration */
-.otp-panel{
-  background:rgba(245, 185, 113, 0.08);
-  border:1px solid rgba(245, 185, 113, 0.30);
-  border-radius:13px;
-  padding:11px 12px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-.otp-row{
-  display:flex;
-  gap:8px;
-  align-items:center;
-}
-.otp-row input{
-  flex:1;
-  min-width:0;
-  letter-spacing:4px;
-  font-weight:900;
-  text-align:center;
-  font-size:15px;
-}
-.otp-status{
-  font-size:12px;
-  font-weight:700;
-  color:#ffe4c4;
-  line-height:1.4;
-}
-.otp-status.verified{
-  color:#6ee7b7;
-}
-.otp-demo-pill{
-  display:inline-block;
-  margin-top:3px;
-  padding:2px 9px;
-  border-radius:8px;
-  background:rgba(16, 185, 129, 0.18);
-  border:1px solid rgba(16, 185, 129, 0.42);
-  color:#6ee7b7;
-  font-weight:900;
-  letter-spacing:2px;
-}
 
 /* Full Private Chat & Inbox Modal */
 .chat-modal-card{
@@ -2915,14 +2682,53 @@ a{text-decoration:none;color:inherit}
   border:1px solid rgba(15, 42, 48, 0.10);
 }
 
-/* Toast */
+/* Standard Compact Snackbar Toast */
 .toast{
-  display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  background:linear-gradient(135deg, #ffe4c4, #d98a3c);color:#140e24;font-weight:900;
-  padding:12px 20px;border-radius:12px;z-index:120;
-  box-shadow:0 14px 34px rgba(0, 0, 0, 0.55);max-width:92%;text-align:center;font-size:13.5px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  position:fixed;
+  bottom:22px;
+  left:50%;
+  transform:translate(-50%, 10px);
+  opacity:0;
+  pointer-events:none;
+  width:max-content;
+  max-width:min(360px, calc(100vw - 28px));
+  padding:8px 14px;
+  border-radius:10px;
+  background:#18181b;
+  color:#f8fafc;
+  border:1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:0 8px 24px rgba(15, 23, 42, 0.22);
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1.35;
+  letter-spacing:0.01em;
+  text-align:left;
+  z-index:140;
+  transition:opacity .20s cubic-bezier(0.16, 1, 0.3, 1), transform .20s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.toast.show{display:block}
+.toast.show{
+  opacity:1;
+  transform:translate(-50%, 0);
+}
+.toast .toast-ico{
+  width:15px;
+  height:15px;
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.toast.toast-success .toast-ico{color:#22c55e}
+.toast.toast-error .toast-ico{color:#f87171}
+.toast.toast-info .toast-ico{color:#fbbf24}
+.toast .toast-msg{
+  min-width:0;
+  overflow-wrap:break-word;
+}
 
 @media(max-width:960px){
   .search-grid{grid-template-columns:1fr 1fr}
@@ -4919,11 +4725,15 @@ button:active,
    TOAST & ZOMATO-STYLE FLOATING PILL MOBILE DOCK (DARK ACTIVE PILL!)
    ========================================================================= */
 .toast{
-  background:#1c1c1c !important;
-  color:#ffffff !important;
-  border:1px solid rgba(226, 55, 68, 0.45);
-  border-radius:999px !important;
-  box-shadow:0 12px 32px rgba(28, 28, 28, 0.30) !important;
+  background:#18181b !important;
+  color:#f8fafc !important;
+  border:1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius:10px !important;
+  padding:8px 14px !important;
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif !important;
+  font-size:12.5px !important;
+  font-weight:600 !important;
+  box-shadow:0 8px 24px rgba(15, 23, 42, 0.22) !important;
 }
 
 @media(max-width:640px){
@@ -5038,7 +4848,7 @@ button:active,
     padding-bottom:calc(88px + env(safe-area-inset-bottom)) !important;
   }
   .toast{
-    bottom:calc(88px + env(safe-area-inset-bottom)) !important;
+    bottom:calc(80px + env(safe-area-inset-bottom)) !important;
   }
 }
 
@@ -7050,53 +6860,6 @@ body,
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
-<style id="jolilink-reg-box-white-restore">
-.tv-reg-col-btn,
-.tv-reg-col-btn.hire,
-.tv-reg-col-btn.seek{
-  background:#FFFFFF !important;
-  color:#0F172A !important;
-  border:1.5px solid #E2E8F0 !important;
-  box-shadow:0 3px 12px rgba(15, 23, 42, 0.05) !important;
-}
-.tv-reg-col-btn:hover{
-  background:#FFFFFF !important;
-  border-color:#CBD5E1 !important;
-  box-shadow:0 8px 20px rgba(15, 23, 42, 0.08) !important;
-}
-.tv-reg-col-title{
-  color:#0F172A !important;
-}
-.tv-reg-col-sub{
-  color:#475569 !important;
-}
-</style>
-
-
-<style id="jolilink-reg-box-red-black-restore">
-.tv-reg-col-btn.hire{
-  background:linear-gradient(135deg, #E23744 0%, #CB202D 100%) !important;
-  color:#FFFFFF !important;
-  border:1.5px solid #CB202D !important;
-  box-shadow:0 6px 18px rgba(226, 55, 68, 0.28) !important;
-}
-.tv-reg-col-btn.hire .tv-reg-col-title,
-.tv-reg-col-btn.hire .tv-reg-col-sub{
-  color:#FFFFFF !important;
-}
-.tv-reg-col-btn.seek{
-  background:linear-gradient(135deg, #24262B 0%, #1C1C1C 100%) !important;
-  color:#FFFFFF !important;
-  border:1.5px solid #1C1C1C !important;
-  box-shadow:0 6px 18px rgba(28, 28, 28, 0.25) !important;
-}
-.tv-reg-col-btn.seek .tv-reg-col-title,
-.tv-reg-col-btn.seek .tv-reg-col-sub{
-  color:#FFFFFF !important;
-}
-</style>
-
-
 <style id="jolilink-reg-box-awesome-style">
 .tv-summary-strip.tv-reg-only-strip{
   display:grid !important;
@@ -7478,6 +7241,11 @@ body,
 (function(){
   var el = document.getElementById('jlAppSplash');
   if (!el) return;
+  var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (!isStandalone) {
+    try { el.remove(); } catch (e) { el.style.display = 'none'; }
+    return;
+  }
   var startTs = Date.now();
   var dismissed = false;
   function dismissSplash() {
@@ -7532,7 +7300,7 @@ body,
         <div class="g-verified-avatar" id="gVerifiedAvatar">U</div>
         <div class="g-verified-meta">
           <span class="g-verified-pill">✓ Google അക്കൗണ്ട് സ്ഥിരീകരിച്ചു</span>
-          <div class="g-verified-email" id="gVerifiedEmail">user@gmail.com</div>
+          <div class="g-verified-email" id="gVerifiedEmail"></div>
         </div>
       </div>
 
@@ -7571,6 +7339,11 @@ body,
     </div>
 
     <div class="header-right">
+      <button type="button" class="header-lang-btn" id="headerLangBtn" aria-label="Switch to English" title="Switch to English" onclick="toggleQuickLanguage()">
+        <span class="hl-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        <span class="hl-code" id="headerLangLabel">EN</span>
+      </button>
+
       <button type="button" class="header-profile-btn" id="headerProfileBtn" aria-label="മൈ പ്രൊഫൈൽ / ലോഗിൻ" onclick="openProfileModal()">
         <span class="hp-avatar" id="headerProfileAvatar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
         <span class="hp-label" id="headerProfileLabel">ലോഗിൻ</span>
@@ -8715,7 +8488,7 @@ async function handleGoogleCredentialResponse(response) {
     });
   } catch (err) {
     console.error('Google credential parse error:', err);
-    toast('❌ Google ലോഗിൻ ചെയ്യാൻ സാധിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.');
+    toast('Google sign-in failed');
   }
 }
 
@@ -8728,7 +8501,7 @@ async function completeGoogleNameLogin(e) {
   const chosenName = String(nameInp ? nameInp.value : '').trim();
 
   if (!chosenName) {
-    toast('ദയവായി നിങ്ങളുടെ പേര് നൽകുക.');
+    toast('Please enter your name');
     if (nameInp) nameInp.focus();
     return;
   }
@@ -8782,7 +8555,7 @@ async function completeGoogleNameLogin(e) {
         }
       } catch (srvErr) {
         if (String(srvErr.message || '').toLowerCase().includes('suspended')) {
-          toast('🚫 നിങ്ങളുടെ അക്കൗണ്ട് താൽക്കാലികമായി സസ്പെൻഡ് ചെയ്തിരിക്കുകയാണ്.');
+          toast('Account suspended');
           if (btn) {
             btn.disabled = false;
             btn.textContent = 'Continue & Login (തുടരുക) →';
@@ -8869,14 +8642,14 @@ async function completeGoogleNameLogin(e) {
       openProfileModal();
     }
 
-    toast(`✅ സ്വാഗതം ${chosenName}! ലോഗിൻ വിജയകരമായി.`);
+    toast(`Welcome, ${chosenName}`);
 
     if (typeof callbackToRun === 'function') {
       setTimeout(() => callbackToRun(), 150);
     }
   } catch (err) {
     console.error('Complete Google login error:', err);
-    toast('❌ ലോഗിൻ പൂർത്തിയാക്കാൻ സാധിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.');
+    toast('Login failed. Please try again');
     if (btn) {
       btn.disabled = false;
       btn.textContent = 'Continue & Login (തുടരുക) →';
@@ -10156,11 +9929,11 @@ async function startOrOpenChatFromAd(adId) {
   }
 
   if (isBlockedByMe(owner10)) {
-    toast('🚫 നിങ്ങൾ ഈ ഉപയോക്താവിനെ ബ്ലോക്ക് ചെയ്തിരിക്കുകയാണ്. പ്രൊഫൈലിൽ നിന്ന് Unblock ചെയ്യാം.');
+    toast('User is blocked');
     return;
   }
   if (isBlockedEitherWay(owner10)) {
-    toast('🚫 ഈ ഉപയോക്താവുമായി ഇപ്പോൾ ചാറ്റ് ചെയ്യാൻ സാധിക്കില്ല.');
+    toast('Unable to chat with this user');
     return;
   }
 
@@ -10184,7 +9957,7 @@ async function startOrOpenChatFromAd(adId) {
     }
 
     if (receiverPrivacy === 'none') {
-      toast('🔒 ഈ ഉപയോക്താവ് പുതിയ മെസ്സേജുകൾ താൽക്കാലികമായി നിർത്തിവച്ചിരിക്കുകയാണ്.');
+      toast('User has paused new messages');
       return;
     }
 
@@ -10249,11 +10022,11 @@ async function startOrOpenChatFromAd(adId) {
           convId: conv.id,
           refId: conv.id
         });
-        toast('📩 ചാറ്റ് റിക്വസ്റ്റ് അയച്ചു! മറുവശത്തുള്ള വ്യക്തി അംഗീകരിച്ചാൽ സംസാരിച്ചു തുടങ്ങാം.');
+        toast('Chat request sent');
       }
     } catch (err) {
       console.error('Create conversation error:', err);
-      toast('❌ ചാറ്റ് തുടങ്ങാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.');
+      toast('Could not start chat');
       return;
     }
   }
@@ -10315,11 +10088,13 @@ function openChatInbox(convIdToOpen = null) {
 function closeChatModal() {
   document.getElementById('chatModal').classList.remove('show');
   closeChatMoreMenu();
+  if (typeof closeChatPeerProfileModal === 'function') closeChatPeerProfileModal();
 }
 
 function backToInboxList() {
   activeConvId = null;
   document.getElementById('chatLayout').classList.remove('thread-open');
+  if (typeof closeChatPeerProfileModal === 'function') closeChatPeerProfileModal();
   renderConversationsList();
 }
 
@@ -10391,7 +10166,7 @@ function renderConversationsList() {
 async function selectConversation(convId) {
   const conv = conversations.find(c => c.id === convId);
   if (!conv || !isAuthorizedForConversation(conv)) {
-    toast('🔒 ഈ സംഭാഷണം കാണാൻ നിങ്ങൾക്ക് അനുമതിയില്ല.');
+    toast('Access denied');
     return;
   }
   activeConvId = convId;
@@ -10645,13 +10420,13 @@ async function sendChatMessage(e) {
 
   const conv = conversations.find(c => c.id === activeConvId);
   if (!conv || !isAuthorizedForConversation(conv)) {
-    toast('🔒 അനുമതിയില്ല.');
+    toast('Unauthorized');
     return;
   }
 
   const peer = getOtherParticipant(conv);
   if (isBlockedEitherWay(peer.phone10) || conv.chatStatus !== 'active') {
-    toast('ഇപ്പോൾ മെസ്സേജ് അയക്കാൻ കഴിയില്ല.');
+    toast('Cannot send message right now');
     return;
   }
 
@@ -10663,7 +10438,7 @@ async function sendChatMessage(e) {
   const now = Date.now();
   lastMsgTimestamps = lastMsgTimestamps.filter(t => now - t < 6000);
   if (lastMsgTimestamps.length >= 5) {
-    toast('⚠️ അൽപ്പം കാത്തിരിക്കൂ — സ്പാം തടയാൻ വേഗത നിയന്ത്രിച്ചിട്ടുണ്ട്.');
+    toast('Please wait a moment');
     return;
   }
   lastMsgTimestamps.push(now);
@@ -10737,7 +10512,7 @@ async function sendChatMessage(e) {
     });
   } catch (err) {
     console.error('Send message error:', err);
-    toast('❌ മെസ്സേജ് അയക്കാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.');
+    toast('Failed to send message');
   }
 }
 
@@ -10784,7 +10559,7 @@ async function respondChatRequest(convId, newStatus) {
   renderConversationsList();
   if (activeConvId === conv.id) renderActiveChatPane();
   if (document.getElementById('notificationsModal').classList.contains('show')) renderNotificationsContent();
-  toast(newStatus === 'active' ? '✅ ചാറ്റ് റിക്വസ്റ്റ് അംഗീകരിച്ചു!' : '❌ ചാറ്റ് റിക്വസ്റ്റ് നിരസിച്ചു.');
+  toast(newStatus === 'active' ? 'Chat request accepted' : 'Chat request declined');
 }
 
 /* Request Phone Number Visibility Inside Chat (with Spam & Cooldown Protection) */
@@ -10795,29 +10570,29 @@ async function requestPhoneNumber(convId) {
   const peer = getOtherParticipant(conv);
 
   if (isBlockedEitherWay(peer.phone10)) {
-    toast('🚫 ഈ ഉപയോക്താവുമായി ഫോൺ നമ്പർ റിക്വസ്റ്റ് അയക്കാൻ കഴിയില്ല.');
+    toast('Cannot request phone number');
     return;
   }
 
   const latest = getLatestPhoneReq(conv.id, me10, peer.phone10);
   if (latest && latest.status === 'pending') {
-    toast('⏳ നിങ്ങൾ ഇതിനകം ഫോൺ നമ്പർ റിക്വസ്റ്റ് അയച്ചിട്ടുണ്ട്.');
+    toast('Phone number already requested');
     return;
   }
   if (latest && latest.status === 'accepted') {
-    toast('✅ ഫോൺ നമ്പർ ഇതിനകം നിങ്ങൾക്ക് ലഭ്യമാണ്.');
+    toast('Phone number already shared');
     return;
   }
   if (latest && (latest.status === 'rejected' || latest.status === 'revoked')) {
     const totalAttempts = getPhoneReqCount(conv.id, me10, peer.phone10);
     if (totalAttempts >= PHONE_REQ_MAX_ATTEMPTS) {
-      toast('🔒 സ്പാം തടയാനായി ഈ സംഭാഷണത്തിൽ ഇനി ഫോൺ നമ്പർ റിക്വസ്റ്റ് അയക്കാൻ കഴിയില്ല.');
+      toast('Phone request limit reached');
       return;
     }
     const elapsed = Date.now() - Date.parse(latest.updatedAtIso || latest.createdAtIso || 0);
     if (elapsed < PHONE_REQ_COOLDOWN_MS) {
       const hrsLeft = Math.max(1, Math.ceil((PHONE_REQ_COOLDOWN_MS - elapsed) / 3600000));
-      toast(`⏳ ആവർത്തിച്ചുള്ള റിക്വസ്റ്റുകൾ തടയാൻ ${hrsLeft} മണിക്കൂർ കഴിഞ്ഞേ വീണ്ടും റിക്വസ്റ്റ് അയക്കാൻ കഴിയൂ.`);
+      toast(`Try again in ${hrsLeft}h`);
       return;
     }
   }
@@ -10871,10 +10646,10 @@ async function requestPhoneNumber(convId) {
     });
 
     renderActiveChatPane();
-    toast('📩 ഫോൺ നമ്പർ റിക്വസ്റ്റ് അയച്ചു! മറുവശത്തുള്ള വ്യക്തി അംഗീകരിച്ചാൽ നമ്പർ കാണാം.');
+    toast('Phone number requested');
   } catch (err) {
     console.error('Phone request error:', err);
-    toast('❌ റിക്വസ്റ്റ് അയക്കാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.');
+    toast('Request failed');
   }
 }
 
@@ -10883,7 +10658,7 @@ async function respondPhoneRequest(reqId, newStatus) {
   const reqObj = phoneRequests.find(r => r.id === reqId);
   const me10 = getMyPhone10();
   if (!reqObj || reqObj.targetPhone10 !== me10) {
-    toast('🔒 ഈ റിക്വസ്റ്റ് മാറ്റാൻ നിങ്ങൾക്ക് അനുമതിയില്ല.');
+    toast('Unauthorized action');
     return;
   }
 
@@ -10928,10 +10703,10 @@ async function respondPhoneRequest(reqId, newStatus) {
     updateAllBadges();
     if (document.getElementById('chatModal').classList.contains('show')) renderActiveChatPane();
     if (document.getElementById('notificationsModal').classList.contains('show')) renderNotificationsContent();
-    toast(isAccepted ? '✅ ഫോൺ നമ്പർ പങ്കുവെച്ചു! എപ്പോൾ വേണമെങ്കിലും Revoke ചെയ്യാം.' : '❌ ഫോൺ നമ്പർ റിക്വസ്റ്റ് നിരസിച്ചു.');
+    toast(isAccepted ? 'Phone number shared' : 'Request declined');
   } catch (err) {
     console.error('Respond phone request error:', err);
-    toast('❌ അപ്ഡേറ്റ് ചെയ്യാൻ സാധിച്ചില്ല.');
+    toast('Update failed');
   }
 }
 
@@ -10964,10 +10739,10 @@ async function revokePhoneAccess(reqId) {
     updateAllBadges();
     if (document.getElementById('chatModal').classList.contains('show')) renderActiveChatPane();
     if (document.getElementById('notificationsModal').classList.contains('show')) renderNotificationsContent();
-    toast('🔒 നിങ്ങളുടെ ഫോൺ നമ്പർ വീണ്ടും മറച്ചുവച്ചു (Access Revoked).');
+    toast('Phone access revoked');
   } catch (err) {
     console.error('Revoke phone access error:', err);
-    toast('❌ പിൻവലിക്കാൻ സാധിച്ചില്ല.');
+    toast('Could not revoke access');
   }
 }
 
@@ -11014,7 +10789,7 @@ async function blockUser(targetPhone10, targetName) {
   renderAds();
   if (document.getElementById('chatModal').classList.contains('show')) renderActiveChatPane();
   if (document.getElementById('profileModal').classList.contains('show')) openProfileModal();
-  toast(`🚫 ${blk.blockedName}-നെ ബ്ലോക്ക് ചെയ്തു. ഇനി അവർക്ക് മെസ്സേജ് അയക്കാനോ നമ്പർ കാണാനോ കഴിയില്ല.`);
+  toast(`${blk.blockedName} blocked`);
 }
 
 async function unblockUser(targetPhone10) {
@@ -11031,7 +10806,7 @@ async function unblockUser(targetPhone10) {
   renderAds();
   if (document.getElementById('chatModal').classList.contains('show')) renderActiveChatPane();
   if (document.getElementById('profileModal').classList.contains('show')) openProfileModal();
-  toast('🔓 ഉപയോക്താവിനെ Unblock ചെയ്തു.');
+  toast('User unblocked');
 }
 
 /* Report User Modal */
@@ -11086,7 +10861,7 @@ async function submitUserReport(e) {
   }
 
   closeReportModal();
-  toast('✅ റിപ്പോർട്ട് രേഖപ്പെടുത്തി. നിങ്ങളുടെ സുരക്ഷയ്ക്കായി വേണമെങ്കിൽ ഇവരെ Block ചെയ്യാം.');
+  toast('Report submitted');
 }
 
 /* Unified Notification Center Modal */
@@ -11227,7 +11002,7 @@ async function updateMessagePrivacy(newMode) {
     : newMode === 'request_only'
       ? 'Chat Request അംഗീകരിച്ചവർക്ക് മാത്രം'
       : 'പുതിയ ചാറ്റുകൾ നിർത്തിവച്ചു';
-  toast(`🔒 പ്രൈവസി അപ്ഡേറ്റ് ചെയ്തു: ${label}`);
+  toast('Privacy updated');
 }
 
 
@@ -11345,7 +11120,7 @@ async function saveEditedProfileName() {
   const inp = document.getElementById('profileNameEditInput');
   const newName = String(inp ? inp.value : '').trim();
   if (!newName) {
-    toast('ദയവായി പേര് നൽകുക.');
+    toast('Please enter a name');
     return;
   }
   const me10 = getMyPhone10();
@@ -11366,7 +11141,7 @@ async function saveEditedProfileName() {
 
   updateAuthMenuUI();
   openProfileModal();
-  toast('✅ പേര് വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!');
+  toast('Name updated');
 }
 
 function closeProfileModal() {
@@ -11453,10 +11228,10 @@ async function reactivateMyAd(adId, btnEl) {
     saveAds();
     renderAds();
     renderMyAdsModalContent();
-    toast('✅ നിങ്ങളുടെ Ad വീണ്ടും ആക്ടീവ് ചെയ്തു! അടുത്ത 10 ദിവസത്തേക്ക് ഹോം സ്ക്രീനിൽ കാണിക്കും.');
+    toast('Ad reactivated for 10 days');
   } catch (err) {
     console.error('Reactivate ad error:', err);
-    toast('❌ ആക്ടീവ് ചെയ്യാൻ സാധിച്ചില്ല. Cloudflare D1 Worker കണക്ഷൻ പരിശോധിക്കുക.');
+    toast('Could not reactivate ad');
     if (btnEl) {
       btnEl.disabled = false;
       btnEl.textContent = '🔄 വീണ്ടും ആക്ടീവ് ചെയ്യുക (10 ദിവസം)';
@@ -11479,7 +11254,7 @@ async function deleteMyAdDirect(adId) {
   if (cloudReady && sbClient) {
     const { error } = await sbClient.from('ads').delete().eq('id', adId);
     if (error) {
-      toast('❌ ഡിലീറ്റ് ചെയ്യാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.');
+      toast('Could not delete ad');
       return;
     }
   }
@@ -11487,404 +11262,7 @@ async function deleteMyAdDirect(adId) {
   saveAds();
   renderAds();
   renderMyAdsModalContent();
-  toast('✅ നിങ്ങളുടെ Ad വിജയകരമായി ഡിലീറ്റ് ചെയ്തു.');
-}
-
-/* Auth Gate Functions */
-function switchAuthTab(tab) {
-  const isReg = tab === 'register';
-  const isLogin = tab === 'login';
-  const isReset = tab === 'reset';
-
-  document.getElementById('tabRegister').classList.toggle('active', isReg);
-  document.getElementById('tabLogin').classList.toggle('active', isLogin || isReset);
-  document.getElementById('registerForm').style.display = isReg ? 'flex' : 'none';
-  document.getElementById('loginForm').style.display = isLogin ? 'flex' : 'none';
-  document.getElementById('resetForm').style.display = isReset ? 'flex' : 'none';
-
-  document.getElementById('regError').classList.remove('show');
-  document.getElementById('loginError').classList.remove('show');
-  document.getElementById('resetError').classList.remove('show');
-
-  if (isReset) {
-    resetForgotFlow();
-    const typedLoginPhone = document.getElementById('loginPhone').value.trim();
-    if (typedLoginPhone) {
-      document.getElementById('resetPhone').value = typedLoginPhone;
-    }
-  }
-}
-
-function resetForgotFlow() {
-  resetTargetPhone10 = '';
-  document.getElementById('resetStep1').style.display = 'flex';
-  document.getElementById('resetStep2').style.display = 'none';
-  document.getElementById('resetSecAnswer').value = '';
-  document.getElementById('resetNewPassword').value = '';
-  document.getElementById('resetConfirmPassword').value = '';
-  document.getElementById('resetError').classList.remove('show');
-}
-
-async function lookupSecurityQuestion() {
-  const errEl = document.getElementById('resetError');
-  const btn = document.getElementById('findQuestionBtn');
-  errEl.classList.remove('show');
-
-  const phone10 = lastTenDigits(document.getElementById('resetPhone').value);
-  if (phone10.length !== 10) {
-    errEl.textContent = 'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.';
-    errEl.classList.add('show');
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = '⏳ പരിശോധിക്കുന്നു...';
-
-  try {
-    let secQuestion = '';
-    let userName = '';
-    let userExists = false;
-
-    if (cloudReady && sbClient) {
-      const { data, error } = await sbClient
-        .from('users')
-        .select('phone10, name, sec_question')
-        .eq('phone10', phone10)
-        .maybeSingle();
-
-      if (error) throw error;
-      if (data) {
-        userExists = true;
-        userName = data.name || '';
-        secQuestion = data.sec_question || '';
-      }
-    } else {
-      const localUser = usersList.find(u => u.phone10 === phone10);
-      if (localUser) {
-        userExists = true;
-        userName = localUser.name || '';
-        secQuestion = localUser.secQuestion || '';
-      }
-    }
-
-    if (!userExists) {
-      errEl.textContent = '❌ ഈ മൊബൈൽ നമ്പർ രജിസ്റ്റർ ചെയ്തിട്ടില്ല.';
-      errEl.classList.add('show');
-      return;
-    }
-
-    if (!secQuestion) {
-      errEl.textContent = '⚠️ ഈ അക്കൗണ്ടിൽ സുരക്ഷാ ചോദ്യം സെറ്റ് ചെയ്തിട്ടില്ല.';
-      errEl.classList.add('show');
-      return;
-    }
-
-    resetTargetPhone10 = phone10;
-    document.getElementById('resetPhoneLabel').textContent = `📞 +91 ${phone10}${userName ? ' · ' + userName : ''}`;
-    document.getElementById('resetQuestionText').textContent = secQuestion;
-    document.getElementById('resetStep1').style.display = 'none';
-    document.getElementById('resetStep2').style.display = 'flex';
-    setTimeout(() => document.getElementById('resetSecAnswer').focus(), 50);
-  } catch (err) {
-    console.error('Lookup security question error:', err);
-    const detail = (err && err.message) ? ` [${err.message}]` : '';
-    errEl.textContent = '❌ വിവരങ്ങൾ പരിശോധിക്കാൻ സാധിച്ചില്ല. Cloudflare D1 സെറ്റപ്പ് പരിശോധിക്കുക.' + detail;
-    errEl.classList.add('show');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'എന്റെ സുരക്ഷാ ചോദ്യം കാണുക';
-  }
-}
-
-async function handleResetPassword(e) {
-  e.preventDefault();
-  const errEl = document.getElementById('resetError');
-  errEl.classList.remove('show');
-
-  if (!resetTargetPhone10) {
-    await lookupSecurityQuestion();
-    return;
-  }
-
-  const answerRaw = document.getElementById('resetSecAnswer').value.trim();
-  const newPwd = document.getElementById('resetNewPassword').value;
-  const confirmPwd = document.getElementById('resetConfirmPassword').value;
-
-  if (!answerRaw) {
-    errEl.textContent = 'ദയവായി സുരക്ഷാ ചോദ്യത്തിനുള്ള ഉത്തരം നൽകുക.';
-    errEl.classList.add('show');
-    return;
-  }
-  const pwEval = typeof evaluatePasswordPolicy === 'function' ? evaluatePasswordPolicy(newPwd) : { valid: newPwd.length >= 8 };
-  if (!pwEval.valid) {
-    errEl.textContent = 'പുതിയ പാസ്സ്‌വേർഡിൽ കുറഞ്ഞത് 8 അക്ഷരങ്ങളും വലിയക്ഷരം (A-Z), ചെറിയക്ഷരം (a-z), അക്കം (0-9) എന്നിവയും ഉണ്ടായിരിക്കണം.';
-    errEl.classList.add('show');
-    return;
-  }
-  if (newPwd !== confirmPwd) {
-    errEl.textContent = '❌ രണ്ട് പാസ്സ്‌വേർഡുകളും ഒരുപോലെയല്ല. വീണ്ടും പരിശോധിക്കുക.';
-    errEl.classList.add('show');
-    return;
-  }
-
-  const enteredAnswerHash = hashSecurityAnswer(resetTargetPhone10, answerRaw);
-  const newPwdHash = hashPassword(newPwd);
-  const btn = document.getElementById('resetSubmitBtn');
-
-  btn.disabled = true;
-  btn.textContent = '⏳ പാസ്സ്‌വേർഡ് മാറ്റുന്നു...';
-
-  try {
-    if (cloudReady && sbClient) {
-      const { data: userRow, error: fetchErr } = await sbClient
-        .from('users')
-        .select('phone10, sec_answer_hash')
-        .eq('phone10', resetTargetPhone10)
-        .maybeSingle();
-
-      if (fetchErr) throw fetchErr;
-      if (!userRow || userRow.sec_answer_hash !== enteredAnswerHash) {
-        errEl.textContent = '❌ സുരക്ഷാ ചോദ്യത്തിന്റെ ഉത്തരം തെറ്റാണ്. വീണ്ടും ശ്രമിക്കുക.';
-        errEl.classList.add('show');
-        return;
-      }
-
-      const { error: updateErr } = await sbClient
-        .from('users')
-        .update({ password_hash: newPwdHash })
-        .eq('phone10', resetTargetPhone10)
-        .eq('sec_answer_hash', enteredAnswerHash);
-
-      if (updateErr) throw updateErr;
-    } else {
-      const localUser = usersList.find(u => u.phone10 === resetTargetPhone10);
-      if (!localUser || localUser.secAnswerHash !== enteredAnswerHash) {
-        errEl.textContent = '❌ സുരക്ഷാ ചോദ്യത്തിന്റെ ഉത്തരം തെറ്റാണ്. വീണ്ടും ശ്രമിക്കുക.';
-        errEl.classList.add('show');
-        return;
-      }
-      localUser.passwordHash = newPwdHash;
-      delete localUser.password;
-      saveUsers();
-    }
-
-    const donePhone = resetTargetPhone10;
-    document.getElementById('resetForm').reset();
-    resetForgotFlow();
-    switchAuthTab('login');
-    document.getElementById('loginPhone').value = donePhone;
-    document.getElementById('loginPassword').value = '';
-    setTimeout(() => document.getElementById('loginPassword').focus(), 60);
-    toast('✅ പാസ്സ്‌വേർഡ് വിജയകരമായി മാറ്റി! ഇനി പുതിയ പാസ്സ്‌വേർഡ് നൽകി ലോഗിൻ ചെയ്യാം.');
-  } catch (err) {
-    console.error('Reset password error:', err);
-    const detail = (err && err.message) ? ` [${err.message}]` : '';
-    errEl.textContent = '❌ പാസ്സ്‌വേർഡ് മാറ്റാൻ സാധിച്ചില്ല. Cloudflare D1 Worker കണക്ഷൻ പരിശോധിക്കുക.' + detail;
-    errEl.classList.add('show');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'പുതിയ പാസ്സ്‌വേർഡ് സേവ് ചെയ്യുക';
-  }
-}
-
-function togglePassword(inputId, btn) {
-  const inp = document.getElementById(inputId);
-  if (!inp) return;
-  const show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  btn.textContent = show ? '🙈' : '👁️';
-}
-
-async function handleRegister(e) {
-  e.preventDefault();
-  const errEl = document.getElementById('regError');
-  const btn = document.getElementById('regSubmitBtn');
-  errEl.classList.remove('show');
-
-  const name = document.getElementById('regName').value.trim();
-  const phoneRaw = document.getElementById('regPhone').value.trim();
-  const password = document.getElementById('regPassword').value;
-  const district = document.getElementById('regDistrict').value;
-  const secQuestion = document.getElementById('regSecQuestion').value;
-  const secAnswer = document.getElementById('regSecAnswer').value.trim();
-  const phone10 = lastTenDigits(phoneRaw);
-
-  if (!name) {
-    errEl.textContent = 'ദയവായി നിങ്ങളുടെ പേര് നൽകുക.';
-    errEl.classList.add('show');
-    return;
-  }
-  if (phone10.length !== 10) {
-    errEl.textContent = 'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.';
-    errEl.classList.add('show');
-    return;
-  }
-  if (password.length < 6) {
-    errEl.textContent = 'പാസ്സ്‌വേർഡിൽ കുറഞ്ഞത് 6 അക്കങ്ങൾ അല്ലെങ്കിൽ അക്ഷരങ്ങൾ വേണം.';
-    errEl.classList.add('show');
-    return;
-  }
-  if (!district) {
-    errEl.textContent = 'ദയവായി നിങ്ങളുടെ ജില്ല തിരഞ്ഞെടുക്കുക.';
-    errEl.classList.add('show');
-    return;
-  }
-  if (!secQuestion || !secAnswer) {
-    errEl.textContent = 'പാസ്സ്‌വേർഡ് റീസെറ്റിനായി സുരക്ഷാ ചോദ്യവും ഉത്തരവും നൽകുക.';
-    errEl.classList.add('show');
-    return;
-  }
-
-
-
-  const pwdHash = hashPassword(password);
-  const secAnswerHash = hashSecurityAnswer(phone10, secAnswer);
-  const formattedPhone = '+91 ' + phone10;
-
-  btn.disabled = true;
-  btn.textContent = '⏳ രജിസ്റ്റർ ചെയ്യുന്നു...';
-
-  try {
-    if (cloudReady && sbClient) {
-      const { data: existing, error: checkErr } = await sbClient
-        .from('users')
-        .select('phone10')
-        .eq('phone10', phone10)
-        .maybeSingle();
-
-      if (checkErr) throw checkErr;
-
-      if (existing) {
-        errEl.textContent = 'ഈ മൊബൈൽ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. ദയവായി ലോഗിൻ ചെയ്യുക.';
-        errEl.classList.add('show');
-        return;
-      }
-
-      const { error: insertErr } = await sbClient.from('users').insert({
-        phone10,
-        name,
-        phone: formattedPhone,
-        password_hash: pwdHash,
-        district,
-        sec_question: secQuestion,
-        sec_answer_hash: secAnswerHash
-      });
-
-      if (insertErr) throw insertErr;
-    } else {
-      const existing = usersList.find(u => u.phone10 === phone10);
-      if (existing) {
-        errEl.textContent = 'ഈ മൊബൈൽ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്. ദയവായി ലോഗിൻ ചെയ്യുക.';
-        errEl.classList.add('show');
-        return;
-      }
-      usersList.push({
-        name,
-        phone: formattedPhone,
-        phone10,
-        passwordHash: pwdHash,
-        district,
-        secQuestion,
-        secAnswerHash,
-        otpVerified: true,
-        msgPrivacy: 'everyone'
-      });
-      saveUsers();
-    }
-
-    currentUser = { name, phone: formattedPhone, phone10, district, otpVerified: true, msgPrivacy: 'everyone' };
-    saveSession();
-
-    document.getElementById('registerForm').reset();
-    await applyAuthView();
-    toast(`✅ സ്വാഗതം ${name}! രജിസ്ട്രേഷൻ പൂർത്തിയായി.`);
-  } catch (err) {
-    console.error('Register error:', err);
-    const detail = (err && err.message) ? ` [${err.message}]` : '';
-    errEl.textContent = '❌ രജിസ്റ്റർ ചെയ്യാൻ സാധിച്ചില്ല. Cloudflare D1 സെറ്റപ്പ് പരിശോധിക്കുക.' + detail;
-    errEl.classList.add('show');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'രജിസ്റ്റർ ചെയ്ത് പ്രവേശിക്കുക';
-  }
-}
-
-async function handleLogin(e) {
-  e.preventDefault();
-  const errEl = document.getElementById('loginError');
-  const btn = document.getElementById('loginSubmitBtn');
-  errEl.classList.remove('show');
-
-  const phone10 = lastTenDigits(document.getElementById('loginPhone').value);
-  const password = document.getElementById('loginPassword').value;
-  const pwdHash = hashPassword(password);
-
-  if (phone10.length !== 10) {
-    errEl.textContent = 'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.';
-    errEl.classList.add('show');
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = '⏳ പരിശോധിക്കുന്നു...';
-
-  try {
-    let found = null;
-
-    if (cloudReady && sbClient) {
-      const { data, error } = await sbClient
-        .from('users')
-        .select('phone10, name, phone, district, password_hash, msg_privacy')
-        .eq('phone10', phone10)
-        .maybeSingle();
-
-      if (error) throw error;
-
-      if (data && data.password_hash === pwdHash) {
-        found = {
-          name: data.name,
-          phone: data.phone,
-          phone10: data.phone10,
-          district: data.district,
-          msgPrivacy: data.msg_privacy || 'everyone'
-        };
-      }
-    } else {
-      const localUser = usersList.find(
-        u => u.phone10 === phone10 && (u.passwordHash === pwdHash || u.password === password)
-      );
-      if (localUser) {
-        found = {
-          name: localUser.name,
-          phone: localUser.phone,
-          phone10: localUser.phone10,
-          district: localUser.district,
-          msgPrivacy: localUser.msgPrivacy || 'everyone'
-        };
-      }
-    }
-
-    if (!found) {
-      errEl.textContent = '❌ മൊബൈൽ നമ്പറോ പാസ്സ്‌വേർഡോ തെറ്റാണ്. വീണ്ടും പരിശോധിക്കുക.';
-      errEl.classList.add('show');
-      return;
-    }
-
-    currentUser = found;
-    saveSession();
-
-    document.getElementById('loginForm').reset();
-    await applyAuthView();
-    toast(`✅ സ്വാഗതം ${found.name}!`);
-  } catch (err) {
-    console.error('Login error:', err);
-    const detail = (err && err.message) ? ` [${err.message}]` : '';
-    errEl.textContent = '❌ ലോഗിൻ ചെയ്യാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.' + detail;
-    errEl.classList.add('show');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'ലോഗിൻ ചെയ്യുക';
-  }
+  toast('Ad deleted');
 }
 
 function handleLogout() {
@@ -11913,7 +11291,7 @@ function handleLogout() {
   closeFormModal();
   closeDeleteModal();
   applyAuthView();
-  toast((typeof getJoliLang === 'function' && getJoliLang() === 'en') ? 'Logged out.' : 'ലോഗൗട്ട് ചെയ്തു.');
+  toast('Logged out');
 }
 
 async function applyAuthView() {
@@ -13022,10 +12400,30 @@ function openDeleteModal(adId) {
   document.getElementById('deleteSummary').innerHTML =
     `<strong>${escapeHtml(target.job)}</strong>` +
     `${escapeHtml(target.district)} · ${escapeHtml(target.village)} · ${escapeHtml(target.salary)}`;
-  document.getElementById('deletePhoneInput').value = '';
+
+  const phoneInp = document.getElementById('deletePhoneInput');
+  const phoneFg = phoneInp ? phoneInp.closest('.fg') : null;
+  const me10 = typeof getMyPhone10 === 'function' ? getMyPhone10() : '';
+  const adOwner10 = target.ownerPhone10 || lastTenDigits(target.phone);
+  const isVerifiedOwner = Boolean(currentUser && me10 && adOwner10 && me10 === adOwner10);
+
+  if (phoneInp) {
+    if (isVerifiedOwner) {
+      const reg10 = lastTenDigits(target.phone);
+      phoneInp.value = reg10.length === 10 ? reg10 : '';
+      phoneInp.required = false;
+      if (phoneFg) phoneFg.style.display = 'none';
+    } else {
+      phoneInp.value = '';
+      phoneInp.required = true;
+      if (phoneFg) phoneFg.style.display = '';
+    }
+  }
   document.getElementById('deleteError').classList.remove('show');
   document.getElementById('deleteModal').classList.add('show');
-  setTimeout(() => document.getElementById('deletePhoneInput').focus(), 50);
+  if (!isVerifiedOwner && phoneInp) {
+    setTimeout(() => phoneInp.focus(), 50);
+  }
 }
 
 function closeDeleteModal() {
@@ -13045,13 +12443,17 @@ async function confirmDeleteAd(e) {
     return;
   }
 
-  const entered = lastTenDigits(document.getElementById('deletePhoneInput').value);
+  const me10 = typeof getMyPhone10 === 'function' ? getMyPhone10() : '';
   const registered = lastTenDigits(target.phone);
   const owner10 = target.ownerPhone10 || registered;
+  const isVerifiedOwner = Boolean(currentUser && me10 && owner10 && me10 === owner10);
 
-  if (!entered || (entered !== registered && entered !== owner10)) {
-    document.getElementById('deleteError').classList.add('show');
-    return;
+  if (!isVerifiedOwner) {
+    const entered = lastTenDigits(document.getElementById('deletePhoneInput').value);
+    if (!entered || (entered !== registered && entered !== owner10)) {
+      document.getElementById('deleteError').classList.add('show');
+      return;
+    }
   }
 
   const btn = document.getElementById('deleteSubmitBtn');
@@ -13068,10 +12470,10 @@ async function confirmDeleteAd(e) {
     saveAds();
     closeDeleteModal();
     renderAds();
-    toast('✅ നിങ്ങളുടെ Ad വിജയകരമായി ഡിലീറ്റ് ചെയ്തു.');
+    toast('Ad deleted');
   } catch (err) {
     console.error('Delete ad error:', err);
-    toast('❌ ഡിലീറ്റ് ചെയ്യാൻ സാധിച്ചില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.');
+    toast('Could not delete ad');
   } finally {
     btn.disabled = false;
     btn.textContent = '🗑️ ഡിലീറ്റ് ചെയ്യുക';
@@ -13147,12 +12549,12 @@ async function confirmAndPublishAd(e) {
 
   if (!district) {
     openSdd('formDistrict');
-    toast('ദയവായി ജില്ല (District) തിരഞ്ഞെടുക്കുക.');
+    toast('Please select a district');
     return;
   }
   if (!village) {
     openSdd('formVillage');
-    toast('ദയവായി പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി തിരഞ്ഞെടുക്കുക.');
+    toast('Please select a location');
     return;
   }
 
@@ -13160,18 +12562,35 @@ async function confirmAndPublishAd(e) {
   const subCategory = document.getElementById('formSubCategory').value.trim();
   if (!mainCategory) {
     openSdd('formMainCategory');
-    toast('ദയവായി പ്രധാന തൊഴിൽ വിഭാഗം (Main Category) തിരഞ്ഞെടുക്കുക.');
+    toast('Please select a category');
     return;
   }
   if (!subCategory) {
     openSdd('formSubCategory');
-    toast('ദയവായി ഉപവിഭാഗം / ജോലി (Subcategory) തിരഞ്ഞെടുക്കുക.');
+    toast('Please select a job role');
     return;
   }
   const jobName = subCategory;
   const shift = document.getElementById('formShift').value;
-  const salaryRange = document.getElementById('formSalaryRange')?.value || '';
   const salaryRaw = document.getElementById('formSalary').value.trim();
+  let salaryRange = document.getElementById('formSalaryRange')?.value || '';
+  if (!salaryRange && salaryRaw) {
+    const numM = salaryRaw.replace(/,/g, '').match(/(\d+)/);
+    const nVal = numM ? Number(numM[1]) : 0;
+    if (/day|ദിവസ/i.test(salaryRaw) || (nVal > 0 && nVal <= 2500)) {
+      salaryRange = 'Daily Wage (₹500 - ₹1,500/day)';
+    } else if (nVal > 0 && nVal < 10000) {
+      salaryRange = 'Below ₹10,000';
+    } else if (nVal >= 10000 && nVal <= 15000) {
+      salaryRange = '₹10,000 - ₹15,000';
+    } else if (nVal > 15000 && nVal <= 25000) {
+      salaryRange = '₹15,000 - ₹25,000';
+    } else if (nVal > 25000 && nVal <= 40000) {
+      salaryRange = '₹25,000 - ₹40,000';
+    } else if (nVal > 40000) {
+      salaryRange = 'Above ₹40,000';
+    }
+  }
   const salary = salaryRaw.startsWith('₹') ? salaryRaw : '₹' + salaryRaw;
   const education = document.getElementById('formEducation')?.value || 'Any';
   const experience = document.getElementById('formExperience')?.value || 'Any';
@@ -13270,13 +12689,11 @@ async function confirmAndPublishAd(e) {
     renderAds();
     document.getElementById('adsFeed').scrollIntoView({ behavior: 'smooth' });
     document.querySelectorAll('#adForm .q-chip-btn').forEach(b => b.classList.remove('active'));
-    toast(cloudReady
-      ? '✅ Verified ബാഡ്ജോടെ നിങ്ങളുടെ Ad ഹോം സ്ക്രീനിൽ ലൈവായി ചേർത്തു!'
-      : '✅ Verified ബാഡ്ജോടെ നിങ്ങളുടെ Ad ഹോം സ്ക്രീനിൽ ചേർത്തു!');
+    toast('Job ad published');
   } catch (err) {
     console.error('Publish ad error:', err);
     const detail = (err && err.message) ? ` (${err.message})` : '';
-    toast('❌ Ad സേവ് ചെയ്യാൻ സാധിച്ചില്ല.' + detail);
+    toast('Could not publish ad');
   } finally {
     btn.disabled = false;
     btn.textContent = (typeof getJoliLang === 'function' && getJoliLang() === 'en') ? '✓ Publish Job Ad' : '✓ ജോലി പോസ്റ്റ് ചെയ്യുക';
@@ -13295,10 +12712,46 @@ function appNavFocusSearch() {
 
 function toast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  if (!t) return;
+  let raw = String(msg || '').trim();
+  if (!raw) return;
+
+  let kind = 'info';
+  if (/^(✅|✓|❤️|🔓)/.test(raw) || /\b(published|deleted|updated|saved|logged in|logged out|welcome|accepted|shared|submitted|reactivated|filled|unblocked|language:|sent|completed|exported)\b/i.test(raw)) {
+    kind = 'success';
+  } else if (/^(❌|🚫|⚠️)/.test(raw) || /\b(failed|could not|unable|blocked|declined|suspended|unauthorized|denied|cannot|wrong|limit)\b/i.test(raw)) {
+    kind = 'error';
+  }
+
+  // Strip emojis and normalize any residual non-ASCII/Malayalam text to clean English
+  let clean = raw
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (/[\u0D00-\u0D7F]/.test(clean)) {
+    if (clean.includes('മലയാള')) clean = 'Language: Malayalam';
+    else if (clean.includes('English')) clean = 'Language: English';
+    else if (clean.includes('ഡിലീറ്റ്')) clean = 'Ad deleted';
+    else if (clean.includes('പോസ്റ്റ്') || clean.includes('ചേർത്തു')) clean = 'Ad published';
+    else if (clean.includes('ലോഗിൻ') || clean.includes('സ്വാഗതം')) clean = 'Logged in';
+    else if (clean.includes('ലോഗൗട്ട്')) clean = 'Logged out';
+    else if (clean.includes('സേവ്')) clean = 'Saved';
+    else if (clean.includes('അപ്ഡേറ്റ്') || clean.includes('അപ്‌ഡേറ്റ്')) clean = 'Updated';
+    else if (clean.includes('മെസ്സേജ്')) clean = 'New message received';
+    else clean = 'Done';
+  }
+
+  const icoSvg = kind === 'success'
+    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+    : kind === 'error'
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
+  t.className = `toast toast-${kind} show`;
+  t.innerHTML = `<span class="toast-ico">${icoSvg}</span><span class="toast-msg">${escapeHtml(clean)}</span>`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
 document.addEventListener('click', e => {
@@ -13905,7 +13358,7 @@ function saveCookiePreferencesFromUi(acceptAll) {
   };
   saveCookiePrefsStorage();
   renderCookiePreferenceControls();
-  toast('✅ നിങ്ങളുടെ Cookie Preferences സേവ് ചെയ്തു!');
+  toast('Cookie preferences saved');
 }
 
 /* Support / Contact / Problem Report / Account Deletion Handlers */
@@ -13960,12 +13413,12 @@ async function submitQuickSupportForm(e, categoryLabel) {
   }
 
   form.reset();
-  toast('✅ നിങ്ങളുടെ സന്ദേശം / റിപ്പോർട്ട് അഡ്മിന് വിജയകരമായി അയച്ചു!');
+  toast('Message sent');
 }
 
 async function requestAccountDeletionAction() {
   if (!currentUser) {
-    toast('ദയവായി ആദ്യം ലോഗിൻ ചെയ്യുക, അല്ലെങ്കിൽ Contact Email വഴി അപേക്ഷിക്കുക.');
+    toast('Please sign in first');
     return;
   }
   const me10 = getMyPhone10();
@@ -14008,7 +13461,7 @@ async function requestAccountDeletionAction() {
   saveUsers();
   closeSitePage();
   handleLogout();
-  toast('✅ നിങ്ങളുടെ Account Deletion അപേക്ഷ സ്വീകരിക്കുകയും ലോക്കൽ അക്കൗണ്ട് വിവരങ്ങൾ നീക്കം ചെയ്യുകയും ചെയ്തു.');
+  toast('Account deletion requested');
 }
 
 
@@ -14212,130 +13665,6 @@ setInterval(() => {
     return { valid, score, checks, level: levels[score] || levels[0] };
   }
   window.evaluatePasswordPolicy = evaluatePasswordPolicy;
-
-  function renderStrengthMeter(inputId, containerId) {
-    const inp = document.getElementById(inputId);
-    const box = document.getElementById(containerId);
-    if (!inp || !box) return;
-    const res = evaluatePasswordPolicy(inp.value);
-    const bars = [0, 1, 2, 3].map(i => {
-      const active = i < res.score;
-      return `<div class="jl-pw-bar ${active ? res.level.cls : ''}"></div>`;
-    }).join('');
-    box.innerHTML = `
-      <div class="jl-pw-bars">${bars}</div>
-      <div class="jl-pw-label">${escapeHtml(res.level.text)}</div>
-      <div class="jl-pw-rules">Required: 8+ chars, A-Z, a-z, 0-9 · Recommended: special character (!@#$%)</div>
-    `;
-  }
-
-  function enhancePasswordForms() {
-    const regPwd = document.getElementById('regPassword');
-    if (regPwd && !document.getElementById('jlRegStrength')) {
-      const wrap = regPwd.closest('.fg') || regPwd.parentElement;
-      const meter = document.createElement('div');
-      meter.id = 'jlRegStrength';
-      meter.className = 'jl-pw-strength';
-      wrap.appendChild(meter);
-      regPwd.addEventListener('input', () => renderStrengthMeter('regPassword', 'jlRegStrength'));
-      renderStrengthMeter('regPassword', 'jlRegStrength');
-    }
-
-    const regForm = document.getElementById('registerForm');
-    if (regForm && !document.getElementById('regConfirmPassword')) {
-      const regErr = document.getElementById('regError');
-      const fg = document.createElement('div');
-      fg.className = 'fg';
-      fg.innerHTML = `
-        <label for="regConfirmPassword">Confirm Password (പാസ്സ്‌വേർഡ് ഉറപ്പാക്കുക)</label>
-        <div class="pass-wrap">
-          <input id="regConfirmPassword" required type="password" minlength="8" placeholder="പാസ്സ്‌വേർഡ് വീണ്ടും നൽകുക">
-          <button type="button" class="pass-toggle" aria-label="പാസ്സ്‌വേർഡ് കാണിക്കുക" onclick="togglePassword('regConfirmPassword', this)">👁️</button>
-        </div>
-      `;
-      if (regErr) regForm.insertBefore(fg, regErr);
-    }
-
-    const resetNew = document.getElementById('resetNewPassword');
-    if (resetNew && !document.getElementById('jlResetStrength')) {
-      const wrap = resetNew.closest('.fg') || resetNew.parentElement;
-      const meter = document.createElement('div');
-      meter.id = 'jlResetStrength';
-      meter.className = 'jl-pw-strength';
-      wrap.appendChild(meter);
-      resetNew.addEventListener('input', () => renderStrengthMeter('resetNewPassword', 'jlResetStrength'));
-      renderStrengthMeter('resetNewPassword', 'jlResetStrength');
-    }
-  }
-
-  /* 2. OTP-BASED PASSWORD RECOVERY (NON-ENUMERATING + PROVIDER CHECK) */
-  let otpCooldownTimer = null;
-  function upgradeForgotPasswordUI() {
-    const step1 = document.getElementById('resetStep1');
-    if (!step1 || document.getElementById('jlOtpRecoveryBox')) return;
-    const box = document.createElement('div');
-    box.id = 'jlOtpRecoveryBox';
-    box.className = 'jl-otp-box';
-    box.innerHTML = `
-      <div class="fg">
-        <label for="resetChannel">OTP Delivery Method</label>
-        <select id="resetChannel">
-          <option value="mobile">Verified Mobile Number (OTP)</option>
-          <option value="email">Verified Email Address (OTP)</option>
-        </select>
-      </div>
-      <div class="jl-otp-row">
-        <button type="button" class="btn btn-employer btn-sm" id="jlSendOtpBtn" onclick="jlRequestRecoveryOtp()">Send OTP</button>
-        <input type="text" id="jlOtpCodeInput" maxlength="8" inputmode="numeric" placeholder="Enter 6-digit OTP">
-      </div>
-      <div class="jl-otp-notice" id="jlOtpProviderStatus">
-        OTP recovery is rate-limited and expires automatically. SMS/Email gateway requires server environment secrets if not yet configured on Worker.
-      </div>
-    `;
-    step1.appendChild(box);
-  }
-
-  window.jlRequestRecoveryOtp = async function() {
-    const errEl = document.getElementById('resetError');
-    const btn = document.getElementById('jlSendOtpBtn');
-    const statusEl = document.getElementById('jlOtpProviderStatus');
-    errEl.classList.remove('show');
-    const phone10 = lastTenDigits(document.getElementById('resetPhone').value);
-    const channel = (document.getElementById('resetChannel') && document.getElementById('resetChannel').value) || 'mobile';
-    if (phone10.length !== 10) {
-      errEl.textContent = 'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.';
-      errEl.classList.add('show');
-      return;
-    }
-    btn.disabled = true;
-    try {
-      const resp = await apiPost('/api/auth/otp/request', { phone10, channel }, false);
-      if (statusEl && resp.providerConfigured === false) {
-        statusEl.textContent = resp.message || 'SMS/Email provider not configured on Worker. Set OTP_PROVIDER_WEBHOOK or SMTP/SMS env vars in Cloudflare Worker.';
-      } else if (statusEl) {
-        statusEl.textContent = resp.message || 'If the account is eligible, a time-limited OTP has been dispatched.';
-      }
-      toast('📩 OTP request processed. Check your verified contact if configured.');
-      let sec = 45;
-      btn.textContent = `Resend (${sec}s)`;
-      clearInterval(otpCooldownTimer);
-      otpCooldownTimer = setInterval(() => {
-        sec--;
-        if (sec <= 0) {
-          clearInterval(otpCooldownTimer);
-          btn.disabled = false;
-          btn.textContent = 'Send OTP';
-        } else {
-          btn.textContent = `Resend (${sec}s)`;
-        }
-      }, 1000);
-    } catch (err) {
-      btn.disabled = false;
-      btn.textContent = 'Send OTP';
-      errEl.textContent = err.message || 'OTP request failed.';
-      errEl.classList.add('show');
-    }
-  };
 
   /* 3. ADMIN MENU ITEM & DASHBOARD */
   function injectAdminMenuItem() {
@@ -15033,45 +14362,7 @@ setInterval(() => {
     if (!existing) document.head.appendChild(scriptEl);
   }
 
-  /* Hook into existing registration, login & render functions safely */
-  const origRegister = window.handleRegister;
-  if (typeof origRegister === 'function') {
-    window.handleRegister = async function(ev) {
-      const pwEl = document.getElementById('regPassword');
-      const cpwEl = document.getElementById('regConfirmPassword');
-      const errEl = document.getElementById('regError');
-      const pwEval = evaluatePasswordPolicy(pwEl ? pwEl.value : '');
-      if (!pwEval.valid) {
-        if (ev && ev.preventDefault) ev.preventDefault();
-        if (errEl) {
-          errEl.textContent = 'പാസ്സ്‌വേർഡിൽ കുറഞ്ഞത് 8 അക്ഷരങ്ങളും വലിയക്ഷരം (A-Z), ചെറിയക്ഷരം (a-z), അക്കം (0-9) എന്നിവയും ഉണ്ടായിരിക്കണം.';
-          errEl.classList.add('show');
-        }
-        return;
-      }
-      if (cpwEl && pwEl && pwEl.value !== cpwEl.value) {
-        if (ev && ev.preventDefault) ev.preventDefault();
-        if (errEl) {
-          errEl.textContent = 'പാസ്സ്‌വേർഡുകളും Confirm Password-ഉം ഒരുപോലെയല്ല.';
-          errEl.classList.add('show');
-        }
-        return;
-      }
-      const res = await origRegister.apply(this, arguments);
-      syncAdminVisibility();
-      return res;
-    };
-  }
-
-  const origLogin = window.handleLogin;
-  if (typeof origLogin === 'function') {
-    window.handleLogin = async function(ev) {
-      const res = await origLogin.apply(this, arguments);
-      syncAdminVisibility();
-      return res;
-    };
-  }
-
+  /* Hook into renderAds safely */
   const origRenderAds = window.renderAds;
   if (typeof origRenderAds === 'function') {
     window.renderAds = function() {
@@ -15083,8 +14374,6 @@ setInterval(() => {
   }
 
   function initUpgradeLayer() {
-    enhancePasswordForms();
-    const otpBox = document.getElementById('jlOtpRecoveryBox'); if (otpBox) otpBox.remove();
     injectAdminMenuItem();
     syncAdminVisibility();
     syncJobPostingStructuredData();
@@ -15599,10 +14888,10 @@ body.jl-chat-open {
       settingsDelCancelBtn: 'റദ്ദാക്കുക',
       settingsDelGuest: 'അക്കൗണ്ട് ഡിലീറ്റ് ചെയ്യാൻ ആദ്യം നിങ്ങളുടെ Google അക്കൗണ്ട് ലോഗിൻ ചെയ്യുക.',
       settingsDelLoginBtn: 'Google ലോഗിൻ ചെയ്യുക',
-      settingsDelWrongWord: 'ദയവായി DELETE എന്ന് കൃത്യമായി ടൈപ്പ് ചെയ്യുക.',
+      settingsDelWrongWord: 'Type DELETE to confirm',
       settingsDeleting: '⏳ അക്കൗണ്ട് ഡിലീറ്റ് ചെയ്യുന്നു...',
-      settingsDeletedToast: '✅ നിങ്ങളുടെ അക്കൗണ്ടും എല്ലാ വിവരങ്ങളും സ്ഥിരമായി ഡിലീറ്റ് ചെയ്തു.',
-      langSwitchedToast: '✅ ഭാഷ മലയാളത്തിലേക്ക് മാറ്റി.'
+      settingsDeletedToast: 'Account deleted',
+      langSwitchedToast: 'Language: Malayalam'
     },
     en: {
       brandJoli: 'Joli',
@@ -15698,10 +14987,10 @@ body.jl-chat-open {
       settingsDelCancelBtn: 'Cancel',
       settingsDelGuest: 'Please sign in with your Google account first to manage or delete your account.',
       settingsDelLoginBtn: 'Sign in with Google',
-      settingsDelWrongWord: 'Please type DELETE exactly to confirm account deletion.',
+      settingsDelWrongWord: 'Type DELETE to confirm',
       settingsDeleting: '⏳ Deleting account...',
-      settingsDeletedToast: '✅ Your account and all associated data have been permanently deleted.',
-      langSwitchedToast: '✅ Language switched to English.'
+      settingsDeletedToast: 'Account deleted',
+      langSwitchedToast: 'Language: English'
     }
   };
 
@@ -15781,7 +15070,7 @@ body.jl-chat-open {
     if (applyBtn) {
       var cntEl = document.getElementById('searchLiveMatchCount');
       var cntVal = cntEl ? cntEl.textContent : '0';
-      applyBtn.innerHTML = t('searchApplyPrefix') + ' (<span id="searchLiveMatchCount">' + cntVal + '</span>)';
+      applyBtn.innerHTML = t('searchApplyPrefix') + ' (<span id="' + 'searchLiveMatchCount">' + cntVal + '</span>)';
     }
 
     // Post Ad Form Modal (1-Minute Express UI)
@@ -16134,6 +15423,9 @@ body.jl-chat-open {
     'settingsModal',
     'myAdsModal',
     'chatModal',
+    'jlChatPeerProfileModal',
+    'jlSavedAdsModal',
+    'jlVerifiedInfoModal',
     'notificationsModal',
     'reportModal',
     'guestLegalModal',
@@ -17169,101 +16461,6 @@ body.jl-chat-open {
     return matched;
   }
 
-  function formatSalaryDisplay(val) {
-    var s = String(val || '').trim();
-    if (!s) return '';
-    if (s.indexOf('₹') !== -1 || s.toLowerCase().indexOf('rs') !== -1) return s;
-    var num = Number(s.replace(/[^0-9.]/g, ''));
-    if (!isNaN(num) && num > 0) return '₹' + num.toLocaleString('en-IN');
-    return s;
-  }
-
-  function formatShortDateLabel(raw) {
-    if (!raw) return 'ഇപ്പോൾ';
-    var dt = new Date(raw);
-    if (!isNaN(dt.getTime())) {
-      return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    }
-    return String(raw);
-  }
-
-  function buildFullWidthOlxCardHtml(ad) {
-    var isSeeker = ad.role === 'seeker';
-    var safeId = escapeHtml(ad.id || '');
-    var safeCat = escapeHtml(ad.mainCategory || '');
-    var safeJob = escapeHtml(ad.job || 'Job Listing');
-    var safeDistrict = escapeHtml(ad.district || '');
-    var safeVillage = escapeHtml(ad.village || '');
-    var safeSalary = escapeHtml(formatSalaryDisplay(ad.salary || 'Negotiable'));
-    var safeSalRange = escapeHtml(ad.salaryRange || '');
-    var safeShift = escapeHtml(ad.shift || 'Full Time');
-    var isFull = safeShift.toLowerCase().indexOf('part') === -1;
-    var safeTime = escapeHtml(formatShortDateLabel(ad.createdAtIso || ad.createdAt));
-    var ownerName = (ad.ownerName || (isSeeker ? 'Candidate' : 'Employer')).trim();
-    var ownerInitial = (ownerName.charAt(0) || (isSeeker ? 'C' : 'E')).toUpperCase();
-    var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
-    var adOwner10 = ad.ownerPhone10 || lastTenDigits(ad.phone);
-    var isOwnAd = Boolean(me10 && me10 === adOwner10);
-    var blocked = !isOwnAd && (typeof isBlockedEitherWay === 'function') && isBlockedEitherWay(adOwner10);
-
-    var contactBtnHtml = '';
-    if (isOwnAd) {
-      contactBtnHtml = '<button type="button" class="btn btn-contact-crimson" onclick="openChatInbox()">💬 My Chats</button>';
-    } else if (blocked) {
-      contactBtnHtml = '<button type="button" class="btn btn-view-details" disabled>Blocked</button>';
-    } else {
-      contactBtnHtml = '<button type="button" class="btn btn-contact-crimson" onclick="startOrOpenChatFromAd(\'' + safeId + '\')">💬 Contact / Chat</button>';
-    }
-
-    var thumbHtml = ad.photo
-      ? '<div class="tv-card-thumb-box"><img src="' + ad.photo + '" alt="' + safeJob + '" loading="lazy"></div>'
-      : '';
-
-    var verifiedPill = ad.verified !== false
-      ? '<span class="tv-verified-pill">✓ Verified</span>'
-      : '';
-
-    var extraTags = '';
-    if (ad.workFromHome === 'Yes') extraTags += '<span class="tv-wfh-badge">🏠 WFH</span>';
-    if (ad.accommodation === 'Yes') extraTags += '<span class="ad-mini-pill acc">Accommodation</span>';
-
-    return '<article class="tv-job-card ' + (isSeeker ? 'is-seeker' : 'is-employer') + '">' +
-      '<div class="tv-card-top-grid">' +
-        '<div class="tv-card-main-info">' +
-          (safeCat ? '<div class="tv-card-cat">' + safeCat + '</div>' : '') +
-          '<h3 class="tv-card-title">' + safeJob + '</h3>' +
-          '<div class="tv-card-badges">' +
-            '<span class="tv-shift-badge ' + (isFull ? '' : 'part') + '">' + safeShift + '</span>' +
-            verifiedPill +
-            extraTags +
-          '</div>' +
-          '<div class="tv-meta-stack">' +
-            '<div class="tv-meta-line"><span>📍</span><span><strong>' + safeDistrict + '</strong>' + (safeVillage ? ' · ' + safeVillage : '') + '</span></div>' +
-            '<div class="tv-time-line"><span>🕒</span><span>' + safeTime + '</span></div>' +
-          '</div>' +
-        '</div>' +
-        '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0">' +
-          '<div class="tv-card-sal-col">' +
-            '<div class="tv-card-salary">' + safeSalary + '</div>' +
-            (safeSalRange ? '<div class="tv-card-sal-range">' + safeSalRange + '</div>' : '') +
-          '</div>' +
-          thumbHtml +
-        '</div>' +
-      '</div>' +
-
-      '<div class="tv-owner-strip">' +
-        '<span class="tv-owner-circle">' + escapeHtml(ownerInitial) + '</span>' +
-        '<span>' + (isSeeker ? 'Candidate: ' : 'Employer: ') + '<strong style="color:#111827">' + escapeHtml(ownerName) + '</strong></span>' +
-      '</div>' +
-
-      '<div class="tv-card-btn-row">' +
-        '<button type="button" class="btn btn-view-details" onclick="openJobDetailsModal(\'' + safeId + '\')">View Details</button>' +
-        contactBtnHtml +
-      '</div>' +
-      (isOwnAd ? '<button type="button" class="btn btn-danger-soft btn-sm" style="width:100%" onclick="openDeleteModal(\'' + safeId + '\')">🗑️ Delete Ad</button>' : '') +
-    '</article>';
-  }
-
   window.renderAds = function() {
     if (typeof updateMyAdBadge === 'function') updateMyAdBadge();
     populateTvSelectors();
@@ -17315,7 +16512,7 @@ body.jl-chat-open {
     var startIdx = (tvCurrentPage - 1) * TV_PAGE_SIZE;
     var pageItems = activeList.slice(startIdx, startIdx + TV_PAGE_SIZE);
 
-    split.innerHTML = pageItems.map(buildFullWidthOlxCardHtml).join('');
+    split.innerHTML = '';
 
     if (pagBar) {
       if (totalPages > 1) {
@@ -17465,13 +16662,37 @@ body.jl-chat-open {
     if (f.education){
       const adEdu = String(ad.education || '').toLowerCase();
       const reqEdu = f.education.toLowerCase();
-      if (!adEdu || (adEdu !== reqEdu && !adEdu.includes(reqEdu.split('/')[0].trim()))) return false;
+      const eduAliases = {
+        'below 10th': ['below 10', '8th', '9th', 'പത്താം ക്ലാസ്സിൽ താഴെ'],
+        'sslc / 10th': ['sslc', '10th', '10', 'പത്താം'],
+        'plus two / 12th': ['plus two', '+2', 'plus 2', '12th', 'hse', 'പ്ലസ് ടു'],
+        'iti / diploma': ['iti', 'diploma', 'polytechnic', 'ഡിപ്ലോമ'],
+        'degree / graduate': ['degree', 'graduate', 'bcom', 'b.com', 'bsc', 'b.sc', 'ba', 'bba', 'bca', 'btech', 'b.tech', 'ഡിഗ്രി'],
+        'pg / professional': ['pg', 'post graduate', 'mba', 'mca', 'msc', 'mcom', 'mtech', 'professional', 'പിജി']
+      };
+      const keys = eduAliases[reqEdu] || [reqEdu.split('/')[0].trim()];
+      if (!adEdu || (adEdu !== reqEdu && !keys.some(k => adEdu.includes(k)))) return false;
     }
 
     if (f.experience){
       const adExp = String(ad.experience || '').toLowerCase();
       const reqExp = f.experience.toLowerCase();
-      if (!adExp || (adExp !== reqExp && !adExp.includes(reqExp))) return false;
+      let expMatched = Boolean(adExp && (adExp === reqExp || adExp.includes(reqExp)));
+      if (!expMatched && adExp) {
+        if (reqExp === 'fresher' && /fresher|ഫ്രഷർ|no exp|0\s*year/.test(adExp)) {
+          expMatched = true;
+        } else {
+          const yrM = adExp.match(/(\d+(?:\.\d+)?)/);
+          const yrs = yrM ? Number(yrM[1]) : -1;
+          if (yrs >= 0) {
+            if (reqExp === '0 - 1 year' && yrs <= 1) expMatched = true;
+            else if (reqExp === '1 - 3 years' && yrs >= 1 && yrs <= 3) expMatched = true;
+            else if (reqExp === '3 - 5 years' && yrs >= 3 && yrs <= 5) expMatched = true;
+            else if (reqExp === '5+ years' && yrs >= 5) expMatched = true;
+          }
+        }
+      }
+      if (!expMatched) return false;
     }
 
     if (f.shift){
@@ -17670,9 +16891,10 @@ body.jl-chat-open {
 
     const summaryEl = document.getElementById('tvResultsSummaryText');
     if (summaryEl) {
+      const cntHtml = '<strong id="' + 'tvMatchCountNum">' + tabList.length + '</strong>';
       summaryEl.innerHTML = isEn
-        ? `Showing <strong id="tvMatchCountNum">${tabList.length}</strong> matching listings`
-        : `<strong id="tvMatchCountNum">${tabList.length}</strong> ജോലികൾ ലഭ്യമാണ്`;
+        ? ('Showing ' + cntHtml + ' matching listings')
+        : (cntHtml + ' ജോലികൾ ലഭ്യമാണ്');
     }
 
     // Active filter chips bar (reflects ALL active filters)
@@ -17720,7 +16942,7 @@ body.jl-chat-open {
             ? 'No matching ads found for the selected filters.'
             : 'തിരഞ്ഞെടുത്ത ഫിൽട്ടറുകൾക്ക് അനുയോജ്യമായ പരസ്യങ്ങൾ ഒന്നും കണ്ടെത്താനായില്ല.')
         : (isEn ? 'No ads available in this category right now.' : 'നിലവിൽ ഈ വിഭാഗത്തിൽ പരസ്യങ്ങൾ ഒന്നും ലഭ്യമല്ല.');
-      feedEl.innerHTML = `<div class="empty-box"><p>${escapeHtml(msg)}</p>${hasAnyFilter ? `<button type="button" class="btn btn-seeker btn-sm" style="margin-top:10px" onclick="resetTvAllFilters()">${isEn ? 'Reset Filters' : 'ഫിൽട്ടർ മാറ്റുക'}</button>` : ''}</div>`;
+      feedEl.innerHTML = `<div class="empty-box"><p>${escapeHtml(msg)}</p>${hasAnyFilter ? `<button type="button" class="btn btn-seeker btn-sm" style="margin-top:10px" onclick="resetTvAllFilters()">${isEn ? 'Reset Filters' : 'ഫിൽട്ടർ മാറ്റുക'}</button>` : `<button type="button" class="btn btn-seeker btn-sm" style="margin-top:10px" onclick="openFormModal(window.tvActiveRoleTab || 'employer')">${isEn ? '+ Post First Ad Free' : '+ ആദ്യത്തെ പരസ്യം സൗജന്യമായി പോസ്റ്റ് ചെയ്യൂ'}</button>`}</div>`;
       if (pagEl) pagEl.style.display = 'none';
       return;
     }
@@ -17759,8 +16981,8 @@ body.jl-chat-open {
               <h3 class="tv-card-title">${escapeHtml(dispJob)}</h3>
               <div class="tv-card-badges">
                 <span class="tv-shift-badge ${isPart ? 'part' : ''}">${escapeHtml(dispShift)}</span>
-                ${ad.verified !== false ? `<span class="tv-verified-pill">${isEn ? '✓ Verified' : '✓ സ്ഥിരീകരിച്ചത്'}</span>` : ''}
-                ${ad.workFromHome === 'Yes' ? `<span class="tv-wfh-badge">${isEn ? '🏠 Work From Home' : '🏠 വർക്ക് ഫ്രം ഹോം'}</span>` : ''}
+                ${ad.verified !== false ? `<span class="tv-verified-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>${isEn ? 'Verified' : 'സ്ഥിരീകരിച്ചത്'}</span></span>` : ''}
+                ${ad.workFromHome === 'Yes' ? `<span class="tv-wfh-badge"><svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>${isEn ? 'Work From Home' : 'വർക്ക് ഫ്രം ഹോം'}</span></span>` : ''}
               </div>
             </div>
             ${(dispSal || dispSalRange) ? `<div class="tv-card-sal-col">
@@ -17771,8 +16993,8 @@ body.jl-chat-open {
           </div>
 
           <div class="tv-meta-stack">
-            <div class="tv-meta-line">📍 <span>${escapeHtml(dispDist)}${dispVillage ? ' · ' + escapeHtml(dispVillage) : ''}</span></div>
-            <div class="tv-time-line">🕒 <span>${escapeHtml(dispTime)}${(isOwnAd && dispExp) ? ' · ' + escapeHtml(dispExp) : ''}</span></div>
+            <div class="tv-meta-line"><svg class="jl-meta-ico pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(dispDist)}${dispVillage ? ' · ' + escapeHtml(dispVillage) : ''}</span></div>
+            <div class="tv-time-line"><svg class="jl-meta-ico clock" width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>${escapeHtml(dispTime)}${(isOwnAd && dispExp) ? ' · ' + escapeHtml(dispExp) : ''}</span></div>
           </div>
 
           <div class="tv-owner-strip">
@@ -17782,7 +17004,7 @@ body.jl-chat-open {
 
           <div class="tv-card-btn-row">
             <button type="button" class="btn btn-view-details" onclick="openJobDetailsModal('${escapeHtml(ad.id)}')">${isEn ? 'Details' : 'വിവരങ്ങൾ'}</button>
-            <button type="button" class="btn btn-contact-crimson" onclick="startOrOpenChatFromAd('${escapeHtml(ad.id)}')">${isEn ? 'Chat Now' : 'ചാറ്റ് ചെയ്യുക'}</button>
+            <button type="button" class="btn btn-contact-crimson" onclick="startOrOpenChatFromAd('${escapeHtml(ad.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>${isEn ? 'Chat Now' : 'ചാറ്റ് ചെയ്യുക'}</span></button>
           </div>
         </article>
       `;
@@ -19875,25 +19097,46 @@ if ('serviceWorker' in navigator) {
   gap:6px;
   flex-shrink:0;
 }
+.jl-meta-ico{
+  flex-shrink:0;
+  margin-top:2px;
+}
+.jl-meta-ico.pin{
+  color:#E23744;
+}
+.jl-meta-ico.clock{
+  color:#64748B;
+  margin-top:0;
+}
 .jl-icon-chip{
   border:1px solid #E2E8F0;
-  background:#F8FAFC;
+  background:#FFFFFF;
   color:#334155;
   border-radius:999px;
-  height:30px;
-  padding:0 10px;
-  font-size:11.5px;
-  font-weight:800;
+  height:32px;
+  min-width:32px;
+  padding:0 11px;
+  font-size:12px;
+  font-weight:700;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:4px;
+  gap:5px;
   cursor:pointer;
-  transition:all .18s ease;
+  box-shadow:0 1px 2px rgba(15, 23, 42, 0.05);
+  transition:all .18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.jl-icon-chip.save-heart{
+  width:32px;
+  padding:0;
+  color:#475569;
 }
 .jl-icon-chip:hover{
   border-color:#CBD5E1;
-  background:#F1F5F9;
+  background:#F8FAFC;
+  color:#0F172A;
+  transform:translateY(-1px);
+  box-shadow:0 3px 8px rgba(15, 23, 42, 0.08);
 }
 .jl-icon-chip.saved{
   background:#FFF1F2;
@@ -19901,13 +19144,21 @@ if ('serviceWorker' in navigator) {
   color:#E23744;
 }
 .jl-icon-chip.wa-share{
-  background:#ECFDF5;
-  border-color:#A7F3D0;
-  color:#15803D;
+  background:#FFFFFF;
+  border:1px solid #CBD5E1;
+  color:#1E293B;
+  padding:0 12px;
+  font-weight:800;
+  letter-spacing:0.1px;
+}
+.jl-icon-chip.wa-share svg{
+  color:#16A34A;
+  flex-shrink:0;
 }
 .jl-icon-chip.wa-share:hover{
-  background:#DCFCE7;
-  border-color:#4ADE80;
+  background:#F0FDF4;
+  border-color:#86EFAC;
+  color:#15803D;
 }
 
 /* 3. Interactive Verified Badge */
@@ -19924,19 +19175,30 @@ if ('serviceWorker' in navigator) {
 .jl-wa-direct-btn{
   width:100%;
   margin-top:2px;
-  min-height:40px;
+  min-height:43px;
   border-radius:12px !important;
-  background:linear-gradient(135deg, #25D366 0%, #128C7E 100%) !important;
+  background:linear-gradient(135deg, #25D366 0%, #1EBE5D 100%) !important;
   color:#FFFFFF !important;
-  border:0 !important;
-  font-size:13px !important;
+  border:1px solid rgba(18, 140, 126, 0.18) !important;
+  font-size:13.5px !important;
   font-weight:800 !important;
+  letter-spacing:0.15px;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:7px;
-  box-shadow:0 4px 12px rgba(18, 140, 126, 0.24);
+  gap:8px;
+  box-shadow:0 5px 14px rgba(37, 211, 102, 0.28);
   cursor:pointer;
+  transition:transform .18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .18s ease, filter .18s ease;
+}
+.jl-wa-direct-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 7px 18px rgba(37, 211, 102, 0.36);
+  filter:brightness(1.03);
+}
+.jl-wa-direct-btn .jl-wa-svg{
+  flex-shrink:0;
+  display:block;
 }
 .jl-wa-optin-box{
   margin-top:8px;
@@ -20087,46 +19349,20 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<!-- Quick Profile / Mini Resume Modal -->
-<div class="modal" id="jlMiniResumeModal" role="dialog" aria-modal="true" aria-labelledby="jlResumeHeading">
+<!-- Chat Peer Profile & Details Modal -->
+<div class="modal" id="jlChatPeerProfileModal" role="dialog" aria-modal="true" aria-labelledby="jlChatPeerProfileHeading">
   <div class="modal-card compact">
     <div class="modal-top">
-      <h2 id="jlResumeHeading">ക്വിക്ക് പ്രൊഫൈൽ (Mini Resume)</h2>
-      <button type="button" class="close-btn" aria-label="അടയ്ക്കുക" onclick="closeMiniResumeModal()">✕</button>
+      <h2 id="jlChatPeerProfileHeading">പ്രൊഫൈൽ വിവരങ്ങൾ</h2>
+      <button type="button" class="close-btn" aria-label="അടയ്ക്കുക" onclick="closeChatPeerProfileModal()">✕</button>
     </div>
-    <form id="jlMiniResumeForm" onsubmit="saveAndSendMiniResume(event)" style="display:flex;flex-direction:column;gap:10px">
-      <div class="fg">
-        <label for="jlResName">പേര് (Name)</label>
-        <input id="jlResName" type="text" required placeholder="നിങ്ങളുടെ പേര്">
-      </div>
-      <div class="fg">
-        <label for="jlResEdu">വിദ്യാഭ്യാസം (Education)</label>
-        <input id="jlResEdu" type="text" required placeholder="ഉദാ: Plus Two / Degree / ITI">
-      </div>
-      <div class="fg">
-        <label for="jlResExp">പ്രവൃത്തിപരിചയം (Experience)</label>
-        <input id="jlResExp" type="text" required placeholder="ഉദാ: 2 വർഷം / Fresher">
-      </div>
-      <div class="fg">
-        <label for="jlResPlace">സ്ഥലം (Place / District)</label>
-        <input id="jlResPlace" type="text" required placeholder="ഉദാ: കൊല്ലം, ആലപ്പാട്">
-      </div>
-      <div class="fg">
-        <label for="jlResSkills">കഴിവുകൾ / കുറിപ്പ് (Skills - Optional)</label>
-        <input id="jlResSkills" type="text" placeholder="ഉദാ: Computer, Driving License, Tally...">
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
-        <button type="button" class="btn btn-ghost" onclick="saveMiniResumeOnly()">സേവ് ചെയ്യുക</button>
-        <button type="submit" class="btn btn-employer" id="jlResSendBtn">ചാറ്റിൽ അയക്കുക ➤</button>
-      </div>
-    </form>
+    <div id="jlChatPeerProfileBody"></div>
   </div>
 </div>
 
 <script id="jolilink-upgrades-v2-js">
 (function() {
   var SAVED_KEY = 'jolilink_saved_ads_v1';
-  var RESUME_KEY = 'jolilink_mini_resume_v1';
   var deepLinkHandled = false;
 
   function isEnLang() {
@@ -20188,11 +19424,11 @@ if ('serviceWorker' in navigator) {
     if (idx === -1) {
       list.unshift(adId);
       setSavedIds(list);
-      if (typeof toast === 'function') toast(isEnLang() ? '❤️ Job saved to bookmarks!' : '❤️ ജോലി സേവ് ചെയ്തു!');
+      if (typeof toast === 'function') toast('Saved to bookmarks');
     } else {
       list.splice(idx, 1);
       setSavedIds(list);
-      if (typeof toast === 'function') toast(isEnLang() ? 'Removed from saved jobs.' : 'സേവ് ചെയ്ത ലിസ്റ്റിൽ നിന്ന് മാറ്റി.');
+      if (typeof toast === 'function') toast('Removed from saved');
     }
     if (typeof renderAds === 'function') renderAds();
     if (document.getElementById('jlSavedAdsModal')?.classList.contains('show')) renderSavedAdsModal();
@@ -20335,79 +19571,46 @@ if ('serviceWorker' in navigator) {
   };
 
   /* -----------------------------------------------------------------------
-     5. MINI RESUME (QUICK PROFILE) IN CHAT
+     5. PEER PROFILE BUTTON IN CHAT COMPOSER & HEADER
      ----------------------------------------------------------------------- */
-  function loadMiniResume() {
-    try { return JSON.parse(localStorage.getItem(RESUME_KEY) || '{}') || {}; } catch (e) { return {}; }
-  }
-  function saveMiniResumeData() {
-    var data = {
-      name: (document.getElementById('jlResName')?.value || '').trim(),
-      edu: (document.getElementById('jlResEdu')?.value || '').trim(),
-      exp: (document.getElementById('jlResExp')?.value || '').trim(),
-      place: (document.getElementById('jlResPlace')?.value || '').trim(),
-      skills: (document.getElementById('jlResSkills')?.value || '').trim()
-    };
-    try { localStorage.setItem(RESUME_KEY, JSON.stringify(data)); } catch (e) {}
-    return data;
-  }
-
-  window.openMiniResumeModal = function() {
-    var r = loadMiniResume();
-    var nameEl = document.getElementById('jlResName');
-    var eduEl = document.getElementById('jlResEdu');
-    var expEl = document.getElementById('jlResExp');
-    var placeEl = document.getElementById('jlResPlace');
-    var skillsEl = document.getElementById('jlResSkills');
-    if (nameEl) nameEl.value = r.name || (typeof currentUser !== 'undefined' && currentUser ? currentUser.name : '') || '';
-    if (eduEl) eduEl.value = r.edu || '';
-    if (expEl) expEl.value = r.exp || '';
-    if (placeEl) placeEl.value = r.place || (typeof currentUser !== 'undefined' && currentUser ? (currentUser.district || '') : '') || '';
-    if (skillsEl) skillsEl.value = r.skills || '';
-    document.getElementById('jlMiniResumeModal')?.classList.add('show');
-  };
-  window.closeMiniResumeModal = function() {
-    document.getElementById('jlMiniResumeModal')?.classList.remove('show');
-  };
-  window.saveMiniResumeOnly = function() {
-    saveMiniResumeData();
-    closeMiniResumeModal();
-    if (typeof toast === 'function') toast(isEnLang() ? '✅ Mini Resume saved!' : '✅ ക്വിക്ക് പ്രൊഫൈൽ സേവ് ചെയ്തു!');
-  };
-  window.saveAndSendMiniResume = function(ev) {
-    if (ev) ev.preventDefault();
-    var d = saveMiniResumeData();
-    if (!d.name) return;
-    var text = '📄 *My Quick Profile (JoliLink)*\n' +
-      '• പേര്: ' + d.name + '\n' +
-      '• വിദ്യാഭ്യാസം: ' + d.edu + '\n' +
-      '• പരിചയം: ' + d.exp + '\n' +
-      '• സ്ഥലം: ' + d.place +
-      (d.skills ? '\n• കഴിവുകൾ: ' + d.skills : '');
-    closeMiniResumeModal();
-    var inp = document.getElementById('chatMessageInput');
-    if (inp && !inp.disabled) {
-      inp.value = text;
-      var form = inp.closest('form');
-      if (form && typeof sendChatMessage === 'function') {
-        sendChatMessage({ preventDefault: function() {} });
-      }
-    } else if (typeof toast === 'function') {
-      toast('✅ പ്രൊഫൈൽ സേവ് ചെയ്തു. സജീവമായ ചാറ്റിൽ അയക്കാം.');
-    }
-  };
 
   function injectMiniResumeInChatComposer() {
-    var composer = document.querySelector('#chatMainPane .chat-composer');
+    var pane = document.getElementById('chatMainPane');
+    if (!pane) return;
+
+    // Make top peer avatar/name and job strip clickable to view peer profile & details
+    var peerAvatar = pane.querySelector('.chat-peer-info .conv-avatar');
+    var peerText = pane.querySelector('.chat-peer-info .chat-peer-text');
+    var jobStrip = pane.querySelector('.olx-job-strip');
+    [peerAvatar, peerText, jobStrip].forEach(function(el) {
+      if (el && !el.dataset.peerBound) {
+        el.dataset.peerBound = '1';
+        el.style.cursor = 'pointer';
+        el.title = isEnLang() ? 'View profile & details' : 'പ്രൊഫൈലും വിവരങ്ങളും കാണുക';
+        el.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          if (typeof window.openChatPeerProfileModal === 'function') {
+            window.openChatPeerProfileModal();
+          }
+        });
+      }
+    });
+
+    var composer = pane.querySelector('.chat-composer');
     if (!composer || composer.querySelector('.jl-resume-chat-btn')) return;
     var inp = composer.querySelector('#chatMessageInput');
-    if (!inp || inp.disabled) return;
+    if (!inp) return;
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'jl-resume-chat-btn';
-    btn.title = 'Quick Profile / Mini Resume';
-    btn.innerHTML = '📄 <span>' + (isEnLang() ? 'Resume' : 'പ്രൊഫൈൽ') + '</span>';
-    btn.onclick = function() { openMiniResumeModal(); };
+    btn.title = isEnLang() ? 'View Profile & Details' : 'അവരുടെ പ്രൊഫൈലും വിവരങ്ങളും കാണുക';
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> <span>' + (isEnLang() ? 'Profile' : 'പ്രൊഫൈൽ') + '</span>';
+    btn.onclick = function(ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (typeof window.openChatPeerProfileModal === 'function') {
+        window.openChatPeerProfileModal();
+      }
+    };
     composer.insertBefore(btn, inp);
   }
 
@@ -20430,9 +19633,9 @@ if ('serviceWorker' in navigator) {
       if (typeof saveAds === 'function') saveAds();
       if (typeof renderAds === 'function') renderAds();
       if (typeof renderMyAdsModalContent === 'function') renderMyAdsModalContent();
-      if (typeof toast === 'function') toast(isEnLang() ? '✅ Marked as filled & hidden from Home screen.' : '✅ ജോലി നികത്തിയതായി രേഖപ്പെടുത്തി. ഹോം സ്ക്രീനിൽ നിന്ന് മാറ്റി.');
+      if (typeof toast === 'function') toast('Marked as filled');
     } catch (err) {
-      if (typeof toast === 'function') toast('❌ അപ്‌ഡേറ്റ് ചെയ്യാൻ സാധിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.');
+      if (typeof toast === 'function') toast('Could not update ad');
       if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ ജോലി നികത്തി (Close Ad)'; }
     }
   };
@@ -20490,14 +19693,14 @@ if ('serviceWorker' in navigator) {
       footer.innerHTML =
         '<div class="jl-details-btn-grid">' +
           '<button type="button" class="btn btn-ghost btn-sm" onclick="toggleSaveJobAd(\'' + safeId + '\', event);openJobDetailsModal(\'' + safeId + '\')">' +
-            (saved ? (en ? '❤️ Saved' : '❤️ സേവ് ചെയ്തു') : (en ? '♡ Save Job' : '♡ സേവ് ചെയ്യുക')) +
+            (saved ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> <span>' + (en ? 'Saved' : 'സേവ് ചെയ്തു') + '</span>' : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> <span>' + (en ? 'Save Job' : 'സേവ് ചെയ്യുക') + '</span>') +
           '</button>' +
           '<button type="button" class="btn btn-employer btn-sm" onclick="shareJobOnWhatsApp(\'' + safeId + '\', event)">' +
-            (en ? '📤 WhatsApp Share' : '📤 WhatsApp ഷെയർ') +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> <span>' + (en ? 'Share Job' : 'ഷെയർ ചെയ്യുക') + '</span>' +
           '</button>' +
         '</div>' +
-        (isAdWaEnabled(ad) ? '<button type="button" class="jl-wa-direct-btn" onclick="openDirectWhatsappForAd(\'' + safeId + '\', event)">💬 ' + (en ? 'Direct WhatsApp Chat' : 'നേരിട്ട് WhatsApp-ൽ ബന്ധപ്പെടുക') + '</button>' : '') +
-        '<button type="button" class="btn btn-danger-soft btn-sm" style="width:100%" onclick="jlReportJobAd(\'' + safeId + '\', \'' + escapeHtml(owner10) + '\')">🚩 ' + (en ? 'Report This Ad' : 'ഈ പരസ്യം റിപ്പോർട്ട് ചെയ്യുക (Report Ad)') + '</button>';
+        (isAdWaEnabled(ad) ? '<button type="button" class="jl-wa-direct-btn" onclick="openDirectWhatsappForAd(\'' + safeId + '\', event)"><svg class="jl-wa-svg" width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.347.614 4.64 1.778 6.66L2.667 29.333l6.857-1.797A13.28 13.28 0 0 0 16.004 29.333c7.364 0 13.333-5.97 13.333-13.333S23.368 2.667 16.004 2.667zm0 24.416a11.04 11.04 0 0 1-5.632-1.54l-.404-.24-4.07 1.067 1.087-3.967-.263-.418a11.02 11.02 0 0 1-1.694-5.985c0-6.104 4.967-11.07 11.076-11.07 6.104 0 11.07 4.966 11.07 11.07 0 6.108-4.966 11.083-11.07 11.083zm6.073-8.296c-.333-.167-1.97-.972-2.275-1.083-.305-.111-.528-.167-.75.167-.222.333-.86 1.083-1.055 1.305-.194.222-.389.25-.722.083-.333-.167-1.406-.518-2.678-1.652-.99-.883-1.658-1.974-1.852-2.307-.195-.333-.021-.513.146-.68.15-.149.333-.389.5-.583.167-.194.222-.333.333-.555.111-.222.056-.417-.028-.583-.083-.167-.75-1.805-1.028-2.472-.27-.65-.546-.562-.75-.572-.194-.01-.417-.012-.639-.012s-.583.083-.888.417c-.306.333-1.167 1.139-1.167 2.777s1.194 3.222 1.36 3.444c.167.222 2.35 3.588 5.694 5.032.796.344 1.417.549 1.901.703.798.254 1.525.218 2.099.132.64-.096 1.97-.805 2.248-1.583.278-.778.278-1.444.194-1.583-.083-.139-.305-.222-.638-.389z"/></svg><span>' + (en ? 'WhatsApp Contact' : 'WhatsApp വഴി ബന്ധപ്പെടുക') + '</span></button>' : '') +
+        '<button type="button" class="btn btn-danger-soft btn-sm" style="width:100%" onclick="jlReportJobAd(\'' + safeId + '\', \'' + escapeHtml(owner10) + '\')"><svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span>' + (en ? 'Report This Ad' : 'ഈ പരസ്യം റിപ്പോർട്ട് ചെയ്യുക') + '</span></button>';
       box.appendChild(footer);
       return r;
     };
@@ -20615,7 +19818,7 @@ if ('serviceWorker' in navigator) {
         vPill.onclick = function(ev) { openVerifiedInfoModal(ev); };
       }
 
-      // C) Save Heart + WhatsApp Share inside Owner Strip
+      // C) Save Heart + Modern Share inside Owner Strip
       var ownerStrip = card.querySelector('.tv-owner-strip');
       if (ownerStrip && !ownerStrip.querySelector('.jl-card-quick-tools')) {
         var existingHtml = ownerStrip.innerHTML;
@@ -20624,17 +19827,17 @@ if ('serviceWorker' in navigator) {
         ownerStrip.innerHTML =
           '<span class="jl-owner-left">' + existingHtml + '</span>' +
           '<span class="jl-card-quick-tools">' +
-            '<button type="button" class="jl-icon-chip ' + (saved ? 'saved' : '') + '" aria-label="Save Job" onclick="toggleSaveJobAd(\'' + safeId + '\', event)">' + (saved ? '♥' : '♡') + '</button>' +
-            '<button type="button" class="jl-icon-chip wa-share" aria-label="Share on WhatsApp" onclick="shareJobOnWhatsApp(\'' + safeId + '\', event)">📤 ' + (en ? 'Share' : 'ഷെയർ') + '</button>' +
+            '<button type="button" class="jl-icon-chip save-heart ' + (saved ? 'saved' : '') + '" aria-label="Save Job" title="' + (en ? 'Save Job' : 'സേവ് ചെയ്യുക') + '" onclick="toggleSaveJobAd(\'' + safeId + '\', event)">' + (saved ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>') + '</button>' +
+            '<button type="button" class="jl-icon-chip wa-share" aria-label="Share Job" title="' + (en ? 'Share Job' : 'ഷെയർ ചെയ്യുക') + '" onclick="shareJobOnWhatsApp(\'' + safeId + '\', event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>' + (en ? 'Share' : 'ഷെയർ') + '</span></button>' +
           '</span>';
       }
 
-      // D) Optional Direct WhatsApp Contact button (only if poster opted-in)
+      // D) Optional Direct WhatsApp Contact button with Official WhatsApp Logo
       if (isAdWaEnabled(ad) && !card.querySelector('.jl-wa-direct-btn')) {
         var waBtn = document.createElement('button');
         waBtn.type = 'button';
         waBtn.className = 'jl-wa-direct-btn';
-        waBtn.innerHTML = '💬 ' + (en ? 'WhatsApp Contact' : 'WhatsApp വഴി ബന്ധപ്പെടുക');
+        waBtn.innerHTML = '<svg class="jl-wa-svg" width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.347.614 4.64 1.778 6.66L2.667 29.333l6.857-1.797A13.28 13.28 0 0 0 16.004 29.333c7.364 0 13.333-5.97 13.333-13.333S23.368 2.667 16.004 2.667zm0 24.416a11.04 11.04 0 0 1-5.632-1.54l-.404-.24-4.07 1.067 1.087-3.967-.263-.418a11.02 11.02 0 0 1-1.694-5.985c0-6.104 4.967-11.07 11.076-11.07 6.104 0 11.07 4.966 11.07 11.07 0 6.108-4.966 11.083-11.07 11.083zm6.073-8.296c-.333-.167-1.97-.972-2.275-1.083-.305-.111-.528-.167-.75.167-.222.333-.86 1.083-1.055 1.305-.194.222-.389.25-.722.083-.333-.167-1.406-.518-2.678-1.652-.99-.883-1.658-1.974-1.852-2.307-.195-.333-.021-.513.146-.68.15-.149.333-.389.5-.583.167-.194.222-.333.333-.555.111-.222.056-.417-.028-.583-.083-.167-.75-1.805-1.028-2.472-.27-.65-.546-.562-.75-.572-.194-.01-.417-.012-.639-.012s-.583.083-.888.417c-.306.333-1.167 1.139-1.167 2.777s1.194 3.222 1.36 3.444c.167.222 2.35 3.588 5.694 5.032.796.344 1.417.549 1.901.703.798.254 1.525.218 2.099.132.64-.096 1.97-.805 2.248-1.583.278-.778.278-1.444.194-1.583-.083-.139-.305-.222-.638-.389z"/></svg><span>' + (en ? 'WhatsApp Contact' : 'WhatsApp വഴി ബന്ധപ്പെടുക') + '</span>';
         waBtn.onclick = function(ev) { openDirectWhatsappForAd(adId, ev); };
         card.appendChild(waBtn);
       }
@@ -20700,7 +19903,7 @@ if ('serviceWorker' in navigator) {
   }
 
   // Close new modals on backdrop click for smooth UX
-  ['jlSavedAdsModal', 'jlVerifiedInfoModal', 'jlMiniResumeModal'].forEach(function(mid) {
+  ['jlSavedAdsModal', 'jlVerifiedInfoModal'].forEach(function(mid) {
     var m = document.getElementById(mid);
     if (m) {
       m.addEventListener('click', function(ev) {
@@ -20755,6 +19958,567 @@ if ('serviceWorker' in navigator) {
     document.addEventListener('DOMContentLoaded', function() { setTimeout(bootUpgrades, 120); });
   } else {
     setTimeout(bootUpgrades, 120);
+  }
+})();
+</script>
+
+
+<style id="jolilink-bugfix-patch-css">
+.jl-badge-zero-hidden { display: none !important; }
+
+/* Standard 1-Click Header Language Switch & Compact Login Button */
+.header-lang-btn{
+  height:36px;
+  padding:0 10px;
+  border-radius:999px;
+  border:1px solid #e5e7eb;
+  background:#ffffff;
+  color:#1c1c1c;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4.5px;
+  font-family:"Plus Jakarta Sans","Anek Malayalam","Noto Sans Malayalam",sans-serif;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:0.2px;
+  white-space:nowrap;
+  flex-shrink:0;
+  box-shadow:0 2px 8px rgba(28, 28, 28, 0.06);
+  transition:all .20s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.header-lang-btn .hl-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#e23744;
+  flex-shrink:0;
+}
+.header-lang-btn .hl-code{
+  line-height:1;
+}
+.header-lang-btn:hover{
+  border-color:#e23744;
+  background:#fff1f2;
+  color:#cb202d;
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(226, 55, 68, 0.16);
+}
+.header-profile-btn{
+  height:36px !important;
+  padding:0 10px 0 5px !important;
+  gap:5.5px !important;
+  font-size:12px !important;
+}
+.header-profile-btn .hp-avatar{
+  width:24px !important;
+  height:24px !important;
+  font-size:11.5px !important;
+}
+.header-profile-btn .hp-avatar svg{
+  width:13px !important;
+  height:13px !important;
+}
+@media(max-width:640px){
+  .header{
+    column-gap:12px !important;
+  }
+  .brand-title{
+    font-size:clamp(16.5px, 4.3vw, 19.5px) !important;
+    gap:5px !important;
+  }
+  .brand-joli-box{
+    padding:0.16em 0.42em 0.12em !important;
+    border-radius:9px !important;
+  }
+  .header-right{
+    gap:5px !important;
+    padding-left:6px !important;
+  }
+  .header-lang-btn{
+    height:30px !important;
+    padding:0 7px !important;
+    gap:3.5px !important;
+    font-size:10.5px !important;
+  }
+  .header-lang-btn .hl-ico svg{
+    width:12px !important;
+    height:12px !important;
+  }
+  .header-profile-btn{
+    height:30px !important;
+    padding:0 7.5px 0 3.5px !important;
+    gap:4px !important;
+    font-size:10.5px !important;
+  }
+  .header-profile-btn .hp-avatar{
+    width:21px !important;
+    height:21px !important;
+    font-size:10px !important;
+  }
+  .header-profile-btn .hp-avatar svg{
+    width:11.5px !important;
+    height:11.5px !important;
+  }
+  .header-profile-btn .hp-label{
+    max-width:54px !important;
+  }
+  .notif-btn,
+  .hamburger-btn{
+    width:32px !important;
+    height:32px !important;
+  }
+  .notif-btn svg{
+    width:16px !important;
+    height:16px !important;
+  }
+  .hamburger-btn span{
+    width:15px !important;
+  }
+}
+@media(max-width:380px){
+  .header{
+    column-gap:8px !important;
+  }
+  .brand-title{
+    font-size:16px !important;
+  }
+  .header-right{
+    gap:4px !important;
+    padding-left:4px !important;
+  }
+  .header-lang-btn{
+    height:28px !important;
+    padding:0 6px !important;
+    font-size:10px !important;
+  }
+  .header-profile-btn{
+    height:28px !important;
+    padding:0 6.5px 0 3px !important;
+    font-size:10px !important;
+  }
+  .header-profile-btn .hp-avatar{
+    width:19px !important;
+    height:19px !important;
+  }
+  .header-profile-btn .hp-label{
+    max-width:46px !important;
+  }
+  .notif-btn,
+  .hamburger-btn{
+    width:30px !important;
+    height:30px !important;
+  }
+}
+
+/* Fix Z-Index so Modals opened from inside Full-Screen Chat (#chatModal z-index:95) appear cleanly on top */
+#jlChatPeerProfileModal.show,
+#jobDetailsModal.show,
+#reportModal.show,
+#jlVerifiedInfoModal.show,
+#profileModal.show{
+  z-index: 120 !important;
+}
+
+/* Chat Peer Profile Modal Styling */
+.jl-peer-hero{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:13px 14px;
+  border-radius:16px;
+  background:linear-gradient(135deg, #fff5f6 0%, #f8f9fb 100%);
+  border:1px solid #fecdd3;
+  margin-bottom:13px;
+}
+.jl-peer-avatar-lg{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  background:linear-gradient(135deg, #e23744 0%, #cb202d 100%);
+  color:#ffffff;
+  font-size:21px;
+  font-weight:900;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  box-shadow:0 6px 14px rgba(226, 55, 68, 0.24);
+}
+.jl-peer-hero-meta{
+  min-width:0;
+  flex:1;
+}
+.jl-peer-hero-meta h3{
+  margin:0;
+  font-size:17px;
+  font-weight:900;
+  color:#0f172a;
+  line-height:1.3;
+  word-break:break-word;
+}
+.jl-peer-role-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-top:4px;
+  padding:2.5px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+  background:#fff1f2;
+  color:#cb202d;
+  border:1px solid #fecdd3;
+}
+.jl-peer-role-pill.seeker{
+  background:#ecfdf3;
+  color:#15803d;
+  border-color:#86efac;
+}
+.jl-peer-privacy-card{
+  margin-top:12px;
+  padding:12px 13px;
+  border-radius:14px;
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.jl-peer-privacy-card.shared{
+  background:#ecfdf3;
+  border-color:#86efac;
+}
+.jl-peer-other-ads{
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid #eceef2;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.jl-peer-other-title{
+  font-size:12px;
+  font-weight:800;
+  color:#64748b;
+  text-transform:uppercase;
+  letter-spacing:0.3px;
+}
+.jl-peer-other-item{
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  padding:10px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  cursor:pointer;
+}
+.jl-peer-other-item:hover{
+  border-color:#e23744;
+  background:#fff5f6;
+}
+</style>
+
+<script id="jolilink-bugfix-patch-js">
+(function() {
+  function hideZeroBadges() {
+    var ids = [
+      'myAdCountBadge',
+      'menuChatCountBadge',
+      'menuNotifCountBadge',
+      'jlMenuSavedCount',
+      'tvTabEmployerBadge',
+      'tvTabSeekerBadge'
+    ];
+    ids.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var val = parseInt(String(el.textContent || '0').trim(), 10) || 0;
+      el.classList.toggle('jl-badge-zero-hidden', val <= 0);
+    });
+  }
+
+  function attachDatalist(inputId, listId, options) {
+    var inp = document.getElementById(inputId);
+    if (!inp || document.getElementById(listId)) return;
+    var dl = document.createElement('datalist');
+    dl.id = listId;
+    dl.innerHTML = options.map(function(o) { return '<option value="' + o + '"></option>'; }).join('');
+    document.body.appendChild(dl);
+    inp.setAttribute('list', listId);
+  }
+
+  attachDatalist('formEducation', 'jlEduOptionsList', [
+    'Below 10th',
+    'SSLC / 10th',
+    'Plus Two / 12th',
+    'ITI / Diploma',
+    'Degree / Graduate',
+    'PG / Professional'
+  ]);
+  attachDatalist('formExperience', 'jlExpOptionsList', [
+    'Fresher',
+    '0 - 1 Year',
+    '1 - 3 Years',
+    '3 - 5 Years',
+    '5+ Years'
+  ]);
+
+  ['updateAllBadges', 'updateMyAdBadge', 'renderAds'].forEach(function(fnName) {
+    var orig = window[fnName];
+    if (typeof orig === 'function') {
+      window[fnName] = function() {
+        var r = orig.apply(this, arguments);
+        hideZeroBadges();
+        return r;
+      };
+    }
+  });
+
+  /* Standard 1-Click Header Language Switch */
+  function syncHeaderLangBtn() {
+    var btn = document.getElementById('headerLangBtn');
+    var lbl = document.getElementById('headerLangLabel');
+    if (!btn || !lbl) return;
+    var isEn = typeof getJoliLang === 'function' && getJoliLang() === 'en';
+    lbl.textContent = isEn ? 'മല' : 'EN';
+    var hint = isEn ? 'മലയാളത്തിലേക്ക് മാറ്റുക' : 'Switch to English';
+    btn.setAttribute('aria-label', hint);
+    btn.setAttribute('title', hint);
+  }
+
+  window.toggleQuickLanguage = function() {
+    var isEn = typeof getJoliLang === 'function' && getJoliLang() === 'en';
+    if (typeof setAppLanguage === 'function') {
+      setAppLanguage(isEn ? 'ml' : 'en');
+    }
+    syncHeaderLangBtn();
+  };
+
+  var origApplyLangBtn = window.applyLanguageUI;
+  if (typeof origApplyLangBtn === 'function') {
+    window.applyLanguageUI = function() {
+      var res = origApplyLangBtn.apply(this, arguments);
+      syncHeaderLangBtn();
+      return res;
+    };
+  }
+  syncHeaderLangBtn();
+
+  /* Chat Peer Profile & Details Modal */
+  window.closeChatPeerProfileModal = function() {
+    var m = document.getElementById('jlChatPeerProfileModal');
+    if (m) m.classList.remove('show');
+  };
+
+  window.openChatPeerProfileModal = function() {
+    var modal = document.getElementById('jlChatPeerProfileModal');
+    var body = document.getElementById('jlChatPeerProfileBody');
+    var heading = document.getElementById('jlChatPeerProfileHeading');
+    if (!modal || !body) return;
+
+    // Dismiss mobile keyboard if open so modal sits cleanly on screen
+    try {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    } catch (e) {}
+
+    var en = typeof getJoliLang === 'function' && getJoliLang() === 'en';
+    var tx = function(v) {
+      return en
+        ? (typeof jlToEn === 'function' ? jlToEn(v) : String(v || ''))
+        : (typeof jlToMl === 'function' ? jlToMl(v) : String(v || ''));
+    };
+    var esc = typeof escapeHtml === 'function'
+      ? escapeHtml
+      : function(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+
+    if (heading) heading.textContent = en ? 'Profile & Job Details' : 'പ്രൊഫൈൽ വിവരങ്ങൾ';
+
+    var conv = (typeof activeConvId !== 'undefined' && activeConvId && Array.isArray(conversations))
+      ? conversations.find(function(c) { return c.id === activeConvId; })
+      : null;
+
+    if (!conv) {
+      body.innerHTML = '<div class="my-ads-empty"><p>' + (en ? 'No active chat selected.' : 'സജീവമായ ചാറ്റ് കണ്ടെത്താനായില്ല.') + '</p></div>';
+      modal.classList.add('show');
+      return;
+    }
+
+    var me10 = typeof getMyPhone10 === 'function' ? getMyPhone10() : '';
+    var peer = typeof getOtherParticipant === 'function'
+      ? getOtherParticipant(conv)
+      : { name: 'User', phone10: '', phoneFull: '' };
+    var peerName = peer.name || (en ? 'User' : 'ഉപയോക്താവ്');
+    var peerInitial = peerName.trim().charAt(0).toUpperCase() || 'U';
+    var peer10 = peer.phone10 || '';
+
+    var allAds = (typeof userAds !== 'undefined' && Array.isArray(userAds)) ? userAds : [];
+    var ad = (conv.adId ? allAds.find(function(a) { return a.id === conv.adId; }) : null) ||
+      allAds.find(function(a) {
+        var o10 = a.ownerPhone10 || (typeof lastTenDigits === 'function' ? lastTenDigits(a.phone) : '');
+        return peer10 && o10 === peer10 && conv.adJob && a.job === conv.adJob;
+      }) ||
+      null;
+
+    var peerAds = peer10 ? allAds.filter(function(a) {
+      var o10 = a.ownerPhone10 || (typeof lastTenDigits === 'function' ? lastTenDigits(a.phone) : '');
+      var isActive = typeof isAdExpired === 'function' ? !isAdExpired(a) : true;
+      return o10 === peer10 && isActive && (!ad || a.id !== ad.id);
+    }) : [];
+
+    var peerUser = (typeof usersList !== 'undefined' && Array.isArray(usersList) && peer10)
+      ? usersList.find(function(u) { return u.phone10 === peer10; })
+      : null;
+
+    var adRole = (ad && ad.role) || conv.adRole || 'employer';
+    var isSeekerAd = adRole === 'seeker';
+    var roleBadgeText = en
+      ? (isSeekerAd ? 'Job Seeker' : 'Hiring Staff')
+      : (isSeekerAd ? 'ജോലി അന്വേഷിക്കുന്നവർ' : 'ജോലിക്കാരെ ആവശ്യമുള്ളവർ');
+
+    var jobTitle = tx((ad && ad.job) || conv.adJob || '');
+    var mainCat = tx((ad && ad.mainCategory) || '');
+    var rawSal = (ad && ad.salary) || conv.adSalary || '';
+    var formattedSal = rawSal
+      ? (typeof window.jlFormatUnifiedSalary === 'function' ? window.jlFormatUnifiedSalary(rawSal, en) : tx(rawSal))
+      : '';
+    var salRange = tx((ad && ad.salaryRange) || '');
+    var district = tx((ad && ad.district) || conv.adDistrict || (peerUser && peerUser.district) || '');
+    var village = tx((ad && ad.village) || conv.adVillage || '');
+    var shift = tx((ad && ad.shift) || '');
+    var edu = (ad && ad.education && ad.education !== 'Any') ? tx(ad.education) : '';
+    var exp = (ad && ad.experience && ad.experience !== 'Any') ? tx(ad.experience) : '';
+    var gender = (ad && ad.gender && ad.gender !== 'Any') ? tx(ad.gender) : '';
+    var acc = (ad && ad.accommodation === 'Yes') ? (en ? 'Available' : 'ലഭ്യമാണ്') : '';
+    var wfh = (ad && ad.workFromHome === 'Yes') ? (en ? 'Work From Home' : 'വർക്ക് ഫ്രം ഹോം ലഭ്യം') : '';
+
+    var rows = [];
+    if (jobTitle) rows.push([en ? 'Job / Role' : 'ജോലി / തസ്തിക', jobTitle]);
+    if (mainCat) rows.push([en ? 'Category' : 'പ്രധാന വിഭാഗം', mainCat]);
+    if (formattedSal) rows.push([en ? 'Salary' : 'ശമ്പളം', formattedSal]);
+    if (salRange && salRange !== formattedSal) rows.push([en ? 'Salary Range' : 'ശമ്പള പരിധി', salRange]);
+    if (district) rows.push([en ? 'District' : 'ജില്ല', district]);
+    if (village) rows.push([en ? 'Area / Local Body' : 'പഞ്ചായത്ത് / സ്ഥലം', village]);
+    if (shift) rows.push([en ? 'Work Shift' : 'ജോലി സമയം', shift]);
+    if (edu) rows.push([en ? 'Qualification' : 'വിദ്യാഭ്യാസ യോഗ്യത', edu]);
+    if (exp) rows.push([en ? 'Experience' : 'പ്രവൃത്തിപരിചയം', exp]);
+    if (gender) rows.push([en ? 'Gender' : 'ലിംഗഭേദം', gender]);
+    if (acc) rows.push([en ? 'Accommodation' : 'താമസസൗകര്യം', acc]);
+    if (wfh) rows.push([en ? 'Work Mode' : 'വർക്ക് ഫ്രം ഹോം', wfh]);
+
+    // Check phone visibility status strictly respecting privacy
+    var blockedAny = typeof isBlockedEitherWay === 'function' ? isBlockedEitherWay(peer10) : false;
+    var myOutPhoneReq = (typeof getLatestPhoneReq === 'function' && me10 && peer10)
+      ? getLatestPhoneReq(conv.id, me10, peer10)
+      : null;
+    var canSeePeerPhone = !blockedAny && myOutPhoneReq && myOutPhoneReq.status === 'accepted';
+    var myPhoneReqPending = !blockedAny && myOutPhoneReq && myOutPhoneReq.status === 'pending';
+
+    var phoneCardHtml = '';
+    if (canSeePeerPhone) {
+      var visPhone = myOutPhoneReq.targetPhoneFull || peer.phoneFull || '';
+      var dialPhone = typeof cleanPhone === 'function' ? cleanPhone(visPhone) : visPhone.replace(/[^0-9+]/g, '');
+      phoneCardHtml =
+        '<div class="jl-peer-privacy-card shared">' +
+          '<div style="font-size:12.5px;font-weight:800;color:#15803d">🔓 ' + (en ? 'Shared Phone Number' : 'പങ്കുവെച്ച ഫോൺ നമ്പർ') + '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<strong style="font-size:15px;color:#0f172a">' + esc(visPhone) + '</strong>' +
+            '<a class="btn btn-employer btn-sm" href="tel:' + esc(dialPhone) + '">📞 ' + (en ? 'Call Now' : 'വിളിക്കുക') + '</a>' +
+          '</div>' +
+        '</div>';
+    } else if (myPhoneReqPending) {
+      phoneCardHtml =
+        '<div class="jl-peer-privacy-card">' +
+          '<div style="font-size:12.5px;font-weight:700;color:#9a3412">⏳ ' + (en ? 'Phone number request pending approval.' : 'ഫോൺ നമ്പർ കാണാനുള്ള അനുമതി കാത്തിരിക്കുന്നു.') + '</div>' +
+        '</div>';
+    } else if (!blockedAny && conv.chatStatus === 'active') {
+      phoneCardHtml =
+        '<div class="jl-peer-privacy-card">' +
+          '<div style="font-size:12px;font-weight:700;color:#475569">🔒 ' + (en ? 'Phone number is private until approved.' : 'ഫോൺ നമ്പർ സ്വകാര്യമാണ്. അനുമതി ചോദിച്ചാൽ മാത്രം കാണാം.') + '</div>' +
+          '<button type="button" class="btn btn-req btn-sm" style="width:100%" onclick="closeChatPeerProfileModal();requestPhoneNumber(\'' + esc(conv.id) + '\')">📞 ' + (en ? 'Request Phone Number' : 'ഫോൺ നമ്പർ ചോദിക്കുക') + '</button>' +
+        '</div>';
+    }
+
+    // Optional Direct WhatsApp if ad opted-in
+    var waDirectHtml = '';
+    if (ad && String(ad.id || '').endsWith('_wa') && typeof window.openDirectWhatsappForAd === 'function') {
+      waDirectHtml = '<button type="button" class="jl-wa-direct-btn" style="margin-top:10px" onclick="openDirectWhatsappForAd(\'' + esc(ad.id) + '\', event)"><svg class="jl-wa-svg" width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.347.614 4.64 1.778 6.66L2.667 29.333l6.857-1.797A13.28 13.28 0 0 0 16.004 29.333c7.364 0 13.333-5.97 13.333-13.333S23.368 2.667 16.004 2.667zm0 24.416a11.04 11.04 0 0 1-5.632-1.54l-.404-.24-4.07 1.067 1.087-3.967-.263-.418a11.02 11.02 0 0 1-1.694-5.985c0-6.104 4.967-11.07 11.076-11.07 6.104 0 11.07 4.966 11.07 11.07 0 6.108-4.966 11.083-11.07 11.083zm6.073-8.296c-.333-.167-1.97-.972-2.275-1.083-.305-.111-.528-.167-.75.167-.222.333-.86 1.083-1.055 1.305-.194.222-.389.25-.722.083-.333-.167-1.406-.518-2.678-1.652-.99-.883-1.658-1.974-1.852-2.307-.195-.333-.021-.513.146-.68.15-.149.333-.389.5-.583.167-.194.222-.333.333-.555.111-.222.056-.417-.028-.583-.083-.167-.75-1.805-1.028-2.472-.27-.65-.546-.562-.75-.572-.194-.01-.417-.012-.639-.012s-.583.083-.888.417c-.306.333-1.167 1.139-1.167 2.777s1.194 3.222 1.36 3.444c.167.222 2.35 3.588 5.694 5.032.796.344 1.417.549 1.901.703.798.254 1.525.218 2.099.132.64-.096 1.97-.805 2.248-1.583.278-.778.278-1.444.194-1.583-.083-.139-.305-.222-.638-.389z"/></svg><span>' + (en ? 'WhatsApp Contact' : 'WhatsApp വഴി ബന്ധപ്പെടുക') + '</span></button>';
+    }
+
+    var photoHtml = (ad && ad.photo)
+      ? '<img class="job-detail-photo" src="' + ad.photo + '" alt="' + esc(jobTitle || peerName) + '">'
+      : '';
+
+    var rowsHtml = rows.length
+      ? '<div class="job-detail-rows">' + rows.map(function(pair) {
+          return '<div class="job-detail-row"><span>' + esc(pair[0]) + '</span><strong>' + esc(pair[1]) + '</strong></div>';
+        }).join('') + '</div>'
+      : '<p style="font-size:13px;color:#64748b;margin:4px 0">' + (en ? 'Additional ad details are not available.' : 'കൂടുതൽ പരസ്യ വിവരങ്ങൾ ലഭ്യമല്ല.') + '</p>';
+
+    var otherAdsHtml = '';
+    if (peerAds.length > 0) {
+      otherAdsHtml =
+        '<div class="jl-peer-other-ads">' +
+          '<div class="jl-peer-other-title">' + (en ? 'Other Active Ads by ' + esc(peerName) : esc(peerName) + ' ഇട്ട മറ്റ് പരസ്യങ്ങൾ') + '</div>' +
+          peerAds.slice(0, 4).map(function(oa) {
+            var oSal = oa.salary && typeof window.jlFormatUnifiedSalary === 'function' ? window.jlFormatUnifiedSalary(oa.salary, en) : tx(oa.salary || '');
+            return '<div class="jl-peer-other-item" onclick="closeChatPeerProfileModal();openJobDetailsModal(\'' + esc(oa.id) + '\')">' +
+              '<div style="min-width:0">' +
+                '<div style="font-size:13.5px;font-weight:800;color:#0f172a">' + esc(tx(oa.job)) + '</div>' +
+                '<div style="font-size:11.5px;color:#64748b;font-weight:700">📍 ' + esc(tx(oa.district)) + (oa.village ? ' · ' + esc(tx(oa.village)) : '') + '</div>' +
+              '</div>' +
+              (oSal ? '<strong style="font-size:13px;color:#d92638;white-space:nowrap">' + esc(oSal) + '</strong>' : '') +
+            '</div>';
+          }).join('') +
+        '</div>';
+    }
+
+    body.innerHTML =
+      '<div class="jl-peer-hero">' +
+        '<div class="jl-peer-avatar-lg">' + esc(peerInitial) + '</div>' +
+        '<div class="jl-peer-hero-meta">' +
+          '<h3>' + esc(peerName) + '</h3>' +
+          '<span class="jl-peer-role-pill ' + (isSeekerAd ? 'seeker' : '') + '">' + esc(roleBadgeText) + '</span>' +
+          (district ? '<div style="font-size:12px;color:#475569;font-weight:700;margin-top:3px">📍 ' + esc(district) + (village ? ' · ' + esc(village) : '') + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+      photoHtml +
+      rowsHtml +
+      phoneCardHtml +
+      waDirectHtml +
+      otherAdsHtml +
+      '<div style="margin-top:12px;display:flex;gap:8px">' +
+        '<button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="closeChatPeerProfileModal()">' + (en ? 'Close' : 'അടയ്ക്കുക') + '</button>' +
+      '</div>';
+
+    modal.classList.add('show');
+  };
+
+  var peerModalEl = document.getElementById('jlChatPeerProfileModal');
+  if (peerModalEl) {
+    peerModalEl.addEventListener('click', function(ev) {
+      if (ev.target === peerModalEl) closeChatPeerProfileModal();
+    });
+  }
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape' && peerModalEl && peerModalEl.classList.contains('show')) {
+      closeChatPeerProfileModal();
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      syncHeaderLangBtn();
+      setTimeout(hideZeroBadges, 180);
+    });
+  } else {
+    setTimeout(function() {
+      syncHeaderLangBtn();
+      hideZeroBadges();
+    }, 180);
   }
 })();
 </script>
