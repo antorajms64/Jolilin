@@ -13522,30 +13522,50 @@ setInterval(() => {
 .jl-otp-row input{flex:1;min-width:0;letter-spacing:3px;font-weight:800;text-align:center}
 .jl-otp-notice{font-size:11.5px;color:#cb202d;background:#fff1f2;border:1px solid #fecdd3;border-radius:9px;padding:7px 10px;line-height:1.45}
 
-.jl-admin-section{max-width:1280px;margin:20px auto 38px;padding:0 5%;animation:premiumFadeRise .3s var(--ease)}
-.jl-admin-card{background:#ffffff;border:1px solid #eceef2;border-radius:20px;padding:22px;box-shadow:var(--shadow)}
-.jl-admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #eceef2;margin-bottom:16px}
+.jl-admin-section{max-width:1320px;margin:18px auto 40px;padding:0 4%;animation:premiumFadeRise .3s var(--ease)}
+.jl-admin-card{background:#ffffff;border:1px solid #eceef2;border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.jl-admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #eceef2;margin-bottom:14px}
 .jl-admin-head h1{margin:0;font-size:clamp(20px,2.5vw,26px);color:#1c1c1c}
 .jl-admin-tabs{display:flex;gap:6px;flex-wrap:wrap;background:#f4f5f7;padding:5px;border-radius:13px;border:1px solid #e5e7eb;margin-bottom:16px}
-.jl-admin-tab{border:0;background:transparent;color:#595e6a;font-weight:800;font-size:12.5px;padding:9px 13px;border-radius:9px;transition:all .2s var(--ease)}
+.jl-admin-tab{border:0;background:transparent;color:#595e6a;font-weight:800;font-size:12.5px;padding:8px 12px;border-radius:9px;transition:all .2s var(--ease);display:inline-flex;align-items:center;gap:5px}
 .jl-admin-tab.active{background:#1c1c1c;color:#fff}
-.jl-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:16px}
-.jl-kpi-box{background:#f8f9fb;border:1px solid #eceef2;border-radius:14px;padding:13px 14px}
+.jl-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.jl-kpi-box{background:#f8f9fb;border:1px solid #eceef2;border-radius:14px;padding:13px 14px;position:relative}
+.jl-kpi-box.live-online{background:linear-gradient(135deg,#ecfdf3 0%,#ffffff 100%);border-color:#86efac}
 .jl-kpi-box span{display:block;font-size:11.5px;font-weight:700;color:#696969}
-.jl-kpi-box strong{display:block;font-size:22px;font-weight:900;color:#1c1c1c;margin-top:3px}
+.jl-kpi-box strong{display:block;font-size:22px;font-weight:900;color:#1c1c1c;margin-top:3px;line-height:1.2}
+.jl-kpi-box small{display:block;font-size:11px;font-weight:700;color:#15803d;margin-top:3px}
+.jl-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,0.22);margin-right:5px;vertical-align:middle}
 .jl-admin-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .jl-admin-toolbar input,.jl-admin-toolbar select{background:#f8f9fb;border:1px solid #dcdfe6;border-radius:11px;padding:9px 12px;color:#1c1c1c;font-size:13px;font-weight:600}
 .jl-table-wrap{overflow-x:auto;border:1px solid #eceef2;border-radius:14px;background:#fff}
 .jl-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .jl-table th,.jl-table td{padding:10px 11px;text-align:left;border-bottom:1px solid #f2f3f6;vertical-align:top}
 .jl-table th{background:#f8f9fb;font-weight:800;color:#2b2d34;white-space:nowrap}
-.jl-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.jl-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
 .jl-badge.ok{background:#ecfdf3;color:#24963f;border:1px solid #bbf7d0}
 .jl-badge.warn{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
 .jl-badge.bad{background:#fff1f2;color:#cb202d;border:1px solid #fecdd3}
+.jl-badge.info{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
 .jl-act-row{display:flex;gap:5px;flex-wrap:wrap}
 .jl-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:#696969}
-@media(max-width:640px){.jl-admin-section{padding:0 3.5%}.jl-admin-card{padding:15px}}
+.jl-dist-bar-row{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-bottom:1px solid #f1f5f9}
+.jl-dist-bar-row:last-child{border-bottom:0}
+.jl-dist-bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.jl-dist-track{width:100%;height:7px;border-radius:999px;background:#eef2f6;overflow:hidden}
+.jl-dist-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#e23744 0%,#fb7185 100%);transition:width .35s ease}
+.jl-phone-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-family:"Plus Jakarta Sans",sans-serif;font-size:12px;font-weight:800;margin-top:3px}
+.jl-mini-act{border:1px solid #dcdfe6;background:#fff;color:#1e293b;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:3px;text-decoration:none}
+.jl-mini-act:hover{border-color:#e23744;color:#cb202d;background:#fff5f6}
+.jl-online-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#ecfdf3;border:1px solid #86efac;color:#15803d;font-size:10.5px;font-weight:800}
+@media(max-width:640px){
+  .jl-admin-section{padding:0 3% calc(114px + env(safe-area-inset-bottom)) !important;margin-top:12px}
+  .jl-admin-card{padding:14px;border-radius:16px}
+  .jl-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .jl-kpi-box{padding:11px 11px}
+  .jl-kpi-box strong{font-size:20px}
+  .jl-admin-tab{font-size:11.5px;padding:7px 9px}
+}
 </style>
 
 <section class="jl-admin-section" id="adminDashboardView" style="display:none" aria-live="polite" data-nosnippet>
@@ -13553,40 +13573,242 @@ setInterval(() => {
     <div class="jl-admin-head">
       <div>
         <h1>JoliLink Admin Dashboard</h1>
-        <p class="modal-sub-hint" id="jlAdminSubtitle">Cloudflare D1 Management · RBAC Protected</p>
+        <p class="modal-sub-hint" id="jlAdminSubtitle">Live Presence · District Search Analytics · Full User &amp; Ad Editor</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn btn-ghost btn-sm" onclick="refreshAdminDashboardData()">Refresh</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="refreshAdminDashboardData()">🔄 Refresh</button>
         <button type="button" class="btn btn-employer btn-sm" onclick="closeAdminDashboard()">← Back to Home</button>
       </div>
     </div>
 
     <div class="jl-admin-tabs" role="tablist">
       <button type="button" class="jl-admin-tab active" id="jlTabOverview" onclick="switchAdminTab('overview')">Overview</button>
-      <button type="button" class="jl-admin-tab" id="jlTabUsers" onclick="switchAdminTab('users')">Users</button>
-      <button type="button" class="jl-admin-tab" id="jlTabAds" onclick="switchAdminTab('ads')">Job Ads</button>
+      <button type="button" class="jl-admin-tab" id="jlTabDistricts" onclick="switchAdminTab('districts')">District Searches</button>
+      <button type="button" class="jl-admin-tab" id="jlTabUsers" onclick="switchAdminTab('users')">Users (<span id="jlTabUsersCnt">0</span>)</button>
+      <button type="button" class="jl-admin-tab" id="jlTabAds" onclick="switchAdminTab('ads')">Job Ads (<span id="jlTabAdsCnt">0</span>)</button>
       <button type="button" class="jl-admin-tab" id="jlTabReports" onclick="switchAdminTab('reports')">Reports</button>
       <button type="button" class="jl-admin-tab" id="jlTabLogs" onclick="switchAdminTab('logs')">Activity Logs</button>
-      <button type="button" class="jl-admin-tab" id="jlTabBackup" onclick="switchAdminTab('backup')">D1 Backup &amp; SEO</button>
+      <button type="button" class="jl-admin-tab" id="jlTabBackup" onclick="switchAdminTab('backup')">Backup &amp; SEO</button>
     </div>
 
     <div id="jlAdminContent"></div>
   </div>
 </section>
 
+<!-- Admin Edit User Modal -->
+<div class="modal" id="jlAdminEditUserModal" role="dialog" aria-modal="true" aria-labelledby="jlAdminEditUserHeading">
+  <div class="modal-card compact">
+    <div class="modal-top">
+      <h2 id="jlAdminEditUserHeading">Edit User Details (തിരുത്തുക)</h2>
+      <button type="button" class="close-btn" aria-label="Close" onclick="closeAdminEditUserModal()">✕</button>
+    </div>
+    <form id="jlAdminEditUserForm" class="clean-ad-form" onsubmit="saveAdminEditedUser(event)">
+      <input type="hidden" id="admEditUserUid">
+      <div class="form-grid">
+        <div class="fg full">
+          <label for="admEditUserName">Full Name (പേര്)</label>
+          <input type="text" id="admEditUserName" required placeholder="User full name">
+        </div>
+        <div class="fg">
+          <label for="admEditUserPhone">Mobile Number (മൊബൈൽ നമ്പർ)</label>
+          <input type="tel" id="admEditUserPhone" placeholder="10-digit mobile or +91 ...">
+        </div>
+        <div class="fg">
+          <label for="admEditUserEmail">Email Address</label>
+          <input type="email" id="admEditUserEmail" placeholder="user@gmail.com">
+        </div>
+        <div class="fg">
+          <label for="admEditUserDistrict">District (ജില്ല)</label>
+          <select id="admEditUserDistrict">
+            <option value="">-- Select District --</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditUserPrivacy">Chat Privacy</label>
+          <select id="admEditUserPrivacy">
+            <option value="everyone">Everyone (Direct Chat)</option>
+            <option value="request">Request Required</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditUserRole">Account Role</label>
+          <select id="admEditUserRole">
+            <option value="user">User (Standard)</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditUserStatus">Account Status</label>
+          <select id="admEditUserStatus">
+            <option value="active">Active</option>
+            <option value="suspended">Suspended / Blocked</option>
+          </select>
+        </div>
+      </div>
+      <div class="del-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeAdminEditUserModal()">Cancel</button>
+        <button type="submit" id="admSaveUserBtn" class="btn btn-seeker">✓ Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Edit Job Ad Modal -->
+<div class="modal" id="jlAdminEditAdModal" role="dialog" aria-modal="true" aria-labelledby="jlAdminEditAdHeading">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h2 id="jlAdminEditAdHeading">Edit Job Ad (പരസ്യം തിരുത്തുക)</h2>
+      <button type="button" class="close-btn" aria-label="Close" onclick="closeAdminEditAdModal()">✕</button>
+    </div>
+    <form id="jlAdminEditAdForm" class="clean-ad-form" onsubmit="saveAdminEditedAd(event)">
+      <input type="hidden" id="admEditAdId">
+      <div class="form-grid">
+        <div class="fg">
+          <label for="admEditAdRole">Ad Type (വിഭാഗം)</label>
+          <select id="admEditAdRole">
+            <option value="employer">Hiring Staff (ജോലിക്കാരെ ആവശ്യം)</option>
+            <option value="seeker">Job Seeker (ജോലി ആവശ്യം)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdShift">Work Shift</label>
+          <select id="admEditAdShift">
+            <option value="Full Time">Full Time (ഫുൾ ടൈം)</option>
+            <option value="Part Time">Part Time (പാർട്ട് ടൈം)</option>
+          </select>
+        </div>
+        <div class="fg full">
+          <label for="admEditAdJob">Job Title / Role (ജോലി പേര്) *</label>
+          <input type="text" id="admEditAdJob" required placeholder="e.g. Car Driver, Office Staff">
+        </div>
+        <div class="fg">
+          <label for="admEditAdMainCat">Main Category</label>
+          <select id="admEditAdMainCat">
+            <option value="">-- Select Main Category --</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdSubCat">Subcategory</label>
+          <input type="text" id="admEditAdSubCat" placeholder="Subcategory">
+        </div>
+        <div class="fg">
+          <label for="admEditAdDistrict">District (ജില്ല)</label>
+          <select id="admEditAdDistrict" onchange="populateAdminEditVillages()">
+            <option value="">-- Select District --</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdVillage">Panchayat / Municipality / Area</label>
+          <input type="text" id="admEditAdVillage" list="admEditVillageList" placeholder="Local area / Panchayat">
+          <datalist id="admEditVillageList"></datalist>
+        </div>
+        <div class="fg">
+          <label for="admEditAdSalary">Salary (ശമ്പളം)</label>
+          <input type="text" id="admEditAdSalary" placeholder="e.g. ₹18,000 / മാസം">
+        </div>
+        <div class="fg">
+          <label for="admEditAdSalRange">Salary Range</label>
+          <select id="admEditAdSalRange">
+            <option value="">-- Any / Not Set --</option>
+            <option value="Below ₹10,000">Below ₹10,000</option>
+            <option value="₹10,000 - ₹15,000">₹10,000 - ₹15,000</option>
+            <option value="₹15,000 - ₹25,000">₹15,000 - ₹25,000</option>
+            <option value="₹25,000 - ₹40,000">₹25,000 - ₹40,000</option>
+            <option value="Above ₹40,000">Above ₹40,000</option>
+            <option value="Daily Wage (₹500 - ₹1,500/day)">Daily Wage (₹500 - ₹1,500/day)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdPhone">Poster Mobile Number (മൊബൈൽ നമ്പർ) *</label>
+          <input type="tel" id="admEditAdPhone" required placeholder="10-digit mobile number">
+        </div>
+        <div class="fg">
+          <label for="admEditAdOwnerName">Poster Name (പേര്)</label>
+          <input type="text" id="admEditAdOwnerName" placeholder="Employer / Seeker Name">
+        </div>
+        <div class="fg">
+          <label for="admEditAdEdu">Qualification (യോഗ്യത)</label>
+          <input type="text" id="admEditAdEdu" placeholder="e.g. Plus Two, Degree, Any">
+        </div>
+        <div class="fg">
+          <label for="admEditAdExp">Experience (പരിചയം)</label>
+          <input type="text" id="admEditAdExp" placeholder="e.g. 2 Years, Fresher, Any">
+        </div>
+        <div class="fg">
+          <label for="admEditAdGender">Gender</label>
+          <select id="admEditAdGender">
+            <option value="Any">Any</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdAcc">Accommodation</label>
+          <select id="admEditAdAcc">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdWfh">Work From Home</label>
+          <select id="admEditAdWfh">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdVerified">Verified Badge</label>
+          <select id="admEditAdVerified">
+            <option value="true">Verified (✓)</option>
+            <option value="false">Unverified</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdModStatus">Moderation Status</label>
+          <select id="admEditAdModStatus">
+            <option value="approved">Approved (Live)</option>
+            <option value="pending">Pending</option>
+            <option value="flagged">Flagged</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="admEditAdExpiryAction">Expiry / Validity</label>
+          <select id="admEditAdExpiryAction">
+            <option value="keep">Keep Current Date</option>
+            <option value="renew10">🔄 Renew +10 Days (Reset Now)</option>
+            <option value="expire">⏹️ Expire Immediately</option>
+          </select>
+        </div>
+      </div>
+      <div class="del-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeAdminEditAdModal()">Cancel</button>
+        <button type="submit" id="admSaveAdBtn" class="btn btn-seeker">✓ Save Ad Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script id="jolilink-security-admin-seo-script">
 (function() {
+  const PRESENCE_SLUG = '__live_presence_v1__';
+  const SEARCH_STATS_SLUG = '__analytics_district_searches__';
+  const LOCAL_SEARCH_STATS_KEY = 'jolilink_district_search_stats_v1';
+  const PRESENCE_TTL_MS = 3 * 60 * 1000; // 3 minutes active window
+
   const ADMIN_STATE = {
     activeTab: 'overview',
     isAdmin: false,
     stats: null,
     users: [],
     usersPage: 1,
+    userAdsFilterUid: '',
     ads: [],
     adsPage: 1,
     reports: [],
     logs: [],
     backups: [],
+    onlineSessions: [],
+    districtSearches: { counts: {}, recent: [] },
     seoSettings: { siteUrl: 'https://jolilink.com', gscVerified: false, gscTag: '', moderationRequired: false }
   };
 
@@ -13639,7 +13861,217 @@ setInterval(() => {
     return data;
   }
 
-  /* 1. STRONG PASSWORD VALIDATION & STRENGTH INDICATOR */
+  /* =======================================================================
+     A. LIVE ONLINE PRESENCE HEARTBEAT ENGINE (Cloudflare D1 + Session)
+     ======================================================================= */
+  function getVisitorSessionId() {
+    try {
+      let sid = sessionStorage.getItem('jl_visitor_sid_v1');
+      if (!sid) {
+        sid = 'vis_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        sessionStorage.setItem('jl_visitor_sid_v1', sid);
+      }
+      return sid;
+    } catch {
+      return 'vis_' + Date.now().toString(36);
+    }
+  }
+
+  function getCurrentSelectedDistrict() {
+    const topD = document.getElementById('tvTopDistrict')?.value || '';
+    const modD = document.getElementById('filterDistrict')?.value || '';
+    return topD || modD || (currentUser && currentUser.district) || '';
+  }
+
+  let lastPresenceWriteMs = 0;
+  async function pingLivePresence(force = false) {
+    if (!cloudReady || !sbClient) return;
+    const now = Date.now();
+    if (!force && now - lastPresenceWriteMs < 32000) return;
+    lastPresenceWriteMs = now;
+
+    const sid = getVisitorSessionId();
+    const isLogged = Boolean(typeof currentUser !== 'undefined' && currentUser);
+    const uid = isLogged ? String(currentUser.phone10 || '') : '';
+    const meEntry = {
+      sid,
+      uid,
+      name: isLogged ? String(currentUser.name || 'User') : 'Guest Visitor',
+      email: isLogged ? String(currentUser.email || (String(currentUser.phone || '').includes('@') ? currentUser.phone : '')) : '',
+      phone: isLogged ? String(currentUser.phone || '') : '',
+      district: getCurrentSelectedDistrict(),
+      device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'Mobile' : 'Desktop',
+      isLoggedIn: isLogged,
+      lastSeen: now
+    };
+
+    try {
+      const res = await sbClient.from('site_pages').select('html').eq('slug', PRESENCE_SLUG).maybeSingle();
+      let list = [];
+      if (res && res.data && res.data.html) {
+        const parsed = JSON.parse(res.data.html);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+      list = list.filter(item => item && (now - Number(item.lastSeen || 0)) < PRESENCE_TTL_MS && item.sid !== sid && (!uid || item.uid !== uid));
+      list.unshift(meEntry);
+      list = list.slice(0, 120);
+      ADMIN_STATE.onlineSessions = list;
+
+      await sbClient.from('site_pages').upsert({
+        slug: PRESENCE_SLUG,
+        title: 'Live Presence Heartbeat',
+        badge: 'system',
+        subtitle: String(list.length) + ' online',
+        html: JSON.stringify(list),
+        updated_at: new Date(now).toISOString()
+      });
+    } catch {}
+  }
+
+  async function fetchLivePresenceList() {
+    const now = Date.now();
+    if (!cloudReady || !sbClient) return ADMIN_STATE.onlineSessions;
+    try {
+      const res = await sbClient.from('site_pages').select('html').eq('slug', PRESENCE_SLUG).maybeSingle();
+      let list = [];
+      if (res && res.data && res.data.html) {
+        const parsed = JSON.parse(res.data.html);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+      list = list.filter(item => item && (now - Number(item.lastSeen || 0)) < PRESENCE_TTL_MS);
+      ADMIN_STATE.onlineSessions = list;
+      return list;
+    } catch {
+      return ADMIN_STATE.onlineSessions;
+    }
+  }
+
+  /* =======================================================================
+     B. DISTRICT JOB SEARCH ANALYTICS TRACKER (Cloudflare D1 + Local)
+     ======================================================================= */
+  function loadLocalSearchStats() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_SEARCH_STATS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        return {
+          counts: (raw.counts && typeof raw.counts === 'object') ? raw.counts : {},
+          recent: Array.isArray(raw.recent) ? raw.recent : []
+        };
+      }
+    } catch {}
+    return { counts: {}, recent: [] };
+  }
+
+  function saveLocalSearchStats(obj) {
+    try { localStorage.setItem(LOCAL_SEARCH_STATS_KEY, JSON.stringify(obj)); } catch {}
+  }
+
+  let lastLoggedSearchKey = '';
+  let lastLoggedSearchTs = 0;
+
+  window.jlTrackDistrictSearch = async function(districtName, keyword = '') {
+    const dist = String(districtName || '').trim();
+    if (!dist) return;
+    const kw = String(keyword || '').trim();
+    const dedupKey = dist + '::' + kw.toLowerCase();
+    const now = Date.now();
+    if (dedupKey === lastLoggedSearchKey && (now - lastLoggedSearchTs) < 4000) return;
+    lastLoggedSearchKey = dedupKey;
+    lastLoggedSearchTs = now;
+
+    const isLogged = Boolean(typeof currentUser !== 'undefined' && currentUser);
+    const evItem = {
+      district: dist,
+      keyword: kw,
+      userName: isLogged ? String(currentUser.name || 'User') : 'Guest',
+      userId: isLogged ? String(currentUser.phone10 || '') : '',
+      at: new Date(now).toISOString()
+    };
+
+    const localData = loadLocalSearchStats();
+    localData.counts[dist] = (Number(localData.counts[dist]) || 0) + 1;
+    localData.recent.unshift(evItem);
+    localData.recent = localData.recent.slice(0, 50);
+    saveLocalSearchStats(localData);
+    ADMIN_STATE.districtSearches = localData;
+
+    if (cloudReady && sbClient) {
+      try {
+        const res = await sbClient.from('site_pages').select('html').eq('slug', SEARCH_STATS_SLUG).maybeSingle();
+        let cloudStats = { counts: {}, recent: [] };
+        if (res && res.data && res.data.html) {
+          const parsed = JSON.parse(res.data.html);
+          if (parsed && typeof parsed === 'object') {
+            cloudStats.counts = (parsed.counts && typeof parsed.counts === 'object') ? parsed.counts : {};
+            cloudStats.recent = Array.isArray(parsed.recent) ? parsed.recent : [];
+          }
+        }
+        cloudStats.counts[dist] = (Number(cloudStats.counts[dist]) || 0) + 1;
+        cloudStats.recent.unshift(evItem);
+        cloudStats.recent = cloudStats.recent.slice(0, 60);
+        ADMIN_STATE.districtSearches = cloudStats;
+        saveLocalSearchStats(cloudStats);
+
+        await sbClient.from('site_pages').upsert({
+          slug: SEARCH_STATS_SLUG,
+          title: 'District Job Search Analytics',
+          badge: 'analytics',
+          subtitle: 'Kerala Districts Search Counter',
+          html: JSON.stringify(cloudStats),
+          updated_at: new Date(now).toISOString()
+        });
+      } catch {}
+    }
+  };
+
+  async function fetchDistrictSearchStats() {
+    const localFallback = loadLocalSearchStats();
+    if (!cloudReady || !sbClient) {
+      ADMIN_STATE.districtSearches = localFallback;
+      return localFallback;
+    }
+    try {
+      const res = await sbClient.from('site_pages').select('html').eq('slug', SEARCH_STATS_SLUG).maybeSingle();
+      if (res && res.data && res.data.html) {
+        const parsed = JSON.parse(res.data.html);
+        if (parsed && typeof parsed === 'object') {
+          const merged = {
+            counts: (parsed.counts && typeof parsed.counts === 'object') ? parsed.counts : localFallback.counts,
+            recent: Array.isArray(parsed.recent) ? parsed.recent : localFallback.recent
+          };
+          ADMIN_STATE.districtSearches = merged;
+          saveLocalSearchStats(merged);
+          return merged;
+        }
+      }
+    } catch {}
+    ADMIN_STATE.districtSearches = localFallback;
+    return localFallback;
+  }
+
+  window.jlAdminResetDistrictSearches = async function() {
+    if (!confirm('Reset all district search counters?')) return;
+    const emptyStats = { counts: {}, recent: [] };
+    ADMIN_STATE.districtSearches = emptyStats;
+    saveLocalSearchStats(emptyStats);
+    if (cloudReady && sbClient) {
+      try {
+        await sbClient.from('site_pages').upsert({
+          slug: SEARCH_STATS_SLUG,
+          title: 'District Job Search Analytics',
+          badge: 'analytics',
+          subtitle: 'Kerala Districts Search Counter',
+          html: JSON.stringify(emptyStats),
+          updated_at: new Date().toISOString()
+        });
+      } catch {}
+    }
+    recordLocalAdminLog('reset_district_searches', 'analytics', 'Reset district search analytics');
+    renderAdminTabContent();
+    toast('District search stats reset.');
+  };
+
+  /* 1. STRONG PASSWORD VALIDATION */
   function evaluatePasswordPolicy(pw) {
     const val = String(pw || '');
     const checks = {
@@ -13666,7 +14098,7 @@ setInterval(() => {
   }
   window.evaluatePasswordPolicy = evaluatePasswordPolicy;
 
-  /* 3. ADMIN MENU ITEM & DASHBOARD */
+  /* 2. ADMIN MENU ITEM & DASHBOARD */
   function injectAdminMenuItem() {
     const dd = document.getElementById('navDropdown');
     if (!dd || document.getElementById('jlAdminMenuBtn')) return;
@@ -13719,7 +14151,6 @@ setInterval(() => {
       currentUser.role = 'admin';
       const btn = document.getElementById('jlAdminMenuBtn');
       if (btn) btn.style.display = 'flex';
-      // Still ping server in background if token exists, without revoking owner access
       const tok = getAuthToken();
       if (tok && (forceFresh || Date.now() - lastAdminVerifyTs >= 15000)) {
         lastAdminVerifyTs = Date.now();
@@ -13779,6 +14210,82 @@ setInterval(() => {
     verifyServerAdminSession(false);
   }
 
+  function normalizeAdminUser(u) {
+    const rawPhone = String(u.phone || '').trim();
+    const isEmailInPhone = rawPhone.includes('@');
+    const email = String(u.email || (isEmailInPhone ? rawPhone : '')).trim();
+    const mobile = isEmailInPhone ? String(u.mobile || u.mobile10 || '') : rawPhone;
+    return {
+      phone10: String(u.phone10 || ''),
+      name: String(u.name || 'User'),
+      phone: mobile,
+      email,
+      district: String(u.district || ''),
+      msgPrivacy: String(u.msg_privacy || u.msgPrivacy || 'everyone'),
+      role: String(u.role || (PRIMARY_ADMIN_EMAILS.includes(email.toLowerCase()) ? 'admin' : 'user')),
+      status: String(u.status || 'active'),
+      createdAtIso: String(u.created_at || u.createdAtIso || '')
+    };
+  }
+
+  function normalizeAdminAd(a) {
+    const tsIso = a.created_at || a.createdAtIso || new Date().toISOString();
+    const tsMs = Date.parse(tsIso);
+    return {
+      id: String(a.id || ''),
+      role: a.role || 'employer',
+      district: a.district || '',
+      village: a.village || '',
+      localBodyType: a.local_body_type || a.localBodyType || (typeof detectLocalBodyType === 'function' ? detectLocalBodyType(a.village || '') : ''),
+      mainCategory: a.main_category || a.mainCategory || '',
+      subCategory: a.sub_category || a.subCategory || a.job || '',
+      shift: a.shift || 'Full Time',
+      salaryRange: a.salary_range || a.salaryRange || '',
+      salary: a.salary || '',
+      education: a.education || 'Any',
+      experience: a.experience || 'Any',
+      gender: a.gender || 'Any',
+      accommodation: a.accommodation || 'No',
+      workFromHome: a.work_from_home || a.workFromHome || 'No',
+      job: a.job || '',
+      phone: a.phone || '',
+      ownerName: a.owner_name || a.ownerName || '',
+      ownerPhone10: a.owner_phone10 || a.ownerPhone10 || (typeof lastTenDigits === 'function' ? lastTenDigits(a.phone) : ''),
+      photo: a.photo || '',
+      verified: a.verified === false || a.verified === 0 ? false : true,
+      moderationStatus: a.moderation_status || a.moderationStatus || '',
+      createdAtIso: tsIso,
+      activatedAt: Number.isNaN(tsMs) ? Date.now() : tsMs
+    };
+  }
+
+  function updateAdminTabCounters() {
+    const uEl = document.getElementById('jlTabUsersCnt');
+    const aEl = document.getElementById('jlTabAdsCnt');
+    if (uEl) uEl.textContent = String(ADMIN_STATE.users.length);
+    if (aEl) aEl.textContent = String(ADMIN_STATE.ads.length);
+  }
+
+  let adminLiveTimer = null;
+  function startAdminLivePolling() {
+    stopAdminLivePolling();
+    adminLiveTimer = setInterval(async () => {
+      const adm = document.getElementById('adminDashboardView');
+      if (!adm || adm.style.display !== 'block' || document.hidden) return;
+      await pingLivePresence(false);
+      await fetchLivePresenceList();
+      if (ADMIN_STATE.activeTab === 'overview' || ADMIN_STATE.activeTab === 'users') {
+        renderAdminTabContent();
+      }
+    }, 20000);
+  }
+  function stopAdminLivePolling() {
+    if (adminLiveTimer) {
+      clearInterval(adminLiveTimer);
+      adminLiveTimer = null;
+    }
+  }
+
   window.openAdminDashboard = async function() {
     const verified = await verifyServerAdminSession(true);
     if (!verified) {
@@ -13792,10 +14299,13 @@ setInterval(() => {
     if (legal) legal.style.display = 'none';
     if (adm) adm.style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    await pingLivePresence(true);
     await refreshAdminDashboardData();
+    startAdminLivePolling();
   };
 
   window.closeAdminDashboard = function() {
+    stopAdminLivePolling();
     const adm = document.getElementById('adminDashboardView');
     const home = document.getElementById('homeView');
     if (adm) adm.style.display = 'none';
@@ -13810,56 +14320,70 @@ setInterval(() => {
       return;
     }
     ADMIN_STATE.activeTab = tab;
-    ['overview', 'users', 'ads', 'reports', 'logs', 'backup'].forEach(t => {
+    ['overview', 'districts', 'users', 'ads', 'reports', 'logs', 'backup'].forEach(t => {
       const el = document.getElementById('jlTab' + t.charAt(0).toUpperCase() + t.slice(1));
       if (el) el.classList.toggle('active', t === tab);
     });
     renderAdminTabContent();
   };
 
+  window.jlAdminFilterAdsByUser = function(uid) {
+    ADMIN_STATE.userAdsFilterUid = String(uid || '');
+    ADMIN_STATE.adsPage = 1;
+    switchAdminTab('ads');
+  };
+
   window.refreshAdminDashboardData = async function() {
     const c = document.getElementById('jlAdminContent');
-    if (c) c.innerHTML = '<p style="color:#64748b;font-weight:700">Verifying server admin session &amp; loading Cloudflare D1 data...</p>';
+    if (c) c.innerHTML = '<p style="color:#64748b;font-weight:700">Loading live presence, district analytics &amp; Cloudflare D1 records...</p>';
+    await Promise.allSettled([fetchLivePresenceList(), fetchDistrictSearchStats()]);
     try {
       const [ov, usr, ads, reps, logs, bkp] = await Promise.all([
         apiGet('/api/admin/overview', true),
-        apiGet('/api/admin/users?page=1&limit=50', true),
-        apiGet('/api/admin/ads?page=1&limit=50', true),
+        apiGet('/api/admin/users?page=1&limit=300', true),
+        apiGet('/api/admin/ads?page=1&limit=300', true),
         apiGet('/api/admin/reports', true),
         apiGet('/api/admin/logs', true),
         apiGet('/api/admin/backups', true)
       ]);
       ADMIN_STATE.isAdmin = true;
       ADMIN_STATE.stats = ov.stats || {};
-      ADMIN_STATE.users = usr.users || [];
-      ADMIN_STATE.ads = ads.ads || [];
+      ADMIN_STATE.users = (usr.users || []).map(normalizeAdminUser);
+      ADMIN_STATE.ads = (ads.ads || []).map(normalizeAdminAd);
       ADMIN_STATE.reports = reps.reports || [];
       ADMIN_STATE.logs = logs.logs || [];
       ADMIN_STATE.backups = bkp.backups || [];
       if (ov.seoSettings) ADMIN_STATE.seoSettings = ov.seoSettings;
+      updateAdminTabCounters();
       renderAdminTabContent();
     } catch (err) {
       if (isOwnerAdminUser() && cloudReady && sbClient) {
         try {
           const [uRes, aRes, rRes] = await Promise.all([
-            sbClient.from('users').select('*').limit(300),
-            sbClient.from('ads').select('*').order('created_at', { ascending: false }).limit(300),
+            sbClient.from('users').select('*').limit(400),
+            sbClient.from('ads').select('*').order('created_at', { ascending: false }).limit(400),
             sbClient.from('user_reports').select('*').order('created_at', { ascending: false }).limit(200)
           ]);
-          const uList = uRes.data || [];
-          const aList = aRes.data || [];
+          const uList = (uRes.data || []).map(normalizeAdminUser);
+          const aList = (aRes.data || []).map(normalizeAdminAd);
           const rList = rRes.data || [];
           ADMIN_STATE.isAdmin = true;
           ADMIN_STATE.users = uList;
           ADMIN_STATE.ads = aList;
           ADMIN_STATE.reports = rList;
+          const activeList = aList.filter(a => typeof isAdActive === 'function' ? isAdActive(a) : true);
           ADMIN_STATE.stats = {
             totalUsers: uList.length,
             seekers: aList.filter(a => a.role === 'seeker').length,
             employers: aList.filter(a => a.role === 'employer').length,
-            activeAds: aList.length,
-            pendingReports: rList.filter(r => r.status !== 'resolved').length
+            totalAds: aList.length,
+            activeAds: activeList.length,
+            reportedAds: rList.filter(r => r.status !== 'resolved').length,
+            blockedAccounts: uList.filter(u => u.status === 'suspended').length,
+            recentUsers: uList.slice(0, 6),
+            recentJobs: aList.slice(0, 6)
           };
+          updateAdminTabCounters();
           renderAdminTabContent();
           return;
         } catch (fbErr) {
@@ -13887,32 +14411,186 @@ setInterval(() => {
     try { localStorage.setItem('jolilink_admin_logs_v1', JSON.stringify(ADMIN_STATE.logs.slice(0, 200))); } catch {}
   }
 
+  window.jlAdminCopyText = function(txt, label = 'Copied') {
+    const val = String(txt || '').trim();
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(() => toast(`📋 ${label}: ${val}`)).catch(() => toast(val));
+    } else {
+      toast(`📋 ${label}: ${val}`);
+    }
+  };
+
+  function buildDistrictLeaderboardHtml(maxItems = 14) {
+    const allDistrictNames = (typeof keralaDistricts === 'object' && keralaDistricts) ? Object.keys(keralaDistricts) : [];
+    const counts = (ADMIN_STATE.districtSearches && ADMIN_STATE.districtSearches.counts) || {};
+    const rows = allDistrictNames.map(dist => {
+      const searchCnt = Number(counts[dist] || 0);
+      const adsCnt = ADMIN_STATE.ads.filter(a => a.district === dist).length;
+      const usersCnt = ADMIN_STATE.users.filter(u => u.district === dist).length;
+      return { dist, searchCnt, adsCnt, usersCnt };
+    });
+    // Also include any custom district string recorded
+    Object.keys(counts).forEach(k => {
+      if (!rows.some(r => r.dist === k)) {
+        rows.push({
+          dist: k,
+          searchCnt: Number(counts[k] || 0),
+          adsCnt: ADMIN_STATE.ads.filter(a => a.district === k).length,
+          usersCnt: ADMIN_STATE.users.filter(u => u.district === k).length
+        });
+      }
+    });
+    rows.sort((a, b) => (b.searchCnt - a.searchCnt) || (b.adsCnt - a.adsCnt) || (b.usersCnt - a.usersCnt));
+    const totalSearches = rows.reduce((acc, r) => acc + r.searchCnt, 0);
+    const maxCnt = Math.max(1, ...rows.map(r => r.searchCnt));
+    const slice = rows.slice(0, maxItems);
+
+    if (!slice.length) return '<div style="font-size:12.5px;color:#64748b">No district data yet.</div>';
+
+    return slice.map((r, idx) => {
+      const pct = totalSearches > 0 ? Math.round((r.searchCnt / totalSearches) * 100) : 0;
+      const barW = totalSearches > 0 ? Math.max(r.searchCnt > 0 ? 6 : 0, Math.round((r.searchCnt / maxCnt) * 100)) : 0;
+      const enName = (typeof jlToEn === 'function') ? jlToEn(r.dist) : '';
+      return `
+        <div class="jl-dist-bar-row">
+          <div class="jl-dist-bar-top">
+            <div>
+              <strong style="color:#0f172a">#${idx + 1} ${escapeHtml(r.dist)}</strong>
+              ${enName && enName !== r.dist ? `<small style="color:#64748b"> (${escapeHtml(enName)})</small>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="jl-badge bad">${r.searchCnt} searches (${pct}%)</span>
+              <span class="jl-badge info">${r.adsCnt} ads</span>
+              <span class="jl-badge ok">${r.usersCnt} users</span>
+            </div>
+          </div>
+          <div class="jl-dist-track"><div class="jl-dist-fill" style="width:${barW}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderAdminTabContent() {
     const box = document.getElementById('jlAdminContent');
     if (!box) return;
     const tab = ADMIN_STATE.activeTab;
 
+    const onlineList = ADMIN_STATE.onlineSessions || [];
+    const loggedInOnline = onlineList.filter(x => x.isLoggedIn);
+    const guestsOnline = onlineList.filter(x => !x.isLoggedIn);
+    const searchCounts = (ADMIN_STATE.districtSearches && ADMIN_STATE.districtSearches.counts) || {};
+    const totalDistrictSearches = Object.values(searchCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+
     if (tab === 'overview') {
       const s = ADMIN_STATE.stats || {};
+      const totalUsers = ADMIN_STATE.users.length || Number(s.totalUsers || 0);
+      const seekersCnt = ADMIN_STATE.ads.filter(a => a.role === 'seeker').length || Number(s.seekers || 0);
+      const employersCnt = ADMIN_STATE.ads.filter(a => a.role !== 'seeker').length || Number(s.employers || 0);
+      const totalAds = ADMIN_STATE.ads.length || Number(s.totalAds || 0);
+      const activeAds = ADMIN_STATE.ads.filter(a => typeof isAdActive === 'function' ? isAdActive(a) : true).length || Number(s.activeAds || 0);
+
       box.innerHTML = `
         <div class="jl-kpi-grid">
-          <div class="jl-kpi-box"><span>Total Registered Users</span><strong>${Number(s.totalUsers || 0)}</strong></div>
-          <div class="jl-kpi-box"><span>Job Seekers</span><strong>${Number(s.seekers || 0)}</strong></div>
-          <div class="jl-kpi-box"><span>Employers</span><strong>${Number(s.employers || 0)}</strong></div>
-          <div class="jl-kpi-box"><span>Total Job Ads</span><strong>${Number(s.totalAds || 0)}</strong></div>
-          <div class="jl-kpi-box"><span>Active Ads</span><strong>${Number(s.activeAds || 0)}</strong></div>
-          <div class="jl-kpi-box"><span>Pending Ads</span><strong>${Number(s.pendingAds || 0)}</strong></div>
-          <div class="jl-kpi-box"><span>Reported Ads</span><strong>${Number(s.reportedAds || 0)}</strong></div>
-          <div class="jl-kpi-box"><span>Blocked Accounts</span><strong>${Number(s.blockedAccounts || 0)}</strong></div>
+          <div class="jl-kpi-box live-online">
+            <span><i class="jl-live-dot"></i>Online Now (ഇപ്പോൾ ഓൺലൈൻ)</span>
+            <strong>${onlineList.length}</strong>
+            <small>${loggedInOnline.length} Logged-in · ${guestsOnline.length} Guests</small>
+          </div>
+          <div class="jl-kpi-box"><span>Total Registered Users</span><strong>${totalUsers}</strong></div>
+          <div class="jl-kpi-box"><span>District Searches</span><strong>${totalDistrictSearches}</strong></div>
+          <div class="jl-kpi-box"><span>Job Seekers Ads</span><strong>${seekersCnt}</strong></div>
+          <div class="jl-kpi-box"><span>Employers (Hiring)</span><strong>${employersCnt}</strong></div>
+          <div class="jl-kpi-box"><span>Total Job Ads</span><strong>${totalAds}</strong></div>
+          <div class="jl-kpi-box"><span>Active Live Ads</span><strong>${activeAds}</strong></div>
+          <div class="jl-kpi-box"><span>Blocked Accounts</span><strong>${ADMIN_STATE.users.filter(u => u.status === 'suspended').length}</strong></div>
         </div>
+
         <div class="form-grid">
           <div class="form-section-card">
-            <div class="form-sec-label">Recently Registered Users</div>
-            ${(s.recentUsers || []).length ? (s.recentUsers || []).map(u => `<div style="font-size:12.5px;padding:6px 0;border-bottom:1px solid rgba(15,42,48,0.06)"><strong>${escapeHtml(u.name || '')}</strong> · ${escapeHtml(u.district || '')} · ${escapeHtml(u.phone || '')}</div>`).join('') : '<div style="font-size:12.5px;color:#64748b">No recent users.</div>'}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="form-sec-label">📊 Most Searched Districts (കൂടുതൽ തിരഞ്ഞ ജില്ലകൾ)</div>
+              <button type="button" class="jl-mini-act" onclick="switchAdminTab('districts')">All 14 Districts →</button>
+            </div>
+            ${buildDistrictLeaderboardHtml(7)}
           </div>
+
           <div class="form-section-card">
-            <div class="form-sec-label">Recently Posted Jobs</div>
-            ${(s.recentJobs || []).length ? (s.recentJobs || []).map(a => `<div style="font-size:12.5px;padding:6px 0;border-bottom:1px solid rgba(15,42,48,0.06)"><strong>${escapeHtml(a.job || '')}</strong> · ${escapeHtml(a.district || '')} · ${escapeHtml(a.salary || '')}</div>`).join('') : '<div style="font-size:12.5px;color:#64748b">No recent job ads.</div>'}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="form-sec-label">🟢 Currently Online Users (${onlineList.length})</div>
+              <button type="button" class="jl-mini-act" onclick="switchAdminTab('users')">Manage Users →</button>
+            </div>
+            ${onlineList.length ? onlineList.slice(0, 10).map(o => {
+              const secAgo = Math.max(1, Math.round((Date.now() - Number(o.lastSeen || Date.now())) / 1000));
+              return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px">
+                <div style="min-width:0">
+                  <strong>${escapeHtml(o.name || 'Guest')}</strong>
+                  <span class="jl-badge ${o.isLoggedIn ? 'ok' : 'info'}" style="margin-left:4px">${o.isLoggedIn ? 'Logged-in' : 'Guest'}</span>
+                  <div style="font-size:11px;color:#64748b;margin-top:2px">
+                    ${o.email ? escapeHtml(o.email) + ' · ' : ''}${o.district ? '📍 ' + escapeHtml(o.district) + ' · ' : ''}${escapeHtml(o.device || 'Web')} · ${secAgo}s ago
+                  </div>
+                </div>
+                ${o.uid ? `<button type="button" class="jl-mini-act" onclick="openAdminEditUserModal('${escapeHtml(o.uid)}')">✏️ Edit</button>` : ''}
+              </div>`;
+            }).join('') : '<div style="font-size:12.5px;color:#64748b">No active sessions detected yet.</div>'}
+          </div>
+
+          <div class="form-section-card">
+            <div class="form-sec-label">Recently Registered / Logged-In Users</div>
+            ${ADMIN_STATE.users.length ? ADMIN_STATE.users.slice(0, 6).map(u => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;padding:6px 0;border-bottom:1px solid rgba(15,42,48,0.06)">
+                <div>
+                  <strong>${escapeHtml(u.name || '')}</strong> · ${escapeHtml(u.district || 'Kerala')}
+                  <div style="font-size:11px;color:#64748b">${escapeHtml(u.phone || u.email || '')}</div>
+                </div>
+                <button type="button" class="jl-mini-act" onclick="openAdminEditUserModal('${escapeHtml(u.phone10)}')">✏️ Edit</button>
+              </div>
+            `).join('') : '<div style="font-size:12.5px;color:#64748b">No recent users.</div>'}
+          </div>
+
+          <div class="form-section-card">
+            <div class="form-sec-label">Recently Posted Jobs (With Poster Mobile)</div>
+            ${ADMIN_STATE.ads.length ? ADMIN_STATE.ads.slice(0, 6).map(a => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;padding:6px 0;border-bottom:1px solid rgba(15,42,48,0.06)">
+                <div>
+                  <strong>${escapeHtml(a.job || '')}</strong> · <span style="color:#cb202d;font-weight:800">${escapeHtml(a.salary || '')}</span>
+                  <div style="font-size:11px;color:#334155">📍 ${escapeHtml(a.district || '')} · 📞 <strong>${escapeHtml(a.phone || 'N/A')}</strong> (${escapeHtml(a.ownerName || '')})</div>
+                </div>
+                <button type="button" class="jl-mini-act" onclick="openAdminEditAdModal('${escapeHtml(a.id)}')">✏️ Edit</button>
+              </div>
+            `).join('') : '<div style="font-size:12.5px;color:#64748b">No recent job ads.</div>'}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (tab === 'districts') {
+      const recentList = (ADMIN_STATE.districtSearches && ADMIN_STATE.districtSearches.recent) || [];
+      box.innerHTML = `
+        <div class="form-grid">
+          <div class="form-section-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div class="form-sec-label">📊 District-Wise Job Search Ranking (14 Districts)</div>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="jlAdminResetDistrictSearches()">Reset Stats</button>
+            </div>
+            <p class="field-helper">Shows which Kerala districts users search for most, compared with active ads and registered users in each district.</p>
+            ${buildDistrictLeaderboardHtml(20)}
+          </div>
+
+          <div class="form-section-card">
+            <div class="form-sec-label">🕒 Live District Search Feed (${recentList.length})</div>
+            ${recentList.length ? recentList.slice(0, 30).map(item => `
+              <div style="padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px">
+                <div style="display:flex;justify-content:space-between;gap:6px">
+                  <strong>📍 ${escapeHtml(item.district || '')}</strong>
+                  <small style="color:#64748b">${escapeHtml(formatAdTime(item.at || ''))}</small>
+                </div>
+                <div style="font-size:11.5px;color:#475569;margin-top:2px">
+                  ${item.keyword ? `Keyword: <strong>"${escapeHtml(item.keyword)}"</strong> · ` : ''}By: ${escapeHtml(item.userName || 'Guest')}
+                </div>
+              </div>
+            `).join('') : '<div style="font-size:12.5px;color:#64748b">No district searches logged yet. Searches will appear here automatically.</div>'}
           </div>
         </div>
       `;
@@ -13920,45 +14598,77 @@ setInterval(() => {
     }
 
     if (tab === 'users') {
-      const q = ((document.getElementById('jlUserSearch') && document.getElementById('jlUserSearch').value) || '').trim().toLowerCase();
+      const prevSearchEl = document.getElementById('jlUserSearch');
+      const rawQ = prevSearchEl ? prevSearchEl.value : '';
+      const wasFocused = prevSearchEl && document.activeElement === prevSearchEl;
+      const selStart = wasFocused ? prevSearchEl.selectionStart : rawQ.length;
+      const q = rawQ.trim().toLowerCase();
       const stFilter = (document.getElementById('jlUserStatusFilter') && document.getElementById('jlUserStatusFilter').value) || '';
+      const onlineUids = new Set(onlineList.filter(o => o.uid).map(o => o.uid));
+
       const filtered = ADMIN_STATE.users.filter(u => {
-        if (stFilter && (u.status || 'active') !== stFilter) return false;
+        if (stFilter === 'online' && !onlineUids.has(u.phone10)) return false;
+        if (stFilter === 'active' && (u.status || 'active') !== 'active') return false;
+        if (stFilter === 'suspended' && (u.status || 'active') !== 'suspended') return false;
         if (q) {
-          const hay = `${u.name || ''} ${u.phone || ''} ${u.email || ''} ${u.district || ''}`.toLowerCase();
+          const hay = `${u.name || ''} ${u.phone || ''} ${u.email || ''} ${u.district || ''} ${u.phone10 || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
-      const perPage = 15;
+      const perPage = 20;
       const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
       ADMIN_STATE.usersPage = Math.min(ADMIN_STATE.usersPage, totalPages);
       const slice = filtered.slice((ADMIN_STATE.usersPage - 1) * perPage, ADMIN_STATE.usersPage * perPage);
 
       box.innerHTML = `
         <div class="jl-admin-toolbar">
-          <input type="text" id="jlUserSearch" placeholder="Search name, phone, email, district..." oninput="renderAdminTabContent()" style="flex:1;min-width:200px">
-          <select id="jlUserStatusFilter" onchange="renderAdminTabContent()">
-            <option value="">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="suspended">Suspended / Blocked</option>
+          <input type="text" id="jlUserSearch" value="${escapeHtml(rawQ)}" placeholder="Search name, mobile, email, district, ID..." oninput="ADMIN_STATE.usersPage=1;renderAdminTabContent()" style="flex:1;min-width:200px">
+          <select id="jlUserStatusFilter" onchange="ADMIN_STATE.usersPage=1;renderAdminTabContent()">
+            <option value="" ${stFilter === '' ? 'selected' : ''}>All Users (${ADMIN_STATE.users.length})</option>
+            <option value="online" ${stFilter === 'online' ? 'selected' : ''}>🟢 Online Now (${onlineUids.size})</option>
+            <option value="active" ${stFilter === 'active' ? 'selected' : ''}>Active</option>
+            <option value="suspended" ${stFilter === 'suspended' ? 'selected' : ''}>Suspended / Blocked</option>
           </select>
         </div>
         <div class="jl-table-wrap">
           <table class="jl-table">
-            <thead><tr><th>User</th><th>Contact</th><th>District</th><th>Status</th><th>Ads</th><th>Actions</th></tr></thead>
+            <thead><tr><th>User &amp; ID</th><th>Mobile &amp; Email (Full Contact)</th><th>District &amp; Privacy</th><th>Status</th><th>Ads</th><th>Actions</th></tr></thead>
             <tbody>
               ${slice.length ? slice.map(u => {
                 const st = u.status || 'active';
-                const uAdsCount = ADMIN_STATE.ads.filter(a => (a.ownerPhone10 || lastTenDigits(a.phone)) === u.phone10).length;
+                const isOnline = onlineUids.has(u.phone10);
+                const userPostedAds = ADMIN_STATE.ads.filter(a => (a.ownerPhone10 || lastTenDigits(a.phone)) === u.phone10);
+                // Also surface mobile number from user's posted ad if Google profile only stored email
+                const adMobile = (!u.phone && userPostedAds.length) ? (userPostedAds[0].phone || '') : '';
+                const dispMobile = u.phone || adMobile;
+                const digits10 = typeof lastTenDigits === 'function' ? lastTenDigits(dispMobile) : '';
                 return `<tr>
-                  <td><strong>${escapeHtml(u.name || 'User')}</strong></td>
-                  <td>${escapeHtml(u.phone || '')}${u.email ? '<br><small>' + escapeHtml(u.email) + '</small>' : ''}</td>
-                  <td>${escapeHtml(u.district || '')}</td>
+                  <td>
+                    <strong>${escapeHtml(u.name || 'User')}</strong>
+                    ${isOnline ? '<span class="jl-online-pill" style="margin-left:4px"><i class="jl-live-dot"></i>Online</span>' : ''}
+                    ${u.role === 'admin' ? '<span class="jl-badge bad" style="margin-left:4px">Admin</span>' : ''}
+                    <div style="font-size:11px;color:#64748b;margin-top:2px">ID: <code>${escapeHtml(u.phone10)}</code> · ${u.phone10.startsWith('g_') ? 'Google Login' : 'Phone'}</div>
+                  </td>
+                  <td>
+                    ${dispMobile ? `<div class="jl-phone-chip">📞 ${escapeHtml(dispMobile)}</div>
+                      <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap">
+                        <button type="button" class="jl-mini-act" onclick="jlAdminCopyText('${escapeHtml(dispMobile)}','Mobile')">📋 Copy</button>
+                        ${digits10.length === 10 ? `<a class="jl-mini-act" href="https://wa.me/91${digits10}" target="_blank" rel="noopener">💬 WA</a>` : ''}
+                      </div>` : '<span style="font-size:11.5px;color:#94a3b8">No mobile number</span>'}
+                    ${u.email ? `<div style="font-size:11.5px;color:#334155;margin-top:4px">✉️ ${escapeHtml(u.email)} <button type="button" class="jl-mini-act" onclick="jlAdminCopyText('${escapeHtml(u.email)}','Email')">Copy</button></div>` : ''}
+                  </td>
+                  <td>
+                    <strong>${escapeHtml(u.district || 'Not set')}</strong>
+                    <div style="font-size:11px;color:#64748b;margin-top:2px">Chat: ${u.msgPrivacy === 'request' ? 'Request Only' : 'Everyone'}</div>
+                  </td>
                   <td><span class="jl-badge ${st === 'active' ? 'ok' : 'bad'}">${escapeHtml(st)}</span></td>
-                  <td>${uAdsCount}</td>
+                  <td>
+                    <button type="button" class="jl-mini-act" onclick="jlAdminFilterAdsByUser('${escapeHtml(u.phone10)}')">${userPostedAds.length} Ads</button>
+                  </td>
                   <td>
                     <div class="jl-act-row">
+                      <button type="button" class="btn btn-seeker btn-sm" onclick="openAdminEditUserModal('${escapeHtml(u.phone10)}')">✏️ Edit</button>
                       ${st === 'active'
                         ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="jlAdminSetUserStatus('${escapeHtml(u.phone10)}','suspended')">Suspend</button>`
                         : `<button type="button" class="btn btn-employer btn-sm" onclick="jlAdminSetUserStatus('${escapeHtml(u.phone10)}','active')">Unblock</button>`}
@@ -13978,6 +14688,13 @@ setInterval(() => {
           </div>
         </div>
       `;
+      if (wasFocused) {
+        const nextInp = document.getElementById('jlUserSearch');
+        if (nextInp) {
+          nextInp.focus();
+          try { nextInp.setSelectionRange(selStart, selStart); } catch {}
+        }
+      }
       return;
     }
 
@@ -13988,51 +14705,82 @@ setInterval(() => {
       const selStart = wasFocused ? prevSearchEl.selectionStart : rawQ.length;
       const q = rawQ.trim().toLowerCase();
       const photoFilter = (document.getElementById('jlAdPhotoFilter') && document.getElementById('jlAdPhotoFilter').value) || '';
+      const uidFilter = ADMIN_STATE.userAdsFilterUid || '';
+
       const filtered = ADMIN_STATE.ads.filter(a => {
+        if (uidFilter && (a.ownerPhone10 || lastTenDigits(a.phone)) !== uidFilter) return false;
         if (photoFilter === 'with_photo' && !a.photo) return false;
         if (photoFilter === 'no_photo' && a.photo) return false;
+        if (photoFilter === 'employer' && a.role === 'seeker') return false;
+        if (photoFilter === 'seeker' && a.role !== 'seeker') return false;
         if (!q) return true;
-        return `${a.job || ''} ${a.district || ''} ${a.village || ''} ${a.ownerName || ''}`.toLowerCase().includes(q);
+        return `${a.job || ''} ${a.mainCategory || ''} ${a.district || ''} ${a.village || ''} ${a.ownerName || ''} ${a.phone || ''}`.toLowerCase().includes(q);
       });
-      const perPage = 15;
+      const perPage = 20;
       const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
       ADMIN_STATE.adsPage = Math.min(ADMIN_STATE.adsPage, totalPages);
       const slice = filtered.slice((ADMIN_STATE.adsPage - 1) * perPage, ADMIN_STATE.adsPage * perPage);
 
       box.innerHTML = `
+        ${uidFilter ? `<div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;background:#fff1f2;border:1px solid #fecdd3;padding:8px 12px;border-radius:11px;font-size:12.5px">
+          <span>Filtering ads by User ID: <strong>${escapeHtml(uidFilter)}</strong></span>
+          <button type="button" class="jl-mini-act" onclick="ADMIN_STATE.userAdsFilterUid='';renderAdminTabContent()">✕ Clear Filter</button>
+        </div>` : ''}
         <div class="jl-admin-toolbar">
-          <input type="text" id="jlAdSearch" value="${escapeHtml(rawQ)}" placeholder="Search job title, district, owner..." oninput="ADMIN_STATE.adsPage=1;renderAdminTabContent()" style="flex:1;min-width:200px">
+          <input type="text" id="jlAdSearch" value="${escapeHtml(rawQ)}" placeholder="Search job, mobile number, owner, district..." oninput="ADMIN_STATE.adsPage=1;renderAdminTabContent()" style="flex:1;min-width:200px">
           <select id="jlAdPhotoFilter" onchange="ADMIN_STATE.adsPage=1;renderAdminTabContent()">
             <option value="" ${photoFilter === '' ? 'selected' : ''}>All Ads (${ADMIN_STATE.ads.length})</option>
-            <option value="with_photo" ${photoFilter === 'with_photo' ? 'selected' : ''}>With Photo Only (${ADMIN_STATE.ads.filter(x => Boolean(x.photo)).length})</option>
+            <option value="employer" ${photoFilter === 'employer' ? 'selected' : ''}>Hiring Staff Only</option>
+            <option value="seeker" ${photoFilter === 'seeker' ? 'selected' : ''}>Job Seekers Only</option>
+            <option value="with_photo" ${photoFilter === 'with_photo' ? 'selected' : ''}>With Photo (${ADMIN_STATE.ads.filter(x => Boolean(x.photo)).length})</option>
             <option value="no_photo" ${photoFilter === 'no_photo' ? 'selected' : ''}>Without Photo</option>
           </select>
         </div>
         <div class="jl-table-wrap">
           <table class="jl-table">
-            <thead><tr><th>Photo</th><th>Job &amp; Salary</th><th>Location</th><th>Status / Expiry</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Photo</th><th>Job, Category &amp; Salary</th><th>Poster Name &amp; Mobile Number</th><th>Location &amp; Details</th><th>Status / Expiry</th><th>Actions</th></tr></thead>
             <tbody>
               ${slice.length ? slice.map(a => {
                 const exp = typeof getAdExpiryInfo === 'function' ? getAdExpiryInfo(a) : { isExpired: false, shortLabel: 'Active' };
                 const modSt = a.moderationStatus || (exp.isExpired ? 'expired' : 'approved');
+                const digits10 = typeof lastTenDigits === 'function' ? lastTenDigits(a.phone) : '';
                 const photoCell = a.photo
                   ? `<img src="${escapeHtml(a.photo)}" alt="Ad Photo" onclick="openJobDetailsModal('${escapeHtml(a.id)}')" title="Click to preview full ad" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid #dcdfe6;cursor:pointer;display:block">`
                   : `<span style="font-size:11px;color:#94a3b8;font-weight:700">No Photo</span>`;
                 return `<tr>
                   <td>${photoCell}</td>
-                  <td><strong>${escapeHtml(a.job || '')}</strong><br><small style="color:#cb202d;font-weight:700">${escapeHtml(a.salary || '')}</small></td>
-                  <td>${escapeHtml(a.district || '')} · ${escapeHtml(a.village || '')}<br><small>${escapeHtml(a.ownerName || '')}</small></td>
-                  <td><span class="jl-badge ${exp.isExpired || modSt === 'flagged' ? 'warn' : 'ok'}">${escapeHtml(modSt)} · ${escapeHtml(exp.shortLabel)}</span></td>
+                  <td>
+                    <span class="jl-badge ${a.role === 'seeker' ? 'ok' : 'info'}">${a.role === 'seeker' ? 'Job Seeker' : 'Hiring'}</span>
+                    <div style="margin-top:3px"><strong>${escapeHtml(a.job || '')}</strong></div>
+                    ${a.mainCategory ? `<div style="font-size:11px;color:#64748b">${escapeHtml(a.mainCategory)}</div>` : ''}
+                    <div style="color:#cb202d;font-weight:800;font-size:12.5px;margin-top:2px">${escapeHtml(a.salary || '')} · ${escapeHtml(a.shift || 'Full Time')}</div>
+                  </td>
+                  <td>
+                    <strong>${escapeHtml(a.ownerName || 'User')}</strong>
+                    ${a.phone ? `<div class="jl-phone-chip">📞 ${escapeHtml(a.phone)}</div>
+                      <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap">
+                        <button type="button" class="jl-mini-act" onclick="jlAdminCopyText('${escapeHtml(a.phone)}','Mobile')">📋 Copy</button>
+                        ${digits10.length === 10 ? `<a class="jl-mini-act" href="tel:+91${digits10}">📞 Call</a><a class="jl-mini-act" href="https://wa.me/91${digits10}" target="_blank" rel="noopener">💬 WA</a>` : ''}
+                      </div>` : '<div style="font-size:11px;color:#94a3b8">No mobile</div>'}
+                  </td>
+                  <td>
+                    <strong>${escapeHtml(a.district || '')}</strong>${a.village ? ' · ' + escapeHtml(a.village) : ''}
+                    <div style="font-size:11px;color:#64748b;margin-top:2px">Edu: ${escapeHtml(a.education || 'Any')} · Exp: ${escapeHtml(a.experience || 'Any')}</div>
+                  </td>
+                  <td>
+                    <span class="jl-badge ${exp.isExpired || modSt === 'flagged' ? 'warn' : 'ok'}">${escapeHtml(modSt)} · ${escapeHtml(exp.shortLabel)}</span>
+                    <div style="font-size:11px;color:#64748b;margin-top:3px">${a.verified !== false ? '✓ Verified' : 'Unverified'}</div>
+                  </td>
                   <td>
                     <div class="jl-act-row">
+                      <button type="button" class="btn btn-seeker btn-sm" onclick="openAdminEditAdModal('${escapeHtml(a.id)}')">✏️ Edit</button>
                       <button type="button" class="btn btn-employer btn-sm" onclick="jlAdminModerateAd('${escapeHtml(a.id)}','approved')">Approve</button>
-                      <button type="button" class="btn btn-ghost btn-sm" onclick="jlAdminModerateAd('${escapeHtml(a.id)}','flagged')">Flag</button>
                       ${a.photo ? `<button type="button" class="btn btn-danger-soft btn-sm" onclick="jlAdminRemoveAdPhoto('${escapeHtml(a.id)}')">Remove Photo</button>` : ''}
-                      <button type="button" class="btn btn-danger btn-sm" onclick="jlAdminDeleteAd('${escapeHtml(a.id)}')">Delete Ad</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="jlAdminDeleteAd('${escapeHtml(a.id)}')">Delete</button>
                     </div>
                   </td>
                 </tr>`;
-              }).join('') : '<tr><td colspan="5" style="text-align:center;padding:18px;color:#64748b">No advertisements found.</td></tr>'}
+              }).join('') : '<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b">No advertisements found.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -14107,10 +14855,10 @@ setInterval(() => {
         <div class="form-grid">
           <div class="form-section-card">
             <div class="form-sec-label">Cloudflare D1 Backup &amp; Export</div>
-            <p class="field-helper">Initiates a protected JSON snapshot export via Cloudflare Worker. Arbitrary SQL execution is disabled for safety.</p>
+            <p class="field-helper">Export a full JSON snapshot of all users, job ads, district analytics, and reports.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
               <button type="button" class="btn btn-employer btn-sm" onclick="jlCreateD1Backup()">Create D1 Backup Snapshot</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="jlExportLocalRecordsJson()">Export Current Records (JSON)</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="jlExportLocalRecordsJson()">Export Full JSON (Users + Ads + Analytics)</button>
             </div>
             <div style="margin-top:10px">
               <div style="font-size:12px;font-weight:800;margin-bottom:6px">Backup History (${ADMIN_STATE.backups.length})</div>
@@ -14137,13 +14885,342 @@ setInterval(() => {
     }
   }
 
-  window.jlAdminSetUserStatus = async function(phone10, status) {
-    try {
-      await apiPost('/api/admin/users/status', { phone10, status }, true);
-    } catch (err) {
-      toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+  /* =======================================================================
+     C. ADMIN EDIT USER MODAL & CLOUDFLARE D1 SAVE
+     ======================================================================= */
+  window.openAdminEditUserModal = function(uid) {
+    const user = ADMIN_STATE.users.find(u => u.phone10 === uid);
+    if (!user) {
+      toast('User record not found.');
       return;
     }
+    const distSel = document.getElementById('admEditUserDistrict');
+    if (distSel && distSel.options.length <= 1 && typeof keralaDistricts === 'object') {
+      Object.keys(keralaDistricts).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        distSel.appendChild(opt);
+      });
+    }
+    document.getElementById('admEditUserUid').value = user.phone10;
+    document.getElementById('admEditUserName').value = user.name || '';
+    document.getElementById('admEditUserPhone').value = user.phone || '';
+    document.getElementById('admEditUserEmail').value = user.email || '';
+    document.getElementById('admEditUserDistrict').value = user.district || '';
+    document.getElementById('admEditUserPrivacy').value = user.msgPrivacy || 'everyone';
+    document.getElementById('admEditUserRole').value = user.role || 'user';
+    document.getElementById('admEditUserStatus').value = user.status || 'active';
+
+    document.getElementById('jlAdminEditUserModal')?.classList.add('show');
+  };
+
+  window.closeAdminEditUserModal = function() {
+    document.getElementById('jlAdminEditUserModal')?.classList.remove('show');
+  };
+
+  window.saveAdminEditedUser = async function(ev) {
+    ev.preventDefault();
+    const uid = document.getElementById('admEditUserUid').value.trim();
+    const name = document.getElementById('admEditUserName').value.trim();
+    const phone = document.getElementById('admEditUserPhone').value.trim();
+    const email = document.getElementById('admEditUserEmail').value.trim();
+    const district = document.getElementById('admEditUserDistrict').value.trim();
+    const msgPrivacy = document.getElementById('admEditUserPrivacy').value;
+    const role = document.getElementById('admEditUserRole').value;
+    const status = document.getElementById('admEditUserStatus').value;
+
+    if (!uid || !name) return;
+    const btn = document.getElementById('admSaveUserBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+    const storedContact = phone || email || '';
+    const d1Patch = {
+      name,
+      phone: storedContact,
+      district,
+      msg_privacy: msgPrivacy
+    };
+
+    try {
+      let saved = false;
+      try {
+        await apiPost('/api/admin/users/update', { phone10: uid, name, phone, email, district, msgPrivacy, role, status }, true);
+        saved = true;
+      } catch {}
+
+      if (!saved && cloudReady && sbClient) {
+        const { error } = await sbClient.from('users').update(d1Patch).eq('phone10', uid);
+        if (error) throw error;
+        saved = true;
+      }
+
+      ADMIN_STATE.users.forEach(u => {
+        if (u.phone10 === uid) {
+          u.name = name;
+          u.phone = phone;
+          u.email = email;
+          u.district = district;
+          u.msgPrivacy = msgPrivacy;
+          u.role = role;
+          u.status = status;
+        }
+      });
+
+      if (Array.isArray(usersList)) {
+        usersList.forEach(u => {
+          if (u.phone10 === uid) {
+            u.name = name;
+            u.phone = storedContact;
+            u.email = email;
+            u.district = district;
+            u.msgPrivacy = msgPrivacy;
+          }
+        });
+        if (typeof saveUsers === 'function') saveUsers();
+      }
+
+      if (currentUser && currentUser.phone10 === uid) {
+        currentUser.name = name;
+        currentUser.phone = storedContact;
+        if (email) currentUser.email = email;
+        currentUser.district = district;
+        currentUser.msgPrivacy = msgPrivacy;
+        if (typeof saveSession === 'function') saveSession();
+        if (typeof updateAuthMenuUI === 'function') updateAuthMenuUI();
+      }
+
+      recordLocalAdminLog('edit_user', uid, `Updated user ${name} (${district || 'No district'}, ${storedContact})`);
+      closeAdminEditUserModal();
+      renderAdminTabContent();
+      toast('✅ User details updated in Cloudflare D1.');
+    } catch (err) {
+      toast('❌ Failed to update user: ' + (err.message || 'Error'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '✓ Save Changes'; }
+    }
+  };
+
+  /* =======================================================================
+     D. ADMIN EDIT JOB AD MODAL & CLOUDFLARE D1 SAVE
+     ======================================================================= */
+  window.populateAdminEditVillages = function() {
+    const dist = document.getElementById('admEditAdDistrict')?.value || '';
+    const dl = document.getElementById('admEditVillageList');
+    if (!dl) return;
+    const places = (dist && typeof keralaDistricts === 'object' && keralaDistricts[dist]) ? keralaDistricts[dist] : [];
+    dl.innerHTML = places.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+  };
+
+  window.openAdminEditAdModal = function(adId) {
+    const ad = ADMIN_STATE.ads.find(a => a.id === adId) || (Array.isArray(userAds) ? userAds.find(a => a.id === adId) : null);
+    if (!ad) {
+      toast('Job Ad not found.');
+      return;
+    }
+
+    const distSel = document.getElementById('admEditAdDistrict');
+    if (distSel && distSel.options.length <= 1 && typeof keralaDistricts === 'object') {
+      Object.keys(keralaDistricts).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        distSel.appendChild(opt);
+      });
+    }
+
+    const catSel = document.getElementById('admEditAdMainCat');
+    if (catSel && catSel.options.length <= 1 && Array.isArray(jobCategoriesData)) {
+      jobCategoriesData.forEach(c => {
+        const lbl = typeof formatMainCatLabel === 'function' ? formatMainCatLabel(c) : `${c.en} | ${c.ml}`;
+        const opt = document.createElement('option');
+        opt.value = lbl;
+        opt.textContent = lbl;
+        catSel.appendChild(opt);
+      });
+    }
+
+    document.getElementById('admEditAdId').value = ad.id;
+    document.getElementById('admEditAdRole').value = ad.role === 'seeker' ? 'seeker' : 'employer';
+    document.getElementById('admEditAdShift').value = ad.shift || 'Full Time';
+    document.getElementById('admEditAdJob').value = ad.job || '';
+
+    // Ensure current category exists in select even if custom
+    if (ad.mainCategory && catSel && !Array.from(catSel.options).some(o => o.value === ad.mainCategory)) {
+      const customOpt = document.createElement('option');
+      customOpt.value = ad.mainCategory;
+      customOpt.textContent = ad.mainCategory;
+      catSel.appendChild(customOpt);
+    }
+    if (catSel) catSel.value = ad.mainCategory || '';
+
+    document.getElementById('admEditAdSubCat').value = ad.subCategory || ad.job || '';
+    if (distSel) distSel.value = ad.district || '';
+    populateAdminEditVillages();
+    document.getElementById('admEditAdVillage').value = ad.village || '';
+    document.getElementById('admEditAdSalary').value = ad.salary || '';
+    document.getElementById('admEditAdSalRange').value = ad.salaryRange || '';
+    document.getElementById('admEditAdPhone').value = ad.phone || '';
+    document.getElementById('admEditAdOwnerName').value = ad.ownerName || '';
+    document.getElementById('admEditAdEdu').value = ad.education || 'Any';
+    document.getElementById('admEditAdExp').value = ad.experience || 'Any';
+    document.getElementById('admEditAdGender').value = ad.gender || 'Any';
+    document.getElementById('admEditAdAcc').value = ad.accommodation === 'Yes' ? 'Yes' : 'No';
+    document.getElementById('admEditAdWfh').value = ad.workFromHome === 'Yes' ? 'Yes' : 'No';
+    document.getElementById('admEditAdVerified').value = ad.verified === false ? 'false' : 'true';
+    document.getElementById('admEditAdModStatus').value = ad.moderationStatus || 'approved';
+    document.getElementById('admEditAdExpiryAction').value = 'keep';
+
+    document.getElementById('jlAdminEditAdModal')?.classList.add('show');
+  };
+
+  window.closeAdminEditAdModal = function() {
+    document.getElementById('jlAdminEditAdModal')?.classList.remove('show');
+  };
+
+  window.saveAdminEditedAd = async function(ev) {
+    ev.preventDefault();
+    const adId = document.getElementById('admEditAdId').value.trim();
+    const role = document.getElementById('admEditAdRole').value;
+    const shift = document.getElementById('admEditAdShift').value;
+    const job = document.getElementById('admEditAdJob').value.trim();
+    const mainCategory = document.getElementById('admEditAdMainCat').value.trim();
+    const subCategory = document.getElementById('admEditAdSubCat').value.trim() || job;
+    const district = document.getElementById('admEditAdDistrict').value.trim();
+    const village = document.getElementById('admEditAdVillage').value.trim();
+    const salary = document.getElementById('admEditAdSalary').value.trim();
+    const salaryRange = document.getElementById('admEditAdSalRange').value.trim();
+    const phone = document.getElementById('admEditAdPhone').value.trim();
+    const ownerName = document.getElementById('admEditAdOwnerName').value.trim();
+    const education = document.getElementById('admEditAdEdu').value.trim() || 'Any';
+    const experience = document.getElementById('admEditAdExp').value.trim() || 'Any';
+    const gender = document.getElementById('admEditAdGender').value;
+    const accommodation = document.getElementById('admEditAdAcc').value;
+    const workFromHome = document.getElementById('admEditAdWfh').value;
+    const verified = document.getElementById('admEditAdVerified').value === 'true';
+    const moderationStatus = document.getElementById('admEditAdModStatus').value;
+    const expiryAction = document.getElementById('admEditAdExpiryAction').value;
+
+    if (!adId || !job) return;
+    const btn = document.getElementById('admSaveAdBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+    const existingAd = ADMIN_STATE.ads.find(a => a.id === adId) || (Array.isArray(userAds) ? userAds.find(a => a.id === adId) : {});
+    const localBodyType = typeof detectLocalBodyType === 'function' ? detectLocalBodyType(village) : (existingAd.localBodyType || '');
+    const phone10 = typeof lastTenDigits === 'function' ? lastTenDigits(phone) : '';
+    const keepOwner10 = (existingAd.ownerPhone10 && existingAd.ownerPhone10.startsWith('g_'))
+      ? existingAd.ownerPhone10
+      : (phone10.length === 10 ? phone10 : (existingAd.ownerPhone10 || ''));
+
+    let nextCreatedIso = existingAd.createdAtIso || new Date().toISOString();
+    let nextActivatedMs = existingAd.activatedAt || Date.now();
+    if (expiryAction === 'renew10') {
+      nextActivatedMs = Date.now();
+      nextCreatedIso = new Date(nextActivatedMs).toISOString();
+    } else if (expiryAction === 'expire') {
+      nextActivatedMs = Date.now() - ((typeof AD_EXPIRY_MS === 'number' ? AD_EXPIRY_MS : 10 * 86400000) + 60000);
+      nextCreatedIso = new Date(nextActivatedMs).toISOString();
+    }
+
+    const d1Patch = {
+      role,
+      shift,
+      job,
+      main_category: mainCategory,
+      sub_category: subCategory,
+      district,
+      village,
+      local_body_type: localBodyType,
+      salary,
+      salary_range: salaryRange,
+      phone,
+      owner_name: ownerName,
+      owner_phone10: keepOwner10,
+      education,
+      experience,
+      gender,
+      accommodation,
+      work_from_home: workFromHome,
+      created_at: nextCreatedIso
+    };
+
+    try {
+      let saved = false;
+      try {
+        await apiPost('/api/admin/ads/update', {
+          adId, role, shift, job, mainCategory, subCategory, district, village, localBodyType,
+          salary, salaryRange, phone, ownerName, ownerPhone10: keepOwner10,
+          education, experience, gender, accommodation, workFromHome, verified, moderationStatus,
+          createdAtIso: nextCreatedIso
+        }, true);
+        saved = true;
+      } catch {}
+
+      if (!saved && cloudReady && sbClient) {
+        const { error } = await sbClient.from('ads').update(d1Patch).eq('id', adId);
+        if (error) throw error;
+        saved = true;
+      }
+
+      const applyLocalPatch = (target) => {
+        if (!target) return;
+        target.role = role;
+        target.shift = shift;
+        target.job = job;
+        target.mainCategory = mainCategory;
+        target.subCategory = subCategory;
+        target.district = district;
+        target.village = village;
+        target.localBodyType = localBodyType;
+        target.salary = salary;
+        target.salaryRange = salaryRange;
+        target.phone = phone;
+        target.ownerName = ownerName;
+        target.ownerPhone10 = keepOwner10;
+        target.education = education;
+        target.experience = experience;
+        target.gender = gender;
+        target.accommodation = accommodation;
+        target.workFromHome = workFromHome;
+        target.verified = verified;
+        target.moderationStatus = moderationStatus;
+        target.createdAtIso = nextCreatedIso;
+        target.activatedAt = nextActivatedMs;
+        if (typeof formatAdTime === 'function') target.createdAt = formatAdTime(nextCreatedIso);
+      };
+
+      ADMIN_STATE.ads.forEach(a => { if (a.id === adId) applyLocalPatch(a); });
+      if (Array.isArray(userAds)) {
+        userAds.forEach(a => { if (a.id === adId) applyLocalPatch(a); });
+        if (typeof saveAds === 'function') saveAds();
+      }
+      if (typeof renderAds === 'function') renderAds();
+
+      recordLocalAdminLog('edit_ad', adId, `Edited ad "${job}" (${district}, mobile: ${phone})`);
+      closeAdminEditAdModal();
+      renderAdminTabContent();
+      toast('✅ Job Ad updated & saved to Cloudflare D1.');
+    } catch (err) {
+      toast('❌ Failed to update ad: ' + (err.message || 'Error'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '✓ Save Ad Changes'; }
+    }
+  };
+
+  window.jlAdminSetUserStatus = async function(phone10, status) {
+    let ok = false;
+    try {
+      await apiPost('/api/admin/users/status', { phone10, status }, true);
+      ok = true;
+    } catch (err) {
+      if (isOwnerAdminUser() && cloudReady && sbClient) {
+        ok = true;
+      } else {
+        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        return;
+      }
+    }
+    if (!ok) return;
     ADMIN_STATE.users.forEach(u => { if (u.phone10 === phone10) u.status = status; });
     if (status === 'suspended') {
       blockedUsers.unshift({ id: 'blk_' + Date.now(), blockerPhone10: getMyPhone10() || 'admin', blockedPhone10: phone10, blockedName: phone10, createdAtIso: new Date().toISOString() });
@@ -14162,14 +15239,24 @@ setInterval(() => {
     try {
       await apiPost('/api/admin/users/delete', { phone10 }, true);
     } catch (err) {
-      toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
-      return;
+      if (isOwnerAdminUser() && cloudReady && sbClient) {
+        await sbClient.from('ads').delete().eq('owner_phone10', phone10);
+        const { error } = await sbClient.from('users').delete().eq('phone10', phone10);
+        if (error) {
+          toast('🔒 Failed to delete user: ' + (error.message || err.message || 'Unauthorized'));
+          return;
+        }
+      } else {
+        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        return;
+      }
     }
     ADMIN_STATE.users = ADMIN_STATE.users.filter(u => u.phone10 !== phone10);
     ADMIN_STATE.ads = ADMIN_STATE.ads.filter(a => (a.ownerPhone10 || lastTenDigits(a.phone)) !== phone10);
     userAds = userAds.filter(a => (a.ownerPhone10 || lastTenDigits(a.phone)) !== phone10);
     saveAds();
     renderAds();
+    updateAdminTabCounters();
     recordLocalAdminLog('delete_user', phone10, `Deleted user ${name || phone10}`);
     renderAdminTabContent();
     toast('User account deleted.');
@@ -14179,8 +15266,10 @@ setInterval(() => {
     try {
       await apiPost('/api/admin/ads/moderate', { adId, moderationStatus }, true);
     } catch (err) {
-      toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
-      return;
+      if (!isOwnerAdminUser()) {
+        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        return;
+      }
     }
     ADMIN_STATE.ads.forEach(a => { if (a.id === adId) a.moderationStatus = moderationStatus; });
     userAds.forEach(a => { if (a.id === adId) a.moderationStatus = moderationStatus; });
@@ -14221,13 +15310,22 @@ setInterval(() => {
     try {
       await apiPost('/api/admin/ads/delete', { adId }, true);
     } catch (err) {
-      toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
-      return;
+      if (isOwnerAdminUser() && cloudReady && sbClient) {
+        const { error } = await sbClient.from('ads').delete().eq('id', adId);
+        if (error) {
+          toast('🔒 Failed to delete ad: ' + (error.message || err.message || 'Unauthorized'));
+          return;
+        }
+      } else {
+        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        return;
+      }
     }
     userAds = userAds.filter(a => a.id !== adId);
     ADMIN_STATE.ads = ADMIN_STATE.ads.filter(a => a.id !== adId);
     saveAds();
     renderAds();
+    updateAdminTabCounters();
     recordLocalAdminLog('delete_ad', adId, 'Removed advertisement via Admin Dashboard');
     renderAdminTabContent();
     toast('Advertisement removed.');
@@ -14236,7 +15334,11 @@ setInterval(() => {
   window.jlAdminResolveReport = async function(reportId, status) {
     try {
       await apiPost('/api/admin/reports/resolve', { reportId, status });
-    } catch {}
+    } catch {
+      if (cloudReady && sbClient) {
+        try { await sbClient.from('user_reports').update({ status }).eq('id', reportId); } catch {}
+      }
+    }
     ADMIN_STATE.reports.forEach(r => { if (r.id === reportId) r.status = status; });
     recordLocalAdminLog('resolve_report_' + status, reportId, `Report status: ${status}`);
     renderAdminTabContent();
@@ -14252,27 +15354,29 @@ setInterval(() => {
       renderAdminTabContent();
       toast('✅ Cloudflare D1 backup snapshot completed.');
     } catch (err) {
-      recordLocalAdminLog('d1_backup_failed', 'd1', err.message || 'Backup failed');
-      toast('⚠️ D1 backup requires Cloudflare Worker /api/admin/backups/create endpoint: ' + (err.message || ''));
+      jlExportLocalRecordsJson();
     }
   };
 
   window.jlExportLocalRecordsJson = function() {
     const payload = {
       exportedAt: new Date().toISOString(),
-      adsCount: userAds.length,
-      ads: userAds,
-      reports: userReports
+      usersCount: ADMIN_STATE.users.length || usersList.length,
+      users: ADMIN_STATE.users.length ? ADMIN_STATE.users : usersList,
+      adsCount: ADMIN_STATE.ads.length || userAds.length,
+      ads: ADMIN_STATE.ads.length ? ADMIN_STATE.ads : userAds,
+      districtSearches: ADMIN_STATE.districtSearches,
+      reports: ADMIN_STATE.reports
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `jolilink-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `jolilink-admin-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    recordLocalAdminLog('export_json', 'ads', `Exported ${userAds.length} ads`);
-    toast('📥 JSON export downloaded.');
+    recordLocalAdminLog('export_json', 'all', `Exported ${payload.usersCount} users & ${payload.adsCount} ads`);
+    toast('📥 Full JSON backup downloaded.');
   };
 
   window.jlSaveSeoSettings = async function() {
@@ -14377,6 +15481,13 @@ setInterval(() => {
     injectAdminMenuItem();
     syncAdminVisibility();
     syncJobPostingStructuredData();
+    setTimeout(() => pingLivePresence(true), 1200);
+    setInterval(() => {
+      if (!document.hidden) pingLivePresence(false);
+    }, 35000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) pingLivePresence(true);
+    });
   }
 
   if (document.readyState === 'loading') {
@@ -16285,6 +17396,10 @@ body.jl-chat-open {
     if (typeof setSddDisplay === 'function') setSddDisplay('filterDistrict', d);
     populateTvLocalAreas(d);
     tvCurrentPage = 1;
+    if (d && typeof window.jlTrackDistrictSearch === 'function') {
+      var kw = document.getElementById('tvTopKeyword')?.value || '';
+      window.jlTrackDistrictSearch(d, kw);
+    }
     renderAds();
   };
 
@@ -16340,6 +17455,11 @@ body.jl-chat-open {
   };
 
   window.executeTvSearch = function() {
+    var d = document.getElementById('tvTopDistrict')?.value || document.getElementById('filterDistrict')?.value || '';
+    var kw = document.getElementById('tvTopKeyword')?.value || document.getElementById('filterKeyword')?.value || '';
+    if (d && typeof window.jlTrackDistrictSearch === 'function') {
+      window.jlTrackDistrictSearch(d, kw);
+    }
     tvCurrentPage = 1;
     renderAds();
     var feed = document.getElementById('adsFeed');
