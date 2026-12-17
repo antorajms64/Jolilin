@@ -433,6 +433,550 @@
 }
 </style>
 <style id="jl-v38-anti-hang-perf-css">.jl-wiz-cat-card,.jl-wiz-card-box,.jl-wiz-ai-card{contain:layout style}@media(max-width:768px){.jl-wiz-cat-card{box-shadow:0 4px 12px -4px rgba(15,23,42,0.10),inset 0 1px 0 #FFFFFF !important}.jl-wiz-cat-medallion{box-shadow:0 4px 10px -3px rgba(15,23,42,0.14),inset 0 1px 0 rgba(255,255,255,0.85) !important}.jl-wiz-pane{animation-duration:.15s !important}}</style>
+<style id="jl-v39-jobs-3d-wizard-css">
+#formModal[data-mod="jobs"]{
+  z-index:122 !important;
+  padding:12px !important;
+  background:rgba(15,23,42,0.58) !important;
+  --wiz-a1:#E61C64;
+  --wiz-a2:#B80D4D;
+  --wiz-glow:rgba(226,28,100,0.34);
+  --wiz-soft:#FFF1F4;
+  --wiz-border:#FECDD6;
+  --wiz-text:#B80D4D;
+}
+#formModal[data-mod="jobs"] .jl-wiz-card{
+  width:min(580px,100%) !important;max-width:100% !important;max-height:92vh !important;
+  padding:0 !important;border-radius:26px !important;overflow:hidden !important;
+  display:flex !important;flex-direction:column !important;
+  background:linear-gradient(180deg,#F8FAFC 0%,#F1F5F9 100%) !important;
+  border:1px solid rgba(255,255,255,0.92) !important;
+  box-shadow:0 32px 72px -14px rgba(15,23,42,0.34),0 8px 24px rgba(15,23,42,0.12),inset 0 2px 0 #FFFFFF !important;
+}
+#formModal[data-mod="jobs"] .jl-wiz-card::before{display:none !important;content:none !important}
+#formModal[data-mod="jobs"] #modalHeading{
+  margin:0 !important;font-size:16.5px !important;font-weight:900 !important;color:#0F172A !important;
+  line-height:1.25 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;
+}
+#formModal[data-mod="jobs"] #modalSubHint{
+  display:block !important;margin:1px 0 0 !important;font-size:11.5px !important;font-weight:700 !important;
+  color:#64748B !important;line-height:1.25 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;
+}
+#formModal[data-mod="jobs"] #adForm.jl-wiz-form{
+  flex:1 1 auto !important;min-height:0 !important;
+  overflow-y:auto !important;overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch !important;overscroll-behavior:contain !important;
+  padding:13px 13px 22px !important;gap:0 !important;display:flex !important;flex-direction:column !important;
+  background:transparent !important;
+}
+#formModal[data-mod="jobs"] .seg-control{
+  background:linear-gradient(180deg,#E6EBF3 0%,#EEF2F8 100%) !important;
+  border:1px solid #DCE3EE !important;border-radius:16px !important;padding:5px !important;
+  box-shadow:inset 0 2px 5px rgba(15,23,42,0.09),0 1px 0 #FFFFFF !important;
+}
+#formModal[data-mod="jobs"] .seg-control .seg-btn{
+  border-radius:12px !important;min-height:42px !important;font-size:13px !important;font-weight:800 !important;
+  color:#475569 !important;background:transparent !important;padding:8px 8px !important;box-shadow:none !important;
+}
+#formModal[data-mod="jobs"] .seg-control #roleSegEmployer.active,
+#formModal[data-mod="jobs"] .seg-control #roleSegSeeker.active{
+  background:linear-gradient(145deg,var(--wiz-a1) 0%,var(--wiz-a2) 100%) !important;
+  color:#FFFFFF !important;
+  box-shadow:0 8px 18px -4px var(--wiz-glow),inset 0 1.5px 0 rgba(255,255,255,0.34),inset 0 -2.5px 0 rgba(0,0,0,0.18) !important;
+}
+#formModal[data-mod="jobs"] .jl-wiz-search-box input{
+  border:0 !important;background:transparent !important;box-shadow:none !important;
+  padding:10px 0 !important;min-height:0 !important;border-radius:0 !important;
+}
+.jl-job-wiz-qclr{
+  width:24px;height:24px;border-radius:50%;border:0;flex-shrink:0;
+  background:#E2E8F0;color:#475569;font-size:11px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+#formModal[data-mod="jobs"] .jl-wiz-field label{
+  font-size:12.5px !important;font-weight:800 !important;color:#1E293B !important;margin-bottom:0 !important;
+}
+#formModal[data-mod="jobs"] .jl-wiz-field input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]),
+#formModal[data-mod="jobs"] .sdd-trigger{
+  min-height:46px !important;border-radius:14px !important;
+  border:1.5px solid #D8E1EB !important;
+  background:linear-gradient(180deg,#FAFBFD 0%,#FFFFFF 100%) !important;
+  font-size:14.5px !important;font-weight:700 !important;color:#0F172A !important;
+  padding:10px 13px !important;
+  box-shadow:inset 0 1.5px 3px rgba(15,23,42,0.04) !important;
+}
+#formModal[data-mod="jobs"] .jl-wiz-field input:not([type="checkbox"]):focus,
+#formModal[data-mod="jobs"] .sdd.open .sdd-trigger{
+  background:#FFFFFF !important;border-color:var(--wiz-a1) !important;
+  box-shadow:0 0 0 3.5px rgba(226,28,100,0.14) !important;
+}
+#formModal[data-mod="jobs"] .sdd-search-input{
+  border:0 !important;background:transparent !important;box-shadow:none !important;
+  min-height:0 !important;padding:4px 0 !important;
+}
+#formModal[data-mod="jobs"] #publishSubmitBtn{
+  width:auto !important;flex:1 !important;min-height:48px !important;border-radius:15px !important;
+  font-size:14.5px !important;font-weight:900 !important;
+}
+#formModal[data-mod="jobs"] .jl-wiz-cat-badge-direct{
+  display:inline-flex;align-items:center;padding:1.5px 7px;border-radius:999px;
+  background:var(--wiz-soft);border:1px solid var(--wiz-border);color:var(--wiz-text);
+  font-size:10px;font-weight:800;margin-left:5px;vertical-align:middle;
+}
+#formModal[data-mod="jobs"].form-kbd-open .jl-wiz-stepper,
+#formModal[data-mod="jobs"].form-kbd-open #modalSubHint{display:none !important}
+#formModal[data-mod="jobs"].form-kbd-open .jl-wiz-header{padding:8px 12px !important}
+#formModal[data-mod="jobs"].form-kbd-open .jl-wiz-footer{padding:7px 12px !important}
+#formModal[data-mod="jobs"].form-kbd-open .jl-wiz-btn-next,
+#formModal[data-mod="jobs"].form-kbd-open .jl-wiz-btn-back{min-height:42px !important;font-size:13.5px !important}
+@media(max-width:740px){
+  #formModal[data-mod="jobs"].show{
+    position:fixed !important;inset:0 !important;padding:0 !important;margin:0 !important;
+    align-items:stretch !important;justify-content:stretch !important;
+    background:#F4F7FB !important;
+  }
+  #formModal[data-mod="jobs"].show .jl-wiz-card{
+    width:100% !important;max-width:100% !important;height:100% !important;max-height:100% !important;
+    border-radius:0 !important;border:0 !important;box-shadow:none !important;
+  }
+  #formModal[data-mod="jobs"] .jl-wiz-grid-2{grid-template-columns:1fr !important;gap:10px !important}
+}
+</style>
+<style id="jl-v40-grid-gallery-watermark-css">
+/* =========================================================================
+   1. SUPER OLX-STYLE 2-COLUMN SIDE-BY-SIDE AD MARKETPLACE GRID (#splitFeed)
+   ========================================================================= */
+#splitFeed.tv-listings-stack{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:10px !important;
+  align-items:stretch !important;
+}
+#splitFeed.tv-listings-stack > .empty-box{
+  grid-column:1 / -1 !important;
+}
+@media(min-width:768px){
+  #splitFeed.tv-listings-stack{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:14px !important;
+  }
+}
+@media(min-width:1100px){
+  #splitFeed.tv-listings-stack{
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:16px !important;
+  }
+}
+
+/* Super Clean OLX-Style 3D Ad Card */
+#splitFeed .tv-job-card.jl-grid-ad-card{
+  position:relative !important;
+  display:flex !important;
+  flex-direction:column !important;
+  padding:0 !important;
+  gap:0 !important;
+  border-radius:20px !important;
+  border:1px solid #E3E9F2 !important;
+  border-left:1px solid #E3E9F2 !important;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FCFDFE 100%) !important;
+  box-shadow:0 10px 24px -10px rgba(15,23,42,0.12),0 2px 6px rgba(15,23,42,0.05),inset 0 1.5px 0 #FFFFFF !important;
+  overflow:hidden !important;
+  height:100% !important;
+  min-width:0 !important;
+  contain:layout style !important;
+}
+#splitFeed .tv-job-card.jl-grid-ad-card::before{
+  display:none !important;content:none !important;
+}
+#splitFeed .tv-job-card.jl-grid-ad-card::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:3.5px;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,var(--jl-sw-hero-1,#E61C64) 0%,var(--jl-sw-accent-dark,#A10A42) 100%);
+}
+#splitFeed .tv-job-card.jl-grid-ad-card.is-seeker::after{
+  background:linear-gradient(90deg,#22C55E 0%,#15803D 100%);
+}
+#splitFeed .tv-job-card.jl-grid-ad-card:hover{
+  transform:translateY(-2px) !important;
+  box-shadow:0 16px 32px -10px rgba(15,23,42,0.16),0 4px 10px rgba(15,23,42,0.06) !important;
+}
+
+/* Cover Photo Banner (Clickable -> Opens Details Gallery) */
+.jl-grid-media{
+  position:relative;
+  width:100%;
+  height:130px;
+  background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%);
+  overflow:hidden;
+  flex-shrink:0;
+  cursor:pointer;
+}
+@media(min-width:768px){
+  .jl-grid-media{height:164px}
+}
+.jl-grid-media img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .32s cubic-bezier(0.22,1,0.36,1);
+}
+.jl-grid-ad-card:hover .jl-grid-media img{transform:scale(1.04)}
+.jl-grid-media::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(15,23,42,0.28) 0%,transparent 38%,transparent 62%,rgba(15,23,42,0.62) 100%);
+}
+.jl-grid-media-top{
+  position:absolute;top:7px;left:7px;right:7px;z-index:3;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:4px;
+}
+.jl-grid-media-bot{
+  position:absolute;left:7px;right:7px;bottom:7px;z-index:3;
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+}
+.jl-grid-ver-overlay{
+  background:rgba(20,83,45,0.88) !important;
+  border:1px solid rgba(134,239,172,0.55) !important;
+  color:#DCFCE7 !important;
+  padding:2.5px 7px !important;
+  font-size:9.8px !important;
+  line-height:1.15 !important;
+}
+.jl-grid-cat-tag{
+  display:inline-block;max-width:calc(100% - 54px);
+  padding:2.5px 7px;border-radius:7px;
+  background:rgba(15,23,42,0.74);
+  border:1px solid rgba(255,255,255,0.18);
+  color:#FFFFFF;font-size:9.8px;font-weight:800;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.jl-grid-photo-cnt{
+  flex-shrink:0;display:inline-flex;align-items:center;gap:3px;
+  padding:2.5px 7px;border-radius:999px;
+  background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.24);
+  color:#FFFFFF;font-family:"Plus Jakarta Sans",sans-serif;font-size:10px;font-weight:800;line-height:1.2;
+}
+.jl-grid-media-tools{
+  display:inline-flex;align-items:center;gap:4px;flex-shrink:0;
+}
+.jl-grid-fab-btn{
+  width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,0.82);
+  background:rgba(255,255,255,0.92);color:#334155;
+  display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  box-shadow:0 3px 10px rgba(15,23,42,0.18);
+  transition:transform .16s ease,color .16s ease,background .16s ease;
+}
+.jl-grid-fab-btn:active{transform:scale(0.90)}
+.jl-grid-fab-btn.save-heart.saved{background:#FFF1F2;border-color:#FECDD3;color:#E23744}
+.jl-grid-fab-btn.share-btn{color:#15803D}
+
+/* Sleek No-Photo Header Band (for text-only job ads) */
+.jl-grid-nophoto-top{
+  padding:11px 9px 6px;
+  background:var(--jl-tint-bg,linear-gradient(135deg,#FFF5F7 0%,#FFFFFF 100%));
+  border-bottom:1px solid var(--jl-tint-border,#FDE2E7);
+  cursor:pointer;
+}
+.jl-grid-ad-card.is-seeker .jl-grid-nophoto-top{
+  background:linear-gradient(135deg,#F0FDF4 0%,#FFFFFF 100%);
+  border-bottom-color:#DCFCE7;
+}
+.jl-grid-np-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:5px;
+}
+.jl-grid-cat-pill{
+  font-size:9.8px !important;padding:2.5px 7px !important;border-radius:7px !important;
+  max-width:calc(100% - 62px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.jl-grid-nophoto-top .jl-grid-fab-btn{
+  width:26px;height:26px;border-color:#E2E8F0;box-shadow:0 2px 6px rgba(15,23,42,0.07);
+}
+
+/* Card Body */
+.jl-grid-body{
+  flex:1 1 auto;
+  padding:9px 9px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:5.5px;
+  min-width:0;
+}
+.jl-grid-price-row{cursor:pointer}
+.jl-grid-price{
+  font-family:"Plus Jakarta Sans","Anek Malayalam",sans-serif !important;
+  font-size:15px !important;font-weight:900 !important;line-height:1.2 !important;
+  color:var(--jl-sw-accent,#D8125B) !important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.jl-grid-ad-card.is-seeker .jl-grid-price{color:#15803D !important}
+.jl-grid-title{
+  font-size:12.8px !important;font-weight:800 !important;line-height:1.32 !important;
+  color:#0F172A !important;margin:0 !important;cursor:pointer;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:2.64em;
+}
+.jl-grid-badges{
+  display:flex !important;flex-wrap:wrap !important;gap:4px !important;margin:0 !important;
+}
+.jl-grid-badges .tv-shift-badge,
+.jl-grid-badges .tv-verified-pill,
+.jl-grid-badges .tv-wfh-badge,
+.jl-grid-badges .tv-spec-mini-chip{
+  font-size:9.6px !important;padding:2px 6px !important;line-height:1.2 !important;
+}
+.jl-grid-meta{
+  padding-top:5px !important;margin-top:0 !important;gap:2.5px !important;
+  border-top:1px solid #F1F5F9 !important;
+}
+.jl-grid-loc{
+  font-size:10.8px !important;font-weight:700 !important;color:#334155 !important;
+  align-items:center !important;gap:4px !important;
+}
+.jl-grid-loc span{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+}
+.jl-grid-time{
+  font-size:10px !important;font-weight:700 !important;color:#64748B !important;
+  gap:4px !important;
+}
+.jl-grid-owner{
+  display:flex !important;align-items:center !important;justify-content:flex-start !important;
+  gap:5px !important;padding-top:1px !important;font-size:10.8px !important;color:#475569 !important;
+}
+.jl-grid-owner .tv-owner-circle{
+  width:20px !important;height:20px !important;font-size:9.8px !important;
+}
+.jl-grid-owner-name{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:700;
+}
+.jl-grid-actions{
+  margin-top:auto !important;
+  padding-top:6px !important;
+  display:grid !important;
+  grid-template-columns:1fr 1fr !important;
+  gap:5px !important;
+}
+.jl-grid-actions .btn{
+  min-height:34px !important;
+  padding:6px 4px !important;
+  font-size:11.2px !important;
+  font-weight:800 !important;
+  border-radius:11px !important;
+  gap:3.5px !important;
+  white-space:nowrap !important;
+}
+.jl-grid-body .jl-wa-direct-btn{
+  min-height:32px !important;
+  margin-top:5px !important;
+  padding:5px 6px !important;
+  font-size:11px !important;
+  border-radius:10px !important;
+  gap:5px !important;
+}
+.jl-grid-body .jl-wa-direct-btn svg{width:14px !important;height:14px !important}
+@media(max-width:360px){
+  #splitFeed.tv-listings-stack{gap:7px !important}
+  .jl-grid-media{height:112px}
+  .jl-grid-body{padding:7px 7px 8px}
+  .jl-grid-price{font-size:13.8px !important}
+  .jl-grid-title{font-size:12px !important}
+  .jl-grid-actions .btn{font-size:10.5px !important;min-height:32px !important}
+}
+.jl-photo-cnt-mini{
+  position:absolute;right:5px;bottom:5px;
+  padding:1.5px 6px;border-radius:999px;
+  background:rgba(15,23,42,0.80);color:#FFFFFF;
+  font-size:9.5px;font-weight:800;line-height:1.2;
+}
+
+/* =========================================================================
+   2. MULTI-PHOTO UPLOAD PREVIEW GRID (UP TO 5 WATERMARKED PHOTOS)
+   ========================================================================= */
+.jl-multi-preview-box{
+  display:none;
+  margin-top:10px !important;
+  padding:10px !important;
+  border-radius:16px !important;
+  background:#FFFFFF !important;
+  border:1.5px solid #E2E8F0 !important;
+  max-height:none !important;
+  overflow:visible !important;
+}
+.jl-multi-preview-box.show{display:block !important}
+.jl-mp-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
+}
+.jl-mp-count{
+  font-size:11.5px;font-weight:900;color:#0F172A;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.jl-mp-clear-all{
+  border:1px solid #FECDD3;background:#FFF1F2;color:#C81E2B;
+  border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;
+}
+.jl-mp-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+@media(min-width:480px){
+  .jl-mp-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+.jl-mp-item{
+  position:relative;
+  aspect-ratio:1 / 1;
+  border-radius:12px;
+  overflow:hidden;
+  border:1.5px solid #CBD5E1;
+  background:#0F172A;
+}
+.jl-mp-item img{
+  width:100% !important;height:100% !important;max-height:none !important;
+  object-fit:cover !important;display:block !important;
+}
+.jl-mp-cover-tag{
+  position:absolute;left:4px;bottom:4px;z-index:2;
+  padding:1.5px 6px;border-radius:6px;
+  background:rgba(22,163,74,0.92);color:#FFFFFF;
+  font-size:9px;font-weight:900;line-height:1.2;
+}
+.jl-mp-del{
+  position:absolute;top:4px;right:4px;z-index:2;
+  width:22px;height:22px;border-radius:50%;border:0;padding:0;
+  background:rgba(15,23,42,0.82);color:#FFFFFF;
+  font-size:11px;font-weight:900;display:grid;place-items:center;cursor:pointer;
+}
+.jl-mp-del:hover{background:#E23744}
+.jl-mp-add-tile{
+  aspect-ratio:1 / 1;
+  border-radius:12px;
+  border:2px dashed #94A3B8;
+  background:#F8FAFC;
+  color:#334155;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:11px;font-weight:800;cursor:pointer;padding:4px;text-align:center;
+  transition:border-color .16s ease,background .16s ease,color .16s ease;
+}
+.jl-mp-add-tile:hover{border-color:#E61C64;background:#FFF1F4;color:#C81E2B}
+.jl-mp-add-plus{font-size:20px;line-height:1;font-weight:900}
+
+/* =========================================================================
+   3. SWIPEABLE / SCROLLABLE DETAILS PHOTO CAROUSEL + FULLSCREEN LIGHTBOX
+   ========================================================================= */
+.jl-det-gallery{
+  position:relative;
+  margin-bottom:13px;
+  border-radius:18px;
+  overflow:hidden;
+  background:#0F172A;
+  border:1px solid #E2E8F0;
+  box-shadow:0 10px 26px -10px rgba(15,23,42,0.28);
+}
+.jl-det-track{
+  display:flex;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  touch-action:pan-x pan-y;
+}
+.jl-det-track::-webkit-scrollbar{display:none}
+.jl-det-slide{
+  flex:0 0 100%;
+  width:100%;
+  height:245px;
+  scroll-snap-align:center;
+  scroll-snap-stop:always;
+  display:flex;align-items:center;justify-content:center;
+  background:#0F172A;
+  cursor:zoom-in;
+}
+@media(min-width:640px){
+  .jl-det-slide{height:285px}
+}
+.jl-det-slide img{
+  width:100%;height:100%;object-fit:contain;display:block;
+}
+.jl-det-counter{
+  position:absolute;top:10px;right:10px;z-index:4;
+  padding:4px 10px;border-radius:999px;
+  background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.22);
+  color:#FFFFFF;font-family:"Plus Jakarta Sans",sans-serif;font-size:11.5px;font-weight:800;
+  pointer-events:none;
+}
+.jl-det-swipe-hint{
+  position:absolute;top:10px;left:10px;z-index:4;
+  padding:4px 9px;border-radius:999px;
+  background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.18);
+  color:#F8FAFC;font-size:10.5px;font-weight:800;
+  pointer-events:none;
+}
+.jl-det-nav{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+  width:34px;height:34px;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.34);
+  background:rgba(15,23,42,0.68);color:#FFFFFF;
+  font-size:19px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;cursor:pointer;
+}
+.jl-det-nav.prev{left:8px}
+.jl-det-nav.next{right:8px}
+.jl-det-nav:active{transform:translateY(-50%) scale(0.92)}
+.jl-det-dots{
+  position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:4;
+  display:flex;align-items:center;gap:5px;
+  padding:4px 8px;border-radius:999px;background:rgba(15,23,42,0.56);
+}
+.jl-det-dot{
+  width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,0.45);
+  transition:width .18s ease,background .18s ease;
+}
+.jl-det-dot.active{width:16px;background:#FFFFFF}
+.jl-det-thumbs{
+  display:flex;gap:7px;overflow-x:auto;padding:8px 9px;
+  background:#F8FAFC;border-top:1px solid #E2E8F0;
+  scrollbar-width:none;
+}
+.jl-det-thumbs::-webkit-scrollbar{display:none}
+.jl-det-thumb{
+  flex:0 0 auto;width:54px;height:44px;border-radius:9px;overflow:hidden;padding:0;
+  border:2px solid transparent;background:#0F172A;cursor:pointer;opacity:0.72;
+  transition:opacity .16s ease,border-color .16s ease,transform .16s ease;
+}
+.jl-det-thumb.active{border-color:#E61C64;opacity:1;transform:scale(1.04)}
+.jl-det-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Fullscreen Swipeable Photo Lightbox */
+#jlPhotoLightbox{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(2,6,23,0.96);
+  flex-direction:column;justify-content:center;align-items:center;
+}
+#jlPhotoLightbox.show{display:flex}
+.jl-lb-top{
+  position:absolute;top:0;left:0;right:0;z-index:10;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(0,0,0,0.65) 0%,transparent 100%);
+}
+.jl-lb-counter{color:#FFFFFF;font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;font-weight:800}
+.jl-lb-close{
+  width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.28);
+  background:rgba(255,255,255,0.14);color:#FFFFFF;font-size:18px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.jl-lb-track{
+  width:100%;height:100%;
+  display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.jl-lb-track::-webkit-scrollbar{display:none}
+.jl-lb-slide{
+  flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;
+  display:flex;align-items:center;justify-content:center;padding:56px 10px 28px;
+}
+.jl-lb-slide img{
+  max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;
+}
+</style>
 </head>
 <body class="jl-mod-jobs">
 <svg id="jl3dGlobalDefs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
@@ -1357,298 +1901,286 @@
   </div>
 </div>
 
-<!-- Registration & Confirm Ad Modal (1-Minute Express UI) -->
-<div class="modal" id="formModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
-  <div class="modal-card form-modal-card">
-    <div class="modal-top">
-      <div>
-        <span class="express-time-pill" id="expressTimeBadge">⚡ 1 മിനിറ്റിൽ ജോലി പോസ്റ്റ് ചെയ്യാം</span>
-        <h2 id="modalHeading">Ad പോസ്റ്റ് ചെയ്യുക</h2>
-        <p class="modal-sub-hint" id="modalSubHint">4 ലളിതമായ വിവരങ്ങൾ നൽകി ഉടൻ പോസ്റ്റ് ചെയ്യാം</p>
+<!-- Registration & Confirm Ad Modal (v39 3D 3-Step Wizard for Jobs) -->
+<div class="modal" id="formModal" data-mod="jobs" data-step="1" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+  <div class="modal-card jl-wiz-card">
+    <!-- 3D Tactile Top Header + Interactive 3-Step Stepper -->
+    <div class="jl-wiz-header">
+      <div class="jl-wiz-header-row">
+        <button type="button" class="jl-wiz-icon-btn" id="jlJobWizBackBtn" aria-label="പിന്നിലേക്ക്" onclick="jlJobWizBack()">←</button>
+        <div class="jl-wiz-head-mid">
+          <span class="jl-wiz-head-badge" id="jlJobHeadBadge" aria-hidden="true">
+            <svg class="jl-i3d" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M11.5 9V6.8C11.5 5.8 12.3 5 13.3 5h5.4c1 0 1.8.8 1.8 1.8V9" stroke="url(#g3dGold)" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="9" width="24" height="18" rx="5" fill="url(#g3dRuby)"/><path d="M4 13.5C4 11 6 9 8.5 9h15c2.5 0 4.5 2 4.5 4.5v2.2c-5 2.4-19 2.4-24 0v-2.2z" fill="url(#g3dCoral)"/><rect x="13" y="14.5" width="6" height="5" rx="1.8" fill="url(#g3dGold)"/><rect x="14.6" y="16" width="2.8" height="2" rx="0.8" fill="#78350F"/></svg>
+          </span>
+          <div class="jl-wiz-head-txt">
+            <h2 id="modalHeading">ജോലിക്കാരെ ആവശ്യമുണ്ട്</h2>
+            <p id="modalSubHint">സ്റ്റെപ്പ് 1/3 · തൊഴിൽ വിഭാഗം തിരഞ്ഞെടുക്കുക</p>
+          </div>
+        </div>
+        <button type="button" class="jl-wiz-icon-btn" aria-label="അടയ്ക്കുക" onclick="closeFormModal()">✕</button>
       </div>
-      <button type="button" class="close-btn" aria-label="അടയ്ക്കുക" onclick="closeFormModal()">✕</button>
+      <div class="jl-wiz-stepper" id="jlJobWizStepper" role="tablist">
+        <button type="button" class="jl-wiz-step-pill active" id="jlJobPill1" onclick="jlGoJobStep(1)">
+          <span class="jl-wiz-step-num" id="jlJobNum1">1</span>
+          <span class="jl-wiz-step-lbl" id="jlJobLbl1">വിഭാഗം</span>
+        </button>
+        <button type="button" class="jl-wiz-step-pill" id="jlJobPill2" onclick="jlGoJobStep(2)">
+          <span class="jl-wiz-step-num" id="jlJobNum2">2</span>
+          <span class="jl-wiz-step-lbl" id="jlJobLbl2">വിവരങ്ങൾ</span>
+        </button>
+        <button type="button" class="jl-wiz-step-pill" id="jlJobPill3" onclick="jlGoJobStep(3)">
+          <span class="jl-wiz-step-num" id="jlJobNum3">3</span>
+          <span class="jl-wiz-step-lbl" id="jlJobLbl3">ശമ്പളം &amp; സ്ഥലം</span>
+        </button>
+      </div>
     </div>
 
-    <form id="adForm" class="clean-ad-form" onsubmit="confirmAndPublishAd(event)">
-      <!-- Hidden native select kept synced for 100% compatibility -->
+    <!-- Scrollable 3-Step Form Body -->
+    <form id="adForm" class="clean-ad-form jl-wiz-form" onsubmit="confirmAndPublishAd(event)" novalidate>
+      <!-- Hidden Compatibility Fields synced automatically for DB/Search/i18n -->
+      <span id="expressTimeBadge" style="display:none" aria-hidden="true"></span>
       <select id="formRole" onchange="onRoleChange()" style="display:none" aria-hidden="true">
         <option value="seeker">ജോലി ആവശ്യം ഉള്ളവർ</option>
         <option value="employer">ജോലിക്കാരെ ആവശ്യം ഉള്ളവർ</option>
       </select>
+      <input type="hidden" id="formMainCategory" value="">
+      <input type="hidden" id="formSubCategory" value="">
+      <input type="hidden" id="selectedJobName" value="">
+      <select id="formShift" style="display:none" aria-hidden="true">
+        <option value="Full Time">Full Time (ഫുൾ ടൈം)</option>
+        <option value="Part Time">Part Time (പാർട്ട് ടൈം)</option>
+      </select>
+      <select id="formSalaryRange" style="display:none" aria-hidden="true">
+        <option value="">തിരഞ്ഞെടുക്കുക</option>
+        <option value="Below ₹10,000">Below ₹10,000</option>
+        <option value="₹10,000 - ₹15,000">₹10,000 - ₹15,000</option>
+        <option value="₹15,000 - ₹25,000">₹15,000 - ₹25,000</option>
+        <option value="₹25,000 - ₹40,000">₹25,000 - ₹40,000</option>
+        <option value="Above ₹40,000">Above ₹40,000</option>
+        <option value="Daily Wage (₹500 - ₹1,500/day)">Daily Wage (ദിവസക്കൂലി)</option>
+      </select>
+      <select id="formGender" style="display:none" aria-hidden="true">
+        <option value="Any">ആർക്കും (Any)</option>
+        <option value="Male">പുരുഷൻ (Male)</option>
+        <option value="Female">സ്ത്രീ (Female)</option>
+      </select>
+      <select id="formAccommodation" style="display:none" aria-hidden="true">
+        <option value="No">ഇല്ല (No)</option>
+        <option value="Yes">ലഭ്യമാണ് (Yes)</option>
+      </select>
+      <select id="formWorkFromHome" style="display:none" aria-hidden="true">
+        <option value="No">ഓൺ-സൈറ്റ് / നേരിട്ടുള്ള ജോലി</option>
+        <option value="Yes">Work From Home ലഭ്യമാണ്</option>
+      </select>
 
-      <!-- Step 1: Role Switcher -->
-      <div class="seg-control" role="radiogroup" aria-label="വിഭാഗം">
-        <button type="button" class="seg-btn" id="roleSegEmployer" onclick="setFormRole('employer')">ജോലിക്കാരെ ആവശ്യം</button>
-        <button type="button" class="seg-btn" id="roleSegSeeker" onclick="setFormRole('seeker')">ജോലി ആവശ്യം</button>
+      <!-- STEP 1: Tactile 3D Job Category Gallery + Instant Job Search -->
+      <div class="jl-wiz-pane active" id="jlJobStep1">
+        <div class="seg-control" role="radiogroup" aria-label="വിഭാഗം">
+          <button type="button" class="seg-btn active" id="roleSegEmployer" onclick="setFormRole('employer')">ജോലിക്കാരെ ആവശ്യം</button>
+          <button type="button" class="seg-btn" id="roleSegSeeker" onclick="setFormRole('seeker')">ജോലി ആവശ്യം</button>
+        </div>
+
+        <div class="jl-wiz-search-box" id="jlJobWizSearchWrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="text" id="jlJobWizSearch" placeholder="വിഭാഗം അല്ലെങ്കിൽ ജോലി തിരയുക (ഡ്രൈവർ, നഴ്സ്, ഓഫീസ്)..." oninput="jlRenderJobWizStep1()" autocomplete="off" spellcheck="false">
+          <button type="button" class="jl-job-wiz-qclr" id="jlJobWizSearchClr" aria-label="ക്ലിയർ" onclick="jlClearJobWizSearch()" style="display:none">✕</button>
+        </div>
+
+        <div class="jl-wiz-cat-list" id="jlJobWizCatList"></div>
       </div>
 
-      <!-- Step 2: Redesigned Premium Job Title & Category Picker -->
-      <div class="form-section-card jl-job-picker-card" id="jlJobPickerSection">
-        <div class="form-sec-label" id="expressStep1Label">1. ഏത് ജോലിയാണ്?</div>
-        <div class="form-grid">
-          <div class="fg full">
-            <label for="jlJobSmartInput" id="jlJobSearchLabel">ജോലി തിരയുക / തിരഞ്ഞെടുക്കുക <span class="req-star">*</span></label>
+      <!-- STEP 2: Exact Job Role 3D Pills + Shift & Preferences + Photo -->
+      <div class="jl-wiz-pane" id="jlJobStep2">
+        <div class="jl-wiz-sel-bar" id="jlJobWizSelBar"></div>
 
-            <!-- Direct Large Bilingual Job Search Box -->
-            <div class="jl-job-search-wrap" id="jlJobSearchWrap">
-              <span class="jl-job-search-ico" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <!-- Exact Job Role Selection -->
+        <div class="jl-wiz-card-box" id="jlJobRoleCardBox">
+          <div class="jl-wiz-sec-head">
+            <span id="jlJobSubSecTitle">ജോലി തിരഞ്ഞെടുക്കുക *</span>
+          </div>
+          <div class="jl-wiz-pills" id="jlJobWizSubPills"></div>
+          <div class="jl-wiz-field" style="margin-top:4px">
+            <label for="jlJobCustomRoleInput" id="jlJobCustomRoleLbl">അല്ലെങ്കിൽ ജോലി പേര് ടൈപ്പ് ചെയ്യുക (Optional)</label>
+            <input type="text" id="jlJobCustomRoleInput" maxlength="90" placeholder="ഉദാ: ഡെലിവറി ഡ്രൈവർ, അക്കൗണ്ട്സ് അസിസ്റ്റന്റ്..." oninput="jlOnJobCustomRoleInput(this.value)" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Work Type & Preferences (3D Pills) -->
+        <div class="jl-wiz-card-box">
+          <div class="jl-wiz-sec-head">
+            <span id="jlJobPrefSecTitle">ജോലി സമയവും സൗകര്യങ്ങളും</span>
+          </div>
+          <div class="jl-wiz-field">
+            <label id="jlJobShiftLbl">ജോലി സമയം <span class="req-star">*</span></label>
+            <div class="jl-wiz-pills">
+              <button type="button" class="jl-wiz-pill active" id="shiftPillFull" onclick="setFormShift('Full Time')">ഫുൾ ടൈം (Full Time)</button>
+              <button type="button" class="jl-wiz-pill" id="shiftPillPart" onclick="setFormShift('Part Time')">പാർട്ട് ടൈം (Part Time)</button>
+            </div>
+          </div>
+
+          <div class="jl-wiz-field">
+            <label id="jlJobWfhLbl">വർക്ക് ഫ്രം ഹോം (WFH)</label>
+            <div class="jl-wiz-pills" id="jlJobWfhPills">
+              <button type="button" class="jl-wiz-pill active" data-val="No" onclick="jlPickJobOpt('formWorkFromHome', 'No', this)">നേരിട്ടുള്ള ജോലി (On-site)</button>
+              <button type="button" class="jl-wiz-pill" data-val="Yes" onclick="jlPickJobOpt('formWorkFromHome', 'Yes', this)">വർക്ക് ഫ്രം ഹോം (WFH)</button>
+            </div>
+          </div>
+
+          <div class="jl-wiz-field">
+            <label id="jlJobAccLbl">താമസസൗകര്യം</label>
+            <div class="jl-wiz-pills" id="jlJobAccPills">
+              <button type="button" class="jl-wiz-pill active" data-val="No" onclick="jlPickJobOpt('formAccommodation', 'No', this)">ഇല്ല</button>
+              <button type="button" class="jl-wiz-pill" data-val="Yes" onclick="jlPickJobOpt('formAccommodation', 'Yes', this)">ലഭ്യമാണ്</button>
+            </div>
+          </div>
+
+          <div class="jl-wiz-field">
+            <label id="jlJobGenderLbl">ലിംഗഭേദം</label>
+            <div class="jl-wiz-pills" id="jlJobGenderPills">
+              <button type="button" class="jl-wiz-pill active" data-val="Any" onclick="jlPickJobOpt('formGender', 'Any', this)">ആർക്കും</button>
+              <button type="button" class="jl-wiz-pill" data-val="Male" onclick="jlPickJobOpt('formGender', 'Male', this)">പുരുഷൻ</button>
+              <button type="button" class="jl-wiz-pill" data-val="Female" onclick="jlPickJobOpt('formGender', 'Female', this)">സ്ത്രീ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Qualification, Experience & Photo -->
+        <div class="jl-wiz-card-box">
+          <div class="jl-wiz-sec-head">
+            <span id="jlStep4OptionalTitle">യോഗ്യത, പരിചയം &amp; ഫോട്ടോ (Optional)</span>
+          </div>
+
+          <div class="jl-wiz-field">
+            <label for="formEducation" id="jlEduFieldLabel">വിദ്യാഭ്യാസ യോഗ്യത (Optional)</label>
+            <div class="jl-wiz-pills" id="jlJobEduPills"></div>
+            <input type="text" id="formEducation" placeholder="ഉദാ: Plus Two, Degree, ITI, SSLC..." oninput="jlSyncJobTextPills('formEducation','jlJobEduPills')" autocomplete="off">
+          </div>
+
+          <div class="jl-wiz-field">
+            <label for="formExperience" id="jlExpFieldLabel">പരിചയം / Experience (Optional)</label>
+            <div class="jl-wiz-pills" id="jlJobExpPills"></div>
+            <input type="text" id="formExperience" placeholder="ഉദാ: 2 വർഷം, Fresher..." oninput="jlSyncJobTextPills('formExperience','jlJobExpPills')" autocomplete="off">
+          </div>
+
+          <div class="jl-wiz-field">
+            <label for="formPhoto" id="jlPhotoFieldLabel">ജോലി ഫോട്ടോ (Optional)</label>
+            <label class="photo-dropzone jl-transparent-photo-box" for="formPhoto" id="photoDropzoneLabel">
+              <span class="photo-drop-ico" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               </span>
-              <input type="text" id="jlJobSmartInput" class="jl-job-search-input" placeholder="ജോലി പേര് ടൈപ്പ് ചെയ്യുക (Driver, ഡ്രൈവർ, Office, Nurse...)" autocomplete="off" spellcheck="false">
-              <button type="button" id="jlJobSmartClear" class="jl-job-search-clear" aria-label="Clear" style="display:none">✕</button>
-              <div id="jlJobSmartDropdown" class="jl-job-dropdown" role="listbox" aria-label="Job suggestions"></div>
-            </div>
-
-            <!-- Selected Job Card (Full text, never truncated, 1-tap Remove/Change) -->
-            <div id="jlSelectedJobCard" class="jl-selected-job-card" style="display:none" aria-live="polite">
-              <div class="jl-sel-job-top">
-                <span class="jl-sel-job-badge" id="jlSelectedMainCatText"></span>
-                <button type="button" class="jl-sel-job-remove" id="jlSelectedJobRemoveBtn">✕ മാറ്റുക</button>
+              <span class="photo-drop-title">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക</span>
+              <span class="photo-drop-sub" id="jlJobPhotoSub">5 ഫോട്ടോകൾ വരെ ചേർക്കാം · jolilink.com വാട്ടർമാർക്ക് ഓട്ടോമാറ്റിക്</span>
+              <input id="formPhoto" type="file" accept="image/*" multiple onchange="previewPhoto(event)">
+            </label>
+            <div class="photo-preview jl-multi-preview-box" id="photoPreviewBox">
+              <img id="photoPreviewImg" alt="Preview" style="display:none">
+              <div class="jl-mp-head">
+                <span class="jl-mp-count" id="jlJobPhotoCount">0 / 5 ഫോട്ടോകൾ</span>
+                <button type="button" class="jl-mp-clear-all" onclick="clearSelectedPhoto()">✕ എല്ലാം മാറ്റുക</button>
               </div>
-              <div class="jl-sel-job-sub-label" id="jlSelectedSubLabel">തിരഞ്ഞെടുത്ത ജോലി (Subcategory)</div>
-              <div class="jl-sel-job-title" id="jlSelectedJobTitleText"></div>
-            </div>
-
-            <!-- Hidden Legacy Subcategory SDD preserved for 100% form/DB compatibility -->
-            <div class="sdd sdd-inline" id="sddFormSubCategory" style="display:none" aria-hidden="true">
-              <input type="hidden" id="formSubCategory" value="">
-              <button type="button" class="sdd-trigger" aria-expanded="false" onclick="toggleSdd('formSubCategory')">
-                <span class="sdd-left">
-                  <span class="sdd-label" id="sddLabel_formSubCategory"></span>
-                </span>
-                <span class="sdd-right">
-                  <span class="sdd-x" role="button" tabindex="0" onclick="clearSddValue('formSubCategory', event)">✕</span>
-                  <span class="sdd-arrow" aria-hidden="true"></span>
-                </span>
-              </button>
-              <div class="sdd-menu" id="sddMenu_formSubCategory">
-                <div class="sdd-search-bar">
-                  <input type="text" class="sdd-search-input" id="sddInput_formSubCategory" autocomplete="off">
-                  <button type="button" class="sdd-search-clear" id="sddSearchClear_formSubCategory" onclick="clearSddSearch('formSubCategory', event)">✕</button>
-                </div>
-                <div class="sdd-meta-bar" id="sddMeta_formSubCategory"></div>
-                <div class="sdd-list" id="sddList_formSubCategory"></div>
-              </div>
-            </div>
-            <input type="hidden" id="selectedJobName" required>
-
-            <!-- 1-Tap Popular Job Categories Clickable Chips -->
-            <div class="jl-popular-wrap">
-              <div class="jl-popular-label" id="jlPopularJobsLabel">ജനപ്രിയ ജോലികൾ</div>
-              <div class="quick-chips-row" id="quickJobChips">
-                <button type="button" class="q-chip-btn" onclick="quickPickJob('Car / Personal Driver (കാർ / പേഴ്സണൽ ഡ്രൈവർ)', 'Driving & Transportation | ഡ്രൈവിംഗ് & ഗതാഗതം')">🚗 Driver</button>
-                <button type="button" class="q-chip-btn" onclick="quickPickJob('Office Assistant (ഓഫീസ് അസിസ്റ്റന്റ്)', 'Office & Administration | ഓഫീസ് & അഡ്മിനിസ്ട്രേഷൻ')">🗂️ Office Staff</button>
-                <button type="button" class="q-chip-btn" onclick="quickPickJob('Shop Salesman / Salesgirl (കട സെയിൽസ്മാൻ / സെയിൽസ്ഗേൾ)', 'Shop & Retail | കട & റീട്ടെയിൽ')">🛍️ Sales</button>
-                <button type="button" class="q-chip-btn" onclick="quickPickJob('Cook / Chef (കുക്ക് / ഷെഫ്)', 'Hotel & Restaurant | ഹോട്ടൽ & റെസ്റ്റോറന്റ്')">🍳 Cook</button>
-                <button type="button" class="q-chip-btn" onclick="quickPickJob('Home Nurse (Stay-in / Day Shift) (ഹോം നഴ്സ്)', 'Home Nursing & Caregiving | ഹോം നഴ്സിംഗ് & പരിചരണം')">🩺 Nurse</button>
-                <button type="button" class="q-chip-btn" onclick="quickPickJob('Accountant (അക്കൗണ്ടന്റ്)', 'Accounting & Finance | അക്കൗണ്ടിംഗ് & ഫിനാൻസ്')">🧾 Accountant</button>
-                <button type="button" class="q-chip-btn" onclick="quickPickJob('General Helper / Manual Worker (ദിവസക്കൂലി സഹായി)', 'Daily Wage Jobs | ദിവസക്കൂലി ജോലികൾ')">🛠️ Helper</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Clearly Separated Main Category Picker (Full text, never truncated) -->
-          <div class="fg full jl-main-cat-box">
-            <label for="sddInput_formMainCategory" id="jlMainCatFieldLabel">പ്രധാന വിഭാഗം (Main Category) <span class="req-star">*</span></label>
-            <div class="sdd sdd-inline" id="sddFormMainCategory">
-              <input type="hidden" id="formMainCategory" value="">
-              <button type="button" class="sdd-trigger jl-fulltext-trigger" aria-expanded="false" onclick="toggleSdd('formMainCategory')">
-                <span class="sdd-left">
-                  <span class="sdd-label" id="sddLabel_formMainCategory">പ്രധാന വിഭാഗം തിരഞ്ഞെടുക്കുക</span>
-                </span>
-                <span class="sdd-right">
-                  <span class="sdd-x" role="button" tabindex="0" aria-label="ക്ലിയർ" onclick="clearSddValue('formMainCategory', event)">✕</span>
-                  <span class="sdd-arrow" aria-hidden="true"></span>
-                </span>
-              </button>
-              <div class="sdd-menu" id="sddMenu_formMainCategory">
-                <div class="sdd-search-bar">
-                  <input type="text" class="sdd-search-input" id="sddInput_formMainCategory" placeholder="വിഭാഗം തിരയുക (Office / Hotel / Driver)..." oninput="onSddSearch('formMainCategory')" onkeydown="onSddKeydown('formMainCategory', event)" autocomplete="off">
-                  <button type="button" class="sdd-search-clear" id="sddSearchClear_formMainCategory" onclick="clearSddSearch('formMainCategory', event)">✕</button>
-                </div>
-                <div class="sdd-meta-bar" id="sddMeta_formMainCategory"></div>
-                <div class="sdd-list" id="sddList_formMainCategory"></div>
-              </div>
+              <div class="jl-mp-grid" id="jlJobPhotoGrid"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Step 3: Location -->
-      <div class="form-section-card">
-        <div class="form-sec-label" id="expressStep2Label">2. സ്ഥലം (Location)</div>
-        <div class="form-grid">
-          <div class="fg">
-            <label for="sddInput_formDistrict">ജില്ല (District) <span class="req-star">*</span></label>
-            <div class="sdd sdd-inline" id="sddFormDistrict">
-              <input type="hidden" id="formDistrict" value="">
-              <button type="button" class="sdd-trigger" aria-expanded="false" onclick="toggleSdd('formDistrict')">
-                <span class="sdd-left">
-                  <span class="sdd-label" id="sddLabel_formDistrict">ജില്ല തിരഞ്ഞെടുക്കുക</span>
-                </span>
-                <span class="sdd-right">
-                  <span class="sdd-x" role="button" tabindex="0" aria-label="ക്ലിയർ" onclick="clearSddValue('formDistrict', event)">✕</span>
-                  <span class="sdd-arrow" aria-hidden="true"></span>
-                </span>
-              </button>
-              <div class="sdd-menu" id="sddMenu_formDistrict">
-                <div class="sdd-search-bar">
-                  <input type="text" class="sdd-search-input" id="sddInput_formDistrict" placeholder="ജില്ല ടൈപ്പ് ചെയ്യുക..." oninput="onSddSearch('formDistrict')" onkeydown="onSddKeydown('formDistrict', event)" autocomplete="off">
-                  <button type="button" class="sdd-search-clear" id="sddSearchClear_formDistrict" onclick="clearSddSearch('formDistrict', event)">✕</button>
-                </div>
-                <div class="sdd-meta-bar" id="sddMeta_formDistrict"></div>
-                <div class="sdd-list" id="sddList_formDistrict"></div>
-              </div>
+      <!-- STEP 3: Salary, Kerala Location (+ GPS) & Contact -->
+      <div class="jl-wiz-pane" id="jlJobStep3">
+        <!-- Salary Card -->
+        <div class="jl-wiz-card-box">
+          <div class="jl-wiz-sec-head">
+            <span id="jlJobSalSecTitle">ശമ്പളം (Salary) *</span>
+          </div>
+          <div class="jl-wiz-field">
+            <label for="formSalary" id="jlJobSalLbl">ശമ്പളം <span class="req-star">*</span></label>
+            <input id="formSalary" required placeholder="ഉദാ: ₹18,000 / മാസം" autocomplete="off">
+            <div class="jl-wiz-pills" id="jlJobSalaryPills" style="margin-top:4px">
+              <button type="button" class="jl-wiz-pill" onclick="jlPickJobSalary('₹15,000 / മാസം', '₹10,000 - ₹15,000', this)">₹15,000/മാസം</button>
+              <button type="button" class="jl-wiz-pill" onclick="jlPickJobSalary('₹20,000 / മാസം', '₹15,000 - ₹25,000', this)">₹20,000/മാസം</button>
+              <button type="button" class="jl-wiz-pill" onclick="jlPickJobSalary('₹25,000 / മാസം', '₹15,000 - ₹25,000', this)">₹25,000/മാസം</button>
+              <button type="button" class="jl-wiz-pill" onclick="jlPickJobSalary('₹30,000 / മാസം', '₹25,000 - ₹40,000', this)">₹30,000/മാസം</button>
+              <button type="button" class="jl-wiz-pill" onclick="jlPickJobSalary('₹800 / ദിവസം', 'Daily Wage (₹500 - ₹1,500/day)', this)">₹800/ദിവസം</button>
+              <button type="button" class="jl-wiz-pill" onclick="jlPickJobSalary('₹1,000 / ദിവസം', 'Daily Wage (₹500 - ₹1,500/day)', this)">₹1,000/ദിവസം</button>
             </div>
           </div>
+        </div>
 
-          <div class="fg">
-            <label for="sddInput_formVillage">പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി <span class="req-star">*</span></label>
-            <div class="sdd sdd-inline" id="sddFormVillage">
-              <input type="hidden" id="formVillage" value="">
-              <button type="button" class="sdd-trigger" aria-expanded="false" onclick="toggleSdd('formVillage')">
-                <span class="sdd-left">
-                  <span class="sdd-label" id="sddLabel_formVillage">സ്ഥലം തിരഞ്ഞെടുക്കുക</span>
-                </span>
-                <span class="sdd-right">
-                  <span class="sdd-x" role="button" tabindex="0" aria-label="ക്ലിയർ" onclick="clearSddValue('formVillage', event)">✕</span>
-                  <span class="sdd-arrow" aria-hidden="true"></span>
-                </span>
-              </button>
-              <div class="sdd-menu" id="sddMenu_formVillage">
-                <div class="sdd-search-bar">
-                  <input type="text" class="sdd-search-input" id="sddInput_formVillage" placeholder="പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി ടൈപ്പ് ചെയ്യുക..." oninput="onSddSearch('formVillage')" onkeydown="onSddKeydown('formVillage', event)" autocomplete="off">
-                  <button type="button" class="sdd-search-clear" id="sddSearchClear_formVillage" onclick="clearSddSearch('formVillage', event)">✕</button>
+        <!-- Location Card (Preserves #expressStep2Label for GPS button + #sddFormDistrict / #sddFormVillage) -->
+        <div class="jl-wiz-card-box">
+          <div class="jl-wiz-sec-head" id="expressStep2Label">
+            <span id="jlJobLocSecTitle">സ്ഥലം (കേരളം) *</span>
+          </div>
+          <div class="jl-wiz-grid-2">
+            <div class="jl-wiz-field fg">
+              <label for="sddInput_formDistrict" id="jlJobDistLbl">ജില്ല <span class="req-star">*</span></label>
+              <div class="sdd sdd-inline" id="sddFormDistrict">
+                <input type="hidden" id="formDistrict" value="">
+                <button type="button" class="sdd-trigger" aria-expanded="false" onclick="toggleSdd('formDistrict')">
+                  <span class="sdd-left">
+                    <span class="sdd-label" id="sddLabel_formDistrict">ജില്ല തിരഞ്ഞെടുക്കുക</span>
+                  </span>
+                  <span class="sdd-right">
+                    <span class="sdd-x" role="button" tabindex="0" aria-label="ക്ലിയർ" onclick="clearSddValue('formDistrict', event)">✕</span>
+                    <span class="sdd-arrow" aria-hidden="true"></span>
+                  </span>
+                </button>
+                <div class="sdd-menu" id="sddMenu_formDistrict">
+                  <div class="sdd-search-bar">
+                    <input type="text" class="sdd-search-input" id="sddInput_formDistrict" placeholder="ജില്ല ടൈപ്പ് ചെയ്യുക..." oninput="onSddSearch('formDistrict')" onkeydown="onSddKeydown('formDistrict', event)" autocomplete="off">
+                    <button type="button" class="sdd-search-clear" id="sddSearchClear_formDistrict" onclick="clearSddSearch('formDistrict', event)">✕</button>
+                  </div>
+                  <div class="sdd-meta-bar" id="sddMeta_formDistrict"></div>
+                  <div class="sdd-list" id="sddList_formDistrict"></div>
                 </div>
-                <div class="sdd-meta-bar" id="sddMeta_formVillage"></div>
-                <div class="sdd-list" id="sddList_formVillage"></div>
+              </div>
+            </div>
+
+            <div class="jl-wiz-field fg">
+              <label for="sddInput_formVillage" id="jlJobVilLbl">പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി <span class="req-star">*</span></label>
+              <div class="sdd sdd-inline" id="sddFormVillage">
+                <input type="hidden" id="formVillage" value="">
+                <button type="button" class="sdd-trigger" aria-expanded="false" onclick="toggleSdd('formVillage')">
+                  <span class="sdd-left">
+                    <span class="sdd-label" id="sddLabel_formVillage">സ്ഥലം തിരഞ്ഞെടുക്കുക</span>
+                  </span>
+                  <span class="sdd-right">
+                    <span class="sdd-x" role="button" tabindex="0" aria-label="ക്ലിയർ" onclick="clearSddValue('formVillage', event)">✕</span>
+                    <span class="sdd-arrow" aria-hidden="true"></span>
+                  </span>
+                </button>
+                <div class="sdd-menu" id="sddMenu_formVillage">
+                  <div class="sdd-search-bar">
+                    <input type="text" class="sdd-search-input" id="sddInput_formVillage" placeholder="പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി ടൈപ്പ് ചെയ്യുക..." oninput="onSddSearch('formVillage')" onkeydown="onSddKeydown('formVillage', event)" autocomplete="off">
+                    <button type="button" class="sdd-search-clear" id="sddSearchClear_formVillage" onclick="clearSddSearch('formVillage', event)">✕</button>
+                  </div>
+                  <div class="sdd-meta-bar" id="sddMeta_formVillage"></div>
+                  <div class="sdd-list" id="sddList_formVillage"></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Step 4: Shift, Salary & Mobile (Compact 1-Step Finish) -->
-      <div class="form-section-card">
-        <div class="form-sec-label" id="expressStep3Label">3. ശമ്പളവും മൊബൈൽ നമ്പറും</div>
-        <div class="form-grid">
-          <div class="fg full">
-            <label>ജോലി സമയം</label>
-            <select id="formShift" required style="display:none" aria-hidden="true">
-              <option value="Full Time">Full Time (ഫുൾ ടൈം)</option>
-              <option value="Part Time">Part Time (പാർട്ട് ടൈം)</option>
-            </select>
-            <div class="shift-pill-row">
-              <button type="button" class="shift-pill active" id="shiftPillFull" onclick="setFormShift('Full Time')">Full Time (ഫുൾ ടൈം)</button>
-              <button type="button" class="shift-pill" id="shiftPillPart" onclick="setFormShift('Part Time')">Part Time (പാർട്ട് ടൈം)</button>
-            </div>
+        <!-- Contact & Privacy Card (.fg preserved for auto-injected WhatsApp opt-in checkbox!) -->
+        <div class="jl-wiz-card-box">
+          <div class="jl-wiz-sec-head">
+            <span id="jlJobContactSecTitle">ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ *</span>
           </div>
-
-          <div class="fg full">
-            <label for="formSalary">ശമ്പളം (Salary) <span class="req-star">*</span></label>
-            <input id="formSalary" required placeholder="ഉദാ: ₹18,000 / മാസം">
-            <div class="quick-chips-row">
-              <button type="button" class="q-chip-btn" onclick="quickPickSalary('₹15,000 / മാസം', '₹10,000 - ₹15,000')">₹15,000/മാസം</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickSalary('₹20,000 / മാസം', '₹15,000 - ₹25,000')">₹20,000/മാസം</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickSalary('₹25,000 / മാസം', '₹15,000 - ₹25,000')">₹25,000/മാസം</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickSalary('₹800 / ദിവസം', 'Daily Wage (₹500 - ₹1,500/day)')">₹800/ദിവസം</button>
-              <button type="button" class="q-chip-btn" onclick="quickPickSalary('₹1,000 / ദിവസം', 'Daily Wage (₹500 - ₹1,500/day)')">₹1,000/ദിവസം</button>
-            </div>
-          </div>
-
-          <div class="fg full">
-            <label for="formPhone">മൊബൈൽ നമ്പർ <span class="req-star">*</span></label>
+          <div class="jl-wiz-field fg full">
+            <label for="formPhone" id="jlJobPhoneLbl">മൊബൈൽ നമ്പർ <span class="req-star">*</span></label>
             <input id="formPhone" required type="tel" pattern="[0-9+\-\s]{10,15}" placeholder="10 അക്ക മൊബൈൽ നമ്പർ (ഉദാ: 9847000000)">
-            <span class="field-helper">നിങ്ങളുടെ നമ്പർ പരസ്യമായി കാണിക്കില്ല; ചാറ്റിലൂടെ നിങ്ങൾ അനുവദിച്ചാൽ മാത്രം പങ്കുവെയ്ക്കാം.</span>
+            <span class="field-helper" id="jlJobPhoneHelp">നിങ്ങളുടെ നമ്പർ പരസ്യമായി കാണിക്കില്ല; ചാറ്റിലൂടെ നിങ്ങൾ അനുവദിച്ചാൽ മാത്രം പങ്കുവെയ്ക്കാം.</span>
           </div>
         </div>
-      </div>
-
-      <!-- Step 4: Always-Visible Optional Section (Transparent Photo Box + Qualification + Experience, No Stars) -->
-      <div class="form-section-card form-opt-card" id="jlOptionalDetailsSection">
-        <div class="form-sec-label" id="jlStep4OptionalTitle">4. ഫോട്ടോ, യോഗ്യത &amp; പരിചയം (Optional)</div>
-
-        <div class="form-opt-body show" id="formOptBody">
-          <div class="form-grid">
-            <div class="fg full">
-              <label for="formPhoto" id="jlPhotoFieldLabel">ജോലി ഫോട്ടോ (Optional)</label>
-              <label class="photo-dropzone jl-transparent-photo-box" for="formPhoto" id="photoDropzoneLabel">
-                <span class="photo-drop-ico" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                </span>
-                <span class="photo-drop-title">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക</span>
-                <span class="photo-drop-sub">ഗാലറിയിൽ നിന്നോ ക്യാമറയിൽ നിന്നോ ചേർക്കാം (Optional)</span>
-                <input id="formPhoto" type="file" accept="image/*" onchange="previewPhoto(event)">
-              </label>
-              <div class="photo-preview" id="photoPreviewBox">
-                <img id="photoPreviewImg" alt="Preview">
-                <button type="button" class="photo-remove-btn" onclick="clearSelectedPhoto()">✕ ഫോട്ടോ മാറ്റുക</button>
-              </div>
-            </div>
-
-            <div class="fg full">
-              <label for="formEducation" id="jlEduFieldLabel">വിദ്യാഭ്യാസ യോഗ്യത (Optional)</label>
-              <input type="text" id="formEducation" placeholder="ഉദാ: Plus Two, Degree, ITI, SSLC..." autocomplete="off">
-            </div>
-
-            <div class="fg full">
-              <label for="formExperience" id="jlExpFieldLabel">പരിചയം / Experience (Optional)</label>
-              <input type="text" id="formExperience" placeholder="ഉദാ: 2 വർഷം, Fresher..." autocomplete="off">
-            </div>
-
-            <details class="fg full jl-more-extra-details">
-              <summary id="jlMoreExtraSummary">കൂടുതൽ ഓപ്ഷനുകൾ (താമസസൗകര്യം, WFH, ലിംഗഭേദം)</summary>
-              <div class="form-grid" style="margin-top:10px">
-                <div class="fg">
-                  <label for="formSalaryRange">ശമ്പള പരിധി (Optional)</label>
-                  <select id="formSalaryRange">
-                    <option value="">തിരഞ്ഞെടുക്കുക</option>
-                    <option value="Below ₹10,000">Below ₹10,000</option>
-                    <option value="₹10,000 - ₹15,000">₹10,000 - ₹15,000</option>
-                    <option value="₹15,000 - ₹25,000">₹15,000 - ₹25,000</option>
-                    <option value="₹25,000 - ₹40,000">₹25,000 - ₹40,000</option>
-                    <option value="Above ₹40,000">Above ₹40,000</option>
-                    <option value="Daily Wage (₹500 - ₹1,500/day)">Daily Wage (ദിവസക്കൂലി)</option>
-                  </select>
-                </div>
-
-                <div class="fg">
-                  <label for="formGender">ലിംഗഭേദം</label>
-                  <select id="formGender">
-                    <option value="Any">ആർക്കും (Any)</option>
-                    <option value="Male">പുരുഷൻ (Male)</option>
-                    <option value="Female">സ്ത്രീ (Female)</option>
-                  </select>
-                </div>
-
-                <div class="fg">
-                  <label for="formAccommodation">താമസസൗകര്യം</label>
-                  <select id="formAccommodation">
-                    <option value="No">ഇല്ല (No)</option>
-                    <option value="Yes">ലഭ്യമാണ് (Yes)</option>
-                  </select>
-                </div>
-
-                <div class="fg">
-                  <label for="formWorkFromHome">വർക്ക് ഫ്രം ഹോം (WFH)</label>
-                  <select id="formWorkFromHome">
-                    <option value="No">ഓൺ-സൈറ്റ് / നേരിട്ടുള്ള ജോലി</option>
-                    <option value="Yes">Work From Home ലഭ്യമാണ്</option>
-                  </select>
-                </div>
-              </div>
-            </details>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sticky Bottom Submit Bar -->
-      <div class="form-sticky-footer">
-        <button type="submit" id="publishSubmitBtn" class="btn btn-employer" style="width:100%;padding:14px;font-size:15px">
-          ✓ Verify &amp; Publish Ad (പോസ്റ്റ് ചെയ്യുക)
-        </button>
       </div>
     </form>
+
+    <!-- Bottom 3D Tactile Footer Bar -->
+    <div class="jl-wiz-footer hide-footer" id="jlJobWizFooter">
+      <button type="button" class="jl-wiz-btn-back" id="jlJobFootBackBtn" onclick="jlJobWizBack()">← പിന്നിലേക്ക്</button>
+      <button type="button" class="jl-wiz-btn-next" id="jlJobFootNextBtn" onclick="jlJobWizNext()">അടുത്തത് →</button>
+      <button type="button" class="jl-wiz-btn-next jl-wiz-btn-publish" id="publishSubmitBtn" style="display:none" onclick="jlTriggerJobSubmit()">✓ ജോലി പോസ്റ്റ് ചെയ്യുക</button>
+    </div>
   </div>
 </div>
 
@@ -2468,8 +3000,9 @@ function openJobDetailsModal(adId) {
     ['പേര്', ad.ownerName || '—']
   ];
 
-  const photoHtml = ad.photo
-    ? `<img class="job-detail-photo" src="${ad.photo}" alt="${escapeHtml(ad.job || 'Job Photo')}">`
+  const _detCover = (typeof window.jlGetAdCoverPhoto === 'function') ? window.jlGetAdCoverPhoto(ad) : (ad.photo || '');
+  const photoHtml = _detCover
+    ? `<img class="job-detail-photo" src="${_detCover}" alt="${escapeHtml(ad.job || 'Job Photo')}">`
     : '';
 
   box.innerHTML = photoHtml + `<div class="job-detail-rows">` + rows.map(([k, v]) => `
@@ -4704,7 +5237,7 @@ function renderMyAdsModalContent() {
 
     return `
       <div class="my-ad-item ${exp.isExpired ? 'expired' : ''}">
-        ${ad.photo ? `<img class="my-ad-photo" src="${ad.photo}" alt="${escapeHtml(ad.job)}">` : ''}
+        ${(() => { const _cp = (typeof window.jlGetAdCoverPhoto === 'function') ? window.jlGetAdCoverPhoto(ad) : (ad.photo || ''); return _cp ? `<img class="my-ad-photo" src="${_cp}" alt="${escapeHtml(ad.job)}">` : ''; })()}
         <div class="ad-status-row">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <span class="status-pill ${exp.isExpired ? 'expired' : 'active'}">${exp.isExpired ? '⏸️' : '🟢'} ${exp.fullLabel}</span>
@@ -6173,7 +6706,7 @@ async function confirmAndPublishAd(e) {
     phone,
     ownerName,
     ownerPhone10,
-    photo: uploadedPhotoData,
+    photo: (typeof window.jlGetEncodedJobPhotos === "function" ? window.jlGetEncodedJobPhotos() : uploadedPhotoData),
     verified: true,
     verifiedAt: nowIso,
     createdAtIso: nowIso,
@@ -6221,7 +6754,7 @@ async function confirmAndPublishAd(e) {
     setSddDisplay('formVillage', '');
     resetJobPicker();
     uploadedPhotoData = '';
-    document.getElementById('photoPreviewBox').classList.remove('show');
+    if (typeof clearSelectedPhoto === 'function') clearSelectedPhoto();
 
     closeFormModal();
     renderAds();
@@ -11059,46 +11592,63 @@ setInterval(() => {
       const dispVillage = tx(ad.village);
       const dispTime = ad.createdAtIso ? formatAdTime(ad.createdAtIso) : tx(ad.createdAt);
       const dispExp = tx(expInfo.shortLabel);
-      const thumbHtml = ad.photo
-        ? `<div class="tv-card-thumb-box"><img src="${ad.photo}" alt="${escapeHtml(dispJob || 'Job Photo')}" loading="lazy" decoding="async"></div>`
-        : '';
+      const _adPhotos = (typeof window.jlGetAdPhotos === 'function') ? window.jlGetAdPhotos(ad) : (ad.photo ? [ad.photo] : []);
+      const _coverPhoto = _adPhotos[0] || '';
+      const _photoCnt = _adPhotos.length;
+      const _safeAdId = escapeHtml(ad.id);
+      const _chatLabel = (() => {
+        if (!isOwnAd) return isEn ? 'Chat' : 'ചാറ്റ്';
+        const cnt = (typeof getMyConversations === 'function') ? getMyConversations().filter(c => c.adId === ad.id).length : 0;
+        return cnt > 0 ? (isEn ? `Chats (${cnt})` : `ചാറ്റ് (${cnt})`) : (isEn ? 'Chats' : 'ചാറ്റ്');
+      })();
+
+      const _mediaHtml = _coverPhoto
+        ? `<div class="jl-grid-media" onclick="openJobDetailsModal('${_safeAdId}')">
+             <img src="${_coverPhoto}" alt="${escapeHtml(dispJob || 'Ad Photo')}" loading="lazy" decoding="async">
+             <div class="jl-grid-media-top">
+               ${ad.verified !== false ? `<span class="tv-verified-pill jl-grid-ver-overlay" onclick="event.stopPropagation();if(typeof openVerifiedInfoModal==='function')openVerifiedInfoModal(event)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>${isEn ? 'Verified' : 'Verified'}</span></span>` : '<span></span>'}
+               <span class="jl-grid-media-tools"></span>
+             </div>
+             <div class="jl-grid-media-bot">
+               <span class="jl-grid-cat-tag">${escapeHtml(dispCat)}</span>
+               ${_photoCnt > 1 ? `<span class="jl-grid-photo-cnt">📷 1/${_photoCnt}</span>` : ''}
+             </div>
+           </div>`
+        : `<div class="jl-grid-nophoto-top" onclick="openJobDetailsModal('${_safeAdId}')">
+             <div class="jl-grid-np-row">
+               <span class="tv-card-cat jl-grid-cat-pill">${escapeHtml(dispCat)}</span>
+               <span class="jl-grid-media-tools"></span>
+             </div>
+           </div>`;
 
       return `
-        <article class="tv-job-card ${isSeeker ? 'is-seeker' : ''}">
-          <div class="tv-card-top-grid">
-            <div class="tv-card-main-info">
-              <div class="tv-card-cat">${escapeHtml(dispCat)}</div>
-              <h3 class="tv-card-title">${escapeHtml(dispJob)}</h3>
-              <div class="tv-card-badges">
-                <span class="tv-shift-badge ${isPart ? 'part' : ''}">${escapeHtml(dispShift)}</span>
-                ${ad.verified !== false ? `<span class="tv-verified-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>${isEn ? 'Verified' : 'സ്ഥിരീകരിച്ചത്'}</span></span>` : ''}
-                ${ad.workFromHome === 'Yes' ? `<span class="tv-wfh-badge"><svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>${isEn ? 'Work From Home' : 'വർക്ക് ഫ്രം ഹോം'}</span></span>` : ''}
-              </div>
+        <article class="tv-job-card jl-grid-ad-card ${isSeeker ? 'is-seeker' : ''} ${_coverPhoto ? 'has-photo' : 'no-photo'}" data-ad-id="${_safeAdId}">
+          ${_mediaHtml}
+
+          <div class="jl-grid-body">
+            ${dispSal ? `<div class="jl-grid-price-row" onclick="openJobDetailsModal('${_safeAdId}')"><div class="tv-card-salary jl-grid-price">${escapeHtml(dispSal)}</div></div>` : ''}
+            <h3 class="tv-card-title jl-grid-title" onclick="openJobDetailsModal('${_safeAdId}')">${escapeHtml(dispJob)}</h3>
+
+            <div class="tv-card-badges jl-grid-badges">
+              <span class="tv-shift-badge ${isPart ? 'part' : ''}">${escapeHtml(dispShift)}</span>
+              ${(!_coverPhoto && ad.verified !== false) ? `<span class="tv-verified-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>${isEn ? 'Verified' : 'Verified'}</span></span>` : ''}
+              ${ad.workFromHome === 'Yes' ? `<span class="tv-wfh-badge"><span>WFH</span></span>` : ''}
             </div>
-            ${(dispSal || dispSalRange) ? `<div class="tv-card-sal-col">
-              ${dispSal ? `<div class="tv-card-salary">${escapeHtml(dispSal)}</div>` : ''}
-              ${dispSalRange ? `<div class="tv-card-sal-range">${escapeHtml(dispSalRange)}</div>` : ''}
-            </div>` : ''}
-            ${thumbHtml}
-          </div>
 
-          <div class="tv-meta-stack">
-            <div class="tv-meta-line"><svg class="jl-meta-ico pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(dispDist)}${dispVillage ? ' · ' + escapeHtml(dispVillage) : ''}</span></div>
-            <div class="tv-time-line"><svg class="jl-meta-ico clock" width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>${escapeHtml(dispTime)}${(isOwnAd && dispExp) ? ' · ' + escapeHtml(dispExp) : ''}</span></div>
-          </div>
+            <div class="tv-meta-stack jl-grid-meta">
+              <div class="tv-meta-line jl-grid-loc"><svg class="jl-meta-ico pin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(dispDist)}${dispVillage ? ' · ' + escapeHtml(dispVillage) : ''}</span></div>
+              <div class="tv-time-line jl-grid-time"><svg class="jl-meta-ico clock" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>${escapeHtml(dispTime)}${(isOwnAd && dispExp) ? ' · ' + escapeHtml(dispExp) : ''}</span></div>
+            </div>
 
-          <div class="tv-owner-strip">
-            <span class="tv-owner-circle">${escapeHtml(ownerInitial)}</span>
-            <span>${escapeHtml(ad.ownerName || (isEn ? 'User' : 'ഉപയോക്താവ്'))}</span>
-          </div>
+            <div class="tv-owner-strip jl-grid-owner">
+              <span class="tv-owner-circle">${escapeHtml(ownerInitial)}</span>
+              <span class="jl-grid-owner-name">${escapeHtml(ad.ownerName || (isEn ? 'User' : 'ഉപയോക്താവ്'))}</span>
+            </div>
 
-          <div class="tv-card-btn-row">
-            <button type="button" class="btn btn-view-details" onclick="openJobDetailsModal('${escapeHtml(ad.id)}')">${isEn ? 'Details' : 'വിവരങ്ങൾ'}</button>
-            <button type="button" class="btn btn-contact-crimson" onclick="startOrOpenChatFromAd('${escapeHtml(ad.id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>${(() => {
-              if (!isOwnAd) return isEn ? 'Chat Now' : 'ചാറ്റ് ചെയ്യുക';
-              const cnt = (typeof getMyConversations === 'function') ? getMyConversations().filter(c => c.adId === ad.id).length : 0;
-              return cnt > 0 ? (isEn ? `Chats (${cnt})` : `ചാറ്റുകൾ (${cnt})`) : (isEn ? 'Chats' : 'ചാറ്റുകൾ');
-            })()}</span></button>
+            <div class="tv-card-btn-row jl-grid-actions">
+              <button type="button" class="btn btn-view-details" onclick="openJobDetailsModal('${_safeAdId}')">${isEn ? 'Details' : 'വിവരം'}</button>
+              <button type="button" class="btn btn-contact-crimson" onclick="startOrOpenChatFromAd('${_safeAdId}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>${_chatLabel}</span></button>
+            </div>
           </div>
         </article>
       `;
@@ -11510,9 +12060,12 @@ setInterval(() => {
 
   if (typeof MutationObserver === 'function') {
     new MutationObserver(function() {
-      syncFormViewport();
-      if (formModal.classList.contains('show') && adForm && !formModal.classList.contains('form-kbd-open')) {
-        adForm.scrollTop = 0;
+      var nowShown = formModal.classList.contains('show');
+      if (nowShown !== formLastShow) {
+        syncFormViewport();
+        if (nowShown && adForm && !formModal.classList.contains('form-kbd-open')) {
+          adForm.scrollTop = 0;
+        }
       }
     }).observe(formModal, { attributes: true, attributeFilter: ['class'] });
   }
@@ -12135,7 +12688,7 @@ setInterval(() => {
   var optBody = document.getElementById('formOptBody');
   var optBtn = document.getElementById('formOptToggleBtn');
   var optArrow = document.getElementById('formOptArrow');
-  if (!formModal) return;
+  if (!formModal || formModal.getAttribute('data-mod') === 'jobs') return;
 
   // Always keep Step 4 (Transparent Photo Upload, Qualification, Experience) visible when scrolling
   if (optBody) {
@@ -12957,18 +13510,20 @@ if ('serviceWorker' in navigator) {
         vPill.onclick = function(ev) { openVerifiedInfoModal(ev); };
       }
 
-      // C) Save Heart + Modern Share inside Owner Strip
-      var ownerStrip = card.querySelector('.tv-owner-strip');
-      if (ownerStrip && !ownerStrip.querySelector('.jl-card-quick-tools')) {
-        var existingHtml = ownerStrip.innerHTML;
+      // C) Save Heart + Share into sleek top-right slot of 2-column Ad Card (OLX style!)
+      var mediaTools = card.querySelector('.jl-grid-media-tools');
+      if (mediaTools && !mediaTools.querySelector('.save-heart')) {
         var saved = isAdSaved(adId);
         var safeId = escapeHtml(adId);
-        ownerStrip.innerHTML =
-          '<span class="jl-owner-left">' + existingHtml + '</span>' +
-          '<span class="jl-card-quick-tools">' +
-            '<button type="button" class="jl-icon-chip save-heart ' + (saved ? 'saved' : '') + '" aria-label="Save Job" title="' + (en ? 'Save Job' : 'സേവ് ചെയ്യുക') + '" onclick="toggleSaveJobAd(\'' + safeId + '\', event)">' + (saved ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>') + '</button>' +
-            '<button type="button" class="jl-icon-chip wa-share" aria-label="Share Job" title="' + (en ? 'Share Job' : 'ഷെയർ ചെയ്യുക') + '" onclick="shareJobOnWhatsApp(\'' + safeId + '\', event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>' + (en ? 'Share' : 'ഷെയർ') + '</span></button>' +
-          '</span>';
+        mediaTools.innerHTML =
+          '<button type="button" class="jl-grid-fab-btn save-heart ' + (saved ? 'saved' : '') + '" aria-label="Save Ad" title="' + (en ? 'Save' : 'സേവ്') + '" onclick="event.stopPropagation();toggleSaveJobAd(\'' + safeId + '\', event)">' +
+            (saved
+              ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+              : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>') +
+          '</button>' +
+          '<button type="button" class="jl-grid-fab-btn share-btn" aria-label="Share Ad" title="' + (en ? 'Share' : 'ഷെയർ') + '" onclick="event.stopPropagation();shareJobOnWhatsApp(\'' + safeId + '\', event)">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
+          '</button>';
       }
 
       // D) Optional Direct WhatsApp Contact button with Official WhatsApp Logo
@@ -12978,7 +13533,7 @@ if ('serviceWorker' in navigator) {
         waBtn.className = 'jl-wa-direct-btn';
         waBtn.innerHTML = '<svg class="jl-wa-svg" width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.347.614 4.64 1.778 6.66L2.667 29.333l6.857-1.797A13.28 13.28 0 0 0 16.004 29.333c7.364 0 13.333-5.97 13.333-13.333S23.368 2.667 16.004 2.667zm0 24.416a11.04 11.04 0 0 1-5.632-1.54l-.404-.24-4.07 1.067 1.087-3.967-.263-.418a11.02 11.02 0 0 1-1.694-5.985c0-6.104 4.967-11.07 11.076-11.07 6.104 0 11.07 4.966 11.07 11.07 0 6.108-4.966 11.083-11.07 11.083zm6.073-8.296c-.333-.167-1.97-.972-2.275-1.083-.305-.111-.528-.167-.75.167-.222.333-.86 1.083-1.055 1.305-.194.222-.389.25-.722.083-.333-.167-1.406-.518-2.678-1.652-.99-.883-1.658-1.974-1.852-2.307-.195-.333-.021-.513.146-.68.15-.149.333-.389.5-.583.167-.194.222-.333.333-.555.111-.222.056-.417-.028-.583-.083-.167-.75-1.805-1.028-2.472-.27-.65-.546-.562-.75-.572-.194-.01-.417-.012-.639-.012s-.583.083-.888.417c-.306.333-1.167 1.139-1.167 2.777s1.194 3.222 1.36 3.444c.167.222 2.35 3.588 5.694 5.032.796.344 1.417.549 1.901.703.798.254 1.525.218 2.099.132.64-.096 1.97-.805 2.248-1.583.278-.778.278-1.444.194-1.583-.083-.139-.305-.222-.638-.389z"/></svg><span>' + (en ? 'WhatsApp Contact' : 'WhatsApp വഴി ബന്ധപ്പെടുക') + '</span>';
         waBtn.onclick = function(ev) { openDirectWhatsappForAd(adId, ev); };
-        card.appendChild(waBtn);
+        (card.querySelector('.jl-grid-body') || card).appendChild(waBtn);
       }
     });
   }
@@ -13341,8 +13896,9 @@ if ('serviceWorker' in navigator) {
       waDirectHtml = '<button type="button" class="jl-wa-direct-btn" style="margin-top:10px" onclick="openDirectWhatsappForAd(\'' + esc(ad.id) + '\', event)"><svg class="jl-wa-svg" width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.347.614 4.64 1.778 6.66L2.667 29.333l6.857-1.797A13.28 13.28 0 0 0 16.004 29.333c7.364 0 13.333-5.97 13.333-13.333S23.368 2.667 16.004 2.667zm0 24.416a11.04 11.04 0 0 1-5.632-1.54l-.404-.24-4.07 1.067 1.087-3.967-.263-.418a11.02 11.02 0 0 1-1.694-5.985c0-6.104 4.967-11.07 11.076-11.07 6.104 0 11.07 4.966 11.07 11.07 0 6.108-4.966 11.083-11.07 11.083zm6.073-8.296c-.333-.167-1.97-.972-2.275-1.083-.305-.111-.528-.167-.75.167-.222.333-.86 1.083-1.055 1.305-.194.222-.389.25-.722.083-.333-.167-1.406-.518-2.678-1.652-.99-.883-1.658-1.974-1.852-2.307-.195-.333-.021-.513.146-.68.15-.149.333-.389.5-.583.167-.194.222-.333.333-.555.111-.222.056-.417-.028-.583-.083-.167-.75-1.805-1.028-2.472-.27-.65-.546-.562-.75-.572-.194-.01-.417-.012-.639-.012s-.583.083-.888.417c-.306.333-1.167 1.139-1.167 2.777s1.194 3.222 1.36 3.444c.167.222 2.35 3.588 5.694 5.032.796.344 1.417.549 1.901.703.798.254 1.525.218 2.099.132.64-.096 1.97-.805 2.248-1.583.278-.778.278-1.444.194-1.583-.083-.139-.305-.222-.638-.389z"/></svg><span>' + (en ? 'WhatsApp Contact' : 'WhatsApp വഴി ബന്ധപ്പെടുക') + '</span></button>';
     }
 
-    var photoHtml = (ad && ad.photo)
-      ? '<img class="job-detail-photo" src="' + ad.photo + '" alt="' + esc(jobTitle || peerName) + '">'
+    var _peerCover = (ad && typeof window.jlGetAdCoverPhoto === 'function') ? window.jlGetAdCoverPhoto(ad) : ((ad && ad.photo) || '');
+    var photoHtml = _peerCover
+      ? '<img class="job-detail-photo" src="' + _peerCover + '" alt="' + esc(jobTitle || peerName) + '">'
       : '';
 
     var rowsHtml = rows.length
@@ -13566,12 +14122,16 @@ if ('serviceWorker' in navigator) {
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               </span>
               <span class="photo-drop-title" id="jlModPhotoTitle">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക</span>
-              <span class="photo-drop-sub" id="jlModPhotoSub">ഗാലറിയിൽ നിന്നോ ക്യാമറയിൽ നിന്നോ ചേർക്കാം</span>
-              <input id="jlModPhoto" type="file" accept="image/*" onchange="jlPreviewModPhoto(event)">
+              <span class="photo-drop-sub" id="jlModPhotoSub">5 ഫോട്ടോകൾ വരെ ചേർക്കാം · jolilink.com വാട്ടർമാർക്ക് ഓട്ടോമാറ്റിക്</span>
+              <input id="jlModPhoto" type="file" accept="image/*" multiple onchange="jlPreviewModPhoto(event)">
             </label>
-            <div class="jl-mod-photo-preview" id="jlModPhotoPreviewBox">
-              <img id="jlModPhotoPreviewImg" alt="Preview">
-              <button type="button" class="photo-remove-btn" onclick="jlClearModPhoto()">✕ ഫോട്ടോ മാറ്റുക</button>
+            <div class="jl-mod-photo-preview jl-multi-preview-box" id="jlModPhotoPreviewBox">
+              <img id="jlModPhotoPreviewImg" alt="Preview" style="display:none">
+              <div class="jl-mp-head">
+                <span class="jl-mp-count" id="jlModPhotoCount">0 / 5 ഫോട്ടോകൾ</span>
+                <button type="button" class="jl-mp-clear-all" onclick="jlClearModPhoto()">✕ എല്ലാം മാറ്റുക</button>
+              </div>
+              <div class="jl-mp-grid" id="jlModPhotoGrid"></div>
             </div>
           </div>
         </div>
@@ -15009,8 +15569,9 @@ if ('serviceWorker' in navigator) {
             ? '<button type="button" class="btn btn-employer btn-sm jl-myad-btn" onclick="reactivateMyAd(\'' + safeId + '\', this)">' + renewBtnLabel + '</button>'
             : '<button type="button" class="btn btn-ghost btn-sm jl-myad-btn jl-filled-btn" onclick="markMyAdAsFilled(\'' + safeId + '\', this)">' + closeBtnLabel + '</button>';
 
-          var photoHtml = ad.photo
-            ? '<div class="jl-myad-thumb"><img src="' + escapeHtml(ad.photo) + '" alt="' + escapeHtml(titleDisp) + '" loading="lazy"></div>'
+          var _myPhotos = (typeof window.jlGetAdPhotos === 'function') ? window.jlGetAdPhotos(ad) : (ad.photo ? [ad.photo] : []);
+          var photoHtml = _myPhotos.length
+            ? '<div class="jl-myad-thumb" style="position:relative"><img src="' + escapeHtml(_myPhotos[0]) + '" alt="' + escapeHtml(titleDisp) + '" loading="lazy">' + (_myPhotos.length > 1 ? '<span class="jl-photo-cnt-mini">📷 ' + _myPhotos.length + '</span>' : '') + '</div>'
             : '';
 
           return (
@@ -17208,10 +17769,7 @@ if ('serviceWorker' in navigator) {
     });
     var shortHighlights = buildShortHighlights(modKey, cleanSpecs) || cleanLbl(subCat, false);
     var encodedMeta = Object.keys(cleanSpecs).length ? ('JL3D::' + JSON.stringify(cleanSpecs)) : 'Any';
-    var photoImg = document.getElementById('jlModPhotoPreviewImg');
-    var photoBox = document.getElementById('jlModPhotoPreviewBox');
-    var photoData = (photoBox && photoBox.classList.contains('show') && photoImg && photoImg.src && photoImg.src.indexOf('data:image') === 0)
-      ? photoImg.src : '';
+    var photoData = (typeof window.jlGetEncodedModPhotos === 'function') ? window.jlGetEncodedModPhotos() : '';
 
     var btn = document.getElementById('jlModSubmitBtn');
     if (btn) {
@@ -17559,6 +18117,1179 @@ if ('serviceWorker' in navigator) {
         }
       }).observe(modModalEl, { attributes: true, attributeFilter: ['class'] });
     }
+  }
+})();
+</script>
+
+
+<script id="jl-v39-jobs-3d-wizard-js">
+(function(){
+  if (window.__jlV39JobsWizardLoaded) return;
+  window.__jlV39JobsWizardLoaded = true;
+
+  var jobStep = 1;
+  var curMainCatId = '';
+  var curMainCatVal = '';
+  var curSubVal = '';
+  var customRoleMode = false;
+
+  function isEn(){
+    return typeof getJoliLang === 'function' && getJoliLang() === 'en';
+  }
+  function esc(v){
+    return typeof escapeHtml === 'function' ? escapeHtml(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+
+  /* Crisp, GPU-friendly 3D Vector Medallions (ZERO blur filters -> 60fps smooth!) */
+  var JOB_MEDALS = {
+    office:   { c1:'#EEF2FF', c2:'#C7D2FE', sh:'rgba(79,70,229,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><rect x="6" y="5" width="20" height="22" rx="4" fill="url(#g3dBlue)"/><rect x="9" y="9" width="14" height="14" rx="2.5" fill="url(#g3dWall)"/><rect x="11" y="12" width="10" height="2.2" rx="1.1" fill="#2563EB"/><rect x="11" y="16" width="7" height="2.2" rx="1.1" fill="#94A3B8"/><rect x="11" y="19.8" width="9" height="1.8" rx="0.9" fill="#CBD5E1"/></svg>' },
+    finance:  { c1:'#ECFDF5', c2:'#A7F3D0', sh:'rgba(16,185,129,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11" fill="url(#g3dGold)"/><circle cx="16" cy="16" r="8" fill="url(#g3dEmerald)"/><path d="M12.8 11.8h6.4M12.8 14.8h6.4M15 11.8c2 0 3.2 1 3.2 2.5S17 16.8 14.5 16.8h-1.2l4.5 4.4" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    tech:     { c1:'#E0F2FE', c2:'#BAE6FD', sh:'rgba(14,165,233,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><rect x="5" y="7" width="22" height="14" rx="3" fill="url(#g3dDark)"/><rect x="7" y="9" width="18" height="10" rx="1.5" fill="url(#g3dCyan)"/><path d="M12.5 12l-2.2 2 2.2 2M19.5 12l2.2 2-2.2 2M17 11.5l-2 5" stroke="#FFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 22.5h26a1.8 1.8 0 0 1-1.8 2.2H4.8A1.8 1.8 0 0 1 3 22.5z" fill="url(#g3dSilver)"/></svg>' },
+    edu:      { c1:'#EEF2FF', c2:'#DDD6FE', sh:'rgba(124,58,237,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M4 13l12-6 12 6-12 6-12-6z" fill="url(#g3dPurple)"/><path d="M9 16v6.5c0 1.8 3.1 3.5 7 3.5s7-1.7 7-3.5V16l-7 3.5L9 16z" fill="url(#g3dBlue)"/><path d="M26 14v7" stroke="url(#g3dGold)" stroke-width="2.2" stroke-linecap="round"/><circle cx="26" cy="22" r="1.8" fill="url(#g3dGold)"/></svg>' },
+    medical:  { c1:'#FFF1F2', c2:'#FECDD3', sh:'rgba(225,29,72,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><rect x="4.5" y="4.5" width="23" height="23" rx="7" fill="url(#g3dWall)"/><rect x="13" y="9" width="6" height="14" rx="2.2" fill="url(#g3dRuby)"/><rect x="9" y="13" width="14" height="6" rx="2.2" fill="url(#g3dRuby)"/></svg>' },
+    hotel:    { c1:'#FFF7ED', c2:'#FED7AA', sh:'rgba(234,88,12,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M6 21a10 10 0 0 1 20 0H6z" fill="url(#g3dGold)"/><circle cx="16" cy="9.5" r="2.2" fill="url(#g3dCoral)"/><rect x="4" y="21.5" width="24" height="3.8" rx="1.9" fill="url(#g3dRuby)"/></svg>' },
+    build:    { c1:'#FEF3C7', c2:'#FDE68A', sh:'rgba(217,119,6,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M6 19a10 10 0 0 1 20 0v2H6v-2z" fill="url(#g3dGold)"/><rect x="13.5" y="7.5" width="5" height="9" rx="2" fill="url(#g3dCoral)"/><rect x="4" y="20" width="24" height="3.8" rx="1.9" fill="url(#g3dLeather)"/></svg>' },
+    drive:    { c1:'#FFF1F2', c2:'#FECACA', sh:'rgba(220,38,38,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M6.5 16l2.8-6c.7-1.5 2-2.2 3.7-2.2h6c1.7 0 3 .7 3.7 2.2l2.8 6H6.5z" fill="url(#g3dCyan)"/><rect x="3.5" y="14.5" width="25" height="9" rx="4" fill="url(#g3dRuby)"/><rect x="5.5" y="17.8" width="4" height="2.2" rx="1" fill="url(#g3dGold)"/><rect x="22.5" y="17.8" width="4" height="2.2" rx="1" fill="url(#g3dGold)"/><circle cx="9.2" cy="23.8" r="3.2" fill="url(#g3dDark)"/><circle cx="22.8" cy="23.8" r="3.2" fill="url(#g3dDark)"/></svg>' },
+    delivery: { c1:'#FFF7ED', c2:'#FDBA74', sh:'rgba(234,88,12,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><rect x="5" y="8" width="22" height="17" rx="4" fill="url(#g3dLeather)"/><path d="M5 13h22v3H5z" fill="url(#g3dGold)"/><rect x="13.5" y="8" width="5" height="9" rx="1.2" fill="url(#g3dWall)"/></svg>' },
+    sales:    { c1:'#FDF2F8', c2:'#FBCFE8', sh:'rgba(219,39,119,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M11 11V8.5a5 5 0 0 1 10 0V11" stroke="url(#g3dGold)" stroke-width="2.6" stroke-linecap="round"/><path d="M6.5 11h19l1.3 14a2.4 2.4 0 0 1-2.4 2.6H7.6A2.4 2.4 0 0 1 5.2 25l1.3-14z" fill="url(#g3dRuby)"/><circle cx="12" cy="14.8" r="1.3" fill="#FFF"/><circle cx="20" cy="14.8" r="1.3" fill="#FFF"/></svg>' },
+    agri:     { c1:'#ECFDF5', c2:'#86EFAC', sh:'rgba(22,163,74,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M16 26V14" stroke="#15803D" stroke-width="2.8" stroke-linecap="round"/><path d="M16 16C16 9.5 21 6 26 6c0 6-3.5 11-10 11z" fill="url(#g3dEmerald)"/><path d="M16 19C16 13.5 11.5 10.5 6.5 10.5c0 5.5 3.5 9.5 9.5 9.5z" fill="url(#g3dGold)"/></svg>' },
+    marine:   { c1:'#E0F2FE', c2:'#7DD3FC', sh:'rgba(2,132,199,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M14 7h4v8h-4z" fill="url(#g3dWall)"/><path d="M5 18l3 7h16l3-7-11-3.5L5 18z" fill="url(#g3dBlue)"/><path d="M4 26c3 1.8 6 1.8 9 0s6-1.8 9 0 4 1 6 0" stroke="#0EA5E9" stroke-width="2.4" stroke-linecap="round"/></svg>' },
+    factory:  { c1:'#F1F5F9', c2:'#CBD5E1', sh:'rgba(51,65,85,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="8.5" fill="url(#g3dBlue)"/><circle cx="16" cy="16" r="3.6" fill="url(#g3dWall)"/><rect x="14.2" y="4.5" width="3.6" height="4" rx="1.2" fill="url(#g3dDark)"/><rect x="14.2" y="23.5" width="3.6" height="4" rx="1.2" fill="url(#g3dDark)"/><rect x="4.5" y="14.2" width="4" height="3.6" rx="1.2" fill="url(#g3dDark)"/><rect x="23.5" y="14.2" width="4" height="3.6" rx="1.2" fill="url(#g3dDark)"/></svg>' },
+    elec:     { c1:'#FEF9C3', c2:'#FDE047', sh:'rgba(202,138,4,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11" fill="url(#g3dBlue)"/><path d="M17.5 6.5L10 17.5h5.5l-1 8L22 14.5h-5.5l1-8z" fill="url(#g3dGold)"/></svg>' },
+    beauty:   { c1:'#FDF2F8', c2:'#F9A8D4', sh:'rgba(219,39,119,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M16 4l2.8 8.2L27 15l-8.2 2.8L16 26l-2.8-8.2L5 15l8.2-2.8L16 4z" fill="url(#g3dRuby)"/><circle cx="24" cy="8" r="2.2" fill="url(#g3dGold)"/><circle cx="8" cy="24" r="1.8" fill="url(#g3dPurple)"/></svg>' },
+    media:    { c1:'#F5F3FF', c2:'#DDD6FE', sh:'rgba(139,92,246,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M11 8h10l1.6 3H9.4L11 8z" fill="url(#g3dPurple)"/><rect x="5" y="10.5" width="22" height="14.5" rx="4" fill="url(#g3dDark)"/><circle cx="16" cy="17.8" r="4.8" fill="url(#g3dCyan)"/><circle cx="16" cy="17.8" r="2" fill="#FFF"/></svg>' },
+    home:     { c1:'#ECFEFF', c2:'#A5F3FC', sh:'rgba(6,182,212,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><rect x="7" y="13.5" width="18" height="13" rx="3" fill="url(#g3dWall)"/><path d="M4 15l12-9.5L28 15H4z" fill="url(#g3dCyan)"/><rect x="13.2" y="18" width="5.6" height="8.5" rx="2.2" fill="url(#g3dEmerald)"/></svg>' },
+    security: { c1:'#EFF6FF', c2:'#93C5FD', sh:'rgba(37,99,235,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M16 4l10 4v7.5c0 6.2-4.3 10.6-10 12.5-5.7-1.9-10-6.3-10-12.5V8l10-4z" fill="url(#g3dBlue)"/><path d="M12.2 15.8l2.6 2.6 5.2-5.4" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    travel:   { c1:'#ECFEFF', c2:'#99F6E4', sh:'rgba(13,148,136,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10.5" fill="url(#g3dCyan)"/><path d="M6 16h20M16 5.5c3.2 3 3.2 18 0 21M16 5.5c-3.2 3-3.2 18 0 21" stroke="#FFF" stroke-width="1.6" opacity="0.85"/><path d="M10 12.5l12-3-5.5 11-1.5-4.5-5-3.5z" fill="url(#g3dGold)"/></svg>' },
+    bpo:      { c1:'#F5F3FF', c2:'#C4B5FD', sh:'rgba(124,58,237,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M7.5 17v-1a8.5 8.5 0 0 1 17 0v1" stroke="url(#g3dPurple)" stroke-width="3" stroke-linecap="round"/><rect x="5" y="15.5" width="4.8" height="8" rx="2.2" fill="url(#g3dRuby)"/><rect x="22.2" y="15.5" width="4.8" height="8" rx="2.2" fill="url(#g3dRuby)"/><path d="M24 23.5c0 2-2.2 3.2-6 3.2h-2" stroke="url(#g3dDark)" stroke-width="2.2" stroke-linecap="round"/></svg>' },
+    wfh:      { c1:'#EFF6FF', c2:'#BFDBFE', sh:'rgba(37,99,235,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M5.5 13.5L16 5.5l10.5 8" stroke="url(#g3dGold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="13" width="16" height="10.5" rx="2.4" fill="url(#g3dBlue)"/><rect x="10" y="15" width="12" height="6.5" rx="1.2" fill="#E0F2FE"/><path d="M4.5 24.8h23a1.5 1.5 0 0 1-1.5 1.8H6a1.5 1.5 0 0 1-1.5-1.8z" fill="url(#g3dSilver)"/></svg>' },
+    time:     { c1:'#FFFBEB', c2:'#FDE68A', sh:'rgba(245,158,11,0.28)', svg:'<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10.8" fill="url(#g3dGold)"/><circle cx="16" cy="16" r="8" fill="url(#g3dWall)"/><path d="M16 11v5l3.6 2.2" stroke="#D97706" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="1.5" fill="#E11D48"/></svg>' },
+    other:    { c1:'#FFF1F2', c2:'#FECDD3', sh:'rgba(225,29,72,0.26)', svg:'<svg viewBox="0 0 32 32" fill="none"><path d="M11.5 9V7c0-1 .8-1.8 1.8-1.8h5.4c1 0 1.8.8 1.8 1.8v2" stroke="url(#g3dGold)" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="9" width="23" height="17" rx="4.8" fill="url(#g3dRuby)"/><rect x="13" y="14.5" width="6" height="4.8" rx="1.6" fill="url(#g3dGold)"/></svg>' }
+  };
+
+  function getJobCatMedalKey(catId){
+    var m = {
+      cat_office_admin:'office', cat_data_entry_computer:'office',
+      cat_accounting_finance:'finance', cat_banking_private_finance:'finance',
+      cat_it_software:'tech', cat_digital_marketing:'tech',
+      cat_education_teaching:'edu', cat_student_internship:'edu',
+      cat_hospital_healthcare:'medical', cat_home_nursing:'medical', cat_veterinary_animal:'medical',
+      cat_hotel_restaurant:'hotel',
+      cat_construction_building:'build',
+      cat_driving_transport:'drive',
+      cat_delivery_logistics:'delivery', cat_packing_warehouse:'delivery',
+      cat_sales_marketing:'sales', cat_shop_retail:'sales', cat_supermarket:'sales',
+      cat_agriculture_farming:'agri',
+      cat_fishing_marine:'marine', cat_marine_shipping:'marine',
+      cat_factory_industrial:'factory', cat_mechanical_technical:'factory',
+      cat_electrical_plumbing:'elec', cat_repair_maintenance:'elec',
+      cat_beauty_fashion:'beauty', cat_tailoring_garments:'beauty',
+      cat_media_photography:'media', cat_event_management:'media',
+      cat_housekeeping_cleaning:'home', cat_domestic_workers:'home', cat_real_estate:'home',
+      cat_security_services:'security',
+      cat_tourism_travel:'travel', cat_overseas_private:'travel',
+      cat_customer_service_bpo:'bpo',
+      cat_freelance_wfh:'wfh',
+      cat_part_time:'time', cat_full_time:'time', cat_daily_wage:'time', cat_temp_contract:'time',
+      cat_sports_fitness:'other', cat_other_private:'other'
+    };
+    return m[catId] || 'other';
+  }
+
+  function renderMedal(key){
+    var m = JOB_MEDALS[key] || JOB_MEDALS.other;
+    return '<span class="jl-wiz-cat-medallion" style="--med-c1:'+m.c1+';--med-c2:'+m.c2+';--med-sh:'+m.sh+'">'+m.svg+'</span>';
+  }
+
+  function getCats(){
+    if (typeof jobCategoriesData !== 'undefined' && Array.isArray(jobCategoriesData) && jobCategoriesData.length) {
+      return jobCategoriesData;
+    }
+    if (typeof DEFAULT_JOB_CATEGORIES !== 'undefined' && Array.isArray(DEFAULT_JOB_CATEGORIES)) {
+      return DEFAULT_JOB_CATEGORIES;
+    }
+    return [];
+  }
+
+  function fmtMain(c){
+    return typeof formatMainCatLabel === 'function' ? formatMainCatLabel(c) : ((c.en || '') + ' | ' + (c.ml || ''));
+  }
+  function fmtSub(s){
+    return typeof formatSubCatLabel === 'function' ? formatSubCatLabel(s) : ((s.en || '') + ' (' + (s.ml || '') + ')');
+  }
+  function dispCatName(c, en){
+    return en ? (c.en || c.ml || '') : (c.ml || c.en || '');
+  }
+  function dispSubName(s, en){
+    return en ? (s.en || s.ml || '') : (s.ml || s.en || '');
+  }
+  function findCatById(id){
+    var list = getCats();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function setHiddenCatVals(mainVal, subVal){
+    curMainCatVal = mainVal || '';
+    curSubVal = subVal || '';
+    var fm = document.getElementById('formMainCategory');
+    var fs = document.getElementById('formSubCategory');
+    var sj = document.getElementById('selectedJobName');
+    if (fm) fm.value = curMainCatVal;
+    if (fs) fs.value = curSubVal;
+    if (sj) sj.value = curSubVal;
+  }
+
+  /* =========================================================================
+     STEP 1: 3D CATEGORY GALLERY + DIRECT JOB ROLE SEARCH
+     ========================================================================= */
+  window.jlClearJobWizSearch = function(){
+    var inp = document.getElementById('jlJobWizSearch');
+    if (inp) { inp.value = ''; inp.focus(); }
+    jlRenderJobWizStep1();
+  };
+
+  window.jlRenderJobWizStep1 = function(){
+    var listEl = document.getElementById('jlJobWizCatList');
+    if (!listEl) return;
+    var en = isEn();
+    var qInp = document.getElementById('jlJobWizSearch');
+    var clrBtn = document.getElementById('jlJobWizSearchClr');
+    var q = qInp ? String(qInp.value || '').trim().toLowerCase() : '';
+    if (clrBtn) clrBtn.style.display = q ? 'inline-flex' : 'none';
+    var cats = getCats();
+    var html = '';
+
+    if (q) {
+      // Search BOTH direct Job Roles AND Categories so typing "Driver" / "ഡ്രൈവർ" gives instant 1-tap matches!
+      var directJobs = [];
+      var matchedCats = [];
+      for (var i = 0; i < cats.length; i++) {
+        var c = cats[i];
+        if (!c) continue;
+        var cText = ((c.en || '') + ' ' + (c.ml || '')).toLowerCase();
+        var catHit = cText.indexOf(q) !== -1;
+        var subs = Array.isArray(c.subs) ? c.subs : [];
+        var subHitCount = 0;
+        for (var j = 0; j < subs.length; j++) {
+          var s = subs[j];
+          var sText = ((s.en || '') + ' ' + (s.ml || '')).toLowerCase();
+          if (sText.indexOf(q) !== -1) {
+            subHitCount++;
+            if (directJobs.length < 18) {
+              directJobs.push({ cat: c, sub: s });
+            }
+          }
+        }
+        if (catHit || subHitCount > 0) matchedCats.push(c);
+      }
+
+      if (directJobs.length) {
+        for (var k = 0; k < directJobs.length; k++) {
+          var dj = directJobs[k];
+          var sVal = fmtSub(dj.sub);
+          var isSelJob = (curMainCatId === dj.cat.id && curSubVal === sVal);
+          var medKey = getJobCatMedalKey(dj.cat.id);
+          html += '<button type="button" class="jl-wiz-cat-card'+(isSelJob ? ' selected' : '')+'" data-cat-id="'+esc(dj.cat.id)+'" data-sub-val="'+esc(sVal)+'" onclick="jlPickJobDirectFromSearch(this)">'
+            + '<span class="jl-wiz-cat-left">'
+            + renderMedal(medKey)
+            + '<span class="jl-wiz-cat-text">'
+            + '<span class="jl-wiz-cat-name">'+esc(dispSubName(dj.sub, en))+'<span class="jl-wiz-cat-badge-direct">'+(en ? 'Role' : 'ജോലി')+'</span></span>'
+            + '<span class="jl-wiz-cat-sub">'+esc(dispCatName(dj.cat, en))+'</span>'
+            + '</span>'
+            + '</span>'
+            + '<span class="jl-wiz-cat-arrow" aria-hidden="true">›</span>'
+            + '</button>';
+        }
+      }
+
+      for (var m = 0; m < matchedCats.length; m++) {
+        var mc = matchedCats[m];
+        var subsPreview = (Array.isArray(mc.subs) ? mc.subs.slice(0, 3).map(function(s){ return dispSubName(s, en); }).join(', ') : '');
+        var isSel = (curMainCatId === mc.id);
+        html += '<button type="button" class="jl-wiz-cat-card'+(isSel ? ' selected' : '')+'" data-cat-id="'+esc(mc.id)+'" onclick="jlWizPickJobCategory(this.getAttribute(\'data-cat-id\'))">'
+          + '<span class="jl-wiz-cat-left">'
+          + renderMedal(getJobCatMedalKey(mc.id))
+          + '<span class="jl-wiz-cat-text">'
+          + '<span class="jl-wiz-cat-name">'+esc(dispCatName(mc, en))+'</span>'
+          + (subsPreview ? '<span class="jl-wiz-cat-sub">'+esc(subsPreview)+'</span>' : '')
+          + '</span>'
+          + '</span>'
+          + '<span class="jl-wiz-cat-arrow" aria-hidden="true">›</span>'
+          + '</button>';
+      }
+
+      if (!html) {
+        html = '<div style="text-align:center;padding:24px 12px;color:#64748B;font-size:13px;font-weight:700">'
+          + (en ? 'No matching job category found' : 'യോജിക്കുന്ന തൊഴിൽ വിഭാഗം കണ്ടെത്തിയില്ല')
+          + '</div>';
+      }
+      listEl.innerHTML = html;
+      return;
+    }
+
+    // Default gallery: all 44 Kerala Private Job Categories as tactile 3D cards!
+    for (var idx = 0; idx < cats.length; idx++) {
+      var cat = cats[idx];
+      if (!cat) continue;
+      var preview = (Array.isArray(cat.subs) ? cat.subs.slice(0, 3).map(function(s){ return dispSubName(s, en); }).join(' · ') : '');
+      var activeCls = (curMainCatId === cat.id) ? ' selected' : '';
+      html += '<button type="button" class="jl-wiz-cat-card'+activeCls+'" data-cat-id="'+esc(cat.id)+'" onclick="jlWizPickJobCategory(this.getAttribute(\'data-cat-id\'))">'
+        + '<span class="jl-wiz-cat-left">'
+        + renderMedal(getJobCatMedalKey(cat.id))
+        + '<span class="jl-wiz-cat-text">'
+        + '<span class="jl-wiz-cat-name">'+esc(dispCatName(cat, en))+'</span>'
+        + (preview ? '<span class="jl-wiz-cat-sub">'+esc(preview)+'</span>' : '')
+        + '</span>'
+        + '</span>'
+        + '<span class="jl-wiz-cat-arrow" aria-hidden="true">›</span>'
+        + '</button>';
+    }
+    listEl.innerHTML = html;
+  };
+
+  window.jlWizPickJobCategory = function(catId){
+    var cat = findCatById(catId);
+    if (!cat) return;
+    var changedCat = (curMainCatId !== cat.id);
+    curMainCatId = cat.id;
+    customRoleMode = false;
+    var mainVal = fmtMain(cat);
+    if (changedCat) {
+      setHiddenCatVals(mainVal, '');
+      var cInp = document.getElementById('jlJobCustomRoleInput');
+      if (cInp) cInp.value = '';
+    } else {
+      setHiddenCatVals(mainVal, curSubVal);
+    }
+    jlRenderJobWizStep2();
+    jlGoJobStep(2);
+  };
+
+  window.jlPickJobDirectFromSearch = function(btn){
+    var catId = btn.getAttribute('data-cat-id') || '';
+    var subVal = btn.getAttribute('data-sub-val') || '';
+    var cat = findCatById(catId);
+    if (!cat) return;
+    curMainCatId = cat.id;
+    customRoleMode = false;
+    setHiddenCatVals(fmtMain(cat), subVal);
+    var cInp = document.getElementById('jlJobCustomRoleInput');
+    if (cInp) cInp.value = '';
+    jlRenderJobWizStep2();
+    jlGoJobStep(2);
+  };
+
+  /* =========================================================================
+     STEP 2: SUBCATEGORY 3D PILLS + PREFERENCES + EDUCATION/EXPERIENCE
+     ========================================================================= */
+  window.jlRenderJobWizStep2 = function(){
+    var en = isEn();
+    var cat = findCatById(curMainCatId);
+    var selBar = document.getElementById('jlJobWizSelBar');
+    var pillsEl = document.getElementById('jlJobWizSubPills');
+
+    if (selBar && cat) {
+      selBar.innerHTML =
+        '<div class="jl-wiz-sel-info">'
+        + renderMedal(getJobCatMedalKey(cat.id))
+        + '<div style="min-width:0">'
+        + '<span class="jl-wiz-sel-kicker">'+(en ? 'Selected Category' : 'തിരഞ്ഞെടുത്ത വിഭാഗം')+'</span>'
+        + '<span class="jl-wiz-sel-title">'+esc(dispCatName(cat, en))+'</span>'
+        + '</div></div>'
+        + '<button type="button" class="jl-wiz-change-btn" onclick="jlGoJobStep(1)">'+(en ? 'Change' : 'മാറ്റുക')+'</button>';
+    }
+
+    if (pillsEl) {
+      var subs = (cat && Array.isArray(cat.subs)) ? cat.subs : [];
+      var pHtml = '';
+      for (var i = 0; i < subs.length; i++) {
+        var s = subs[i];
+        var val = fmtSub(s);
+        var active = (!customRoleMode && curSubVal === val) ? ' active' : '';
+        pHtml += '<button type="button" class="jl-wiz-pill'+active+'" data-sub-val="'+esc(val)+'" onclick="jlPickJobSubPill(this)">'+esc(dispSubName(s, en))+'</button>';
+      }
+      pillsEl.innerHTML = pHtml;
+    }
+
+    // Education & Experience quick 3D pills
+    var eduPills = document.getElementById('jlJobEduPills');
+    if (eduPills) {
+      var eduOpts = [
+        { v:'Below 10th', ml:'പത്താം ക്ലാസ് വരെ', en:'Below 10th' },
+        { v:'SSLC / 10th', ml:'SSLC / 10th', en:'SSLC / 10th' },
+        { v:'Plus Two / 12th', ml:'Plus Two', en:'Plus Two / 12th' },
+        { v:'ITI / Diploma', ml:'ITI / Diploma', en:'ITI / Diploma' },
+        { v:'Degree / Graduate', ml:'ഡിഗ്രി (Degree)', en:'Degree' },
+        { v:'PG / Professional', ml:'PG / പ്രൊഫഷണൽ', en:'PG / Pro' }
+      ];
+      var curEdu = (document.getElementById('formEducation') || {}).value || '';
+      eduPills.innerHTML = eduOpts.map(function(o){
+        var act = (curEdu === o.v) ? ' active' : '';
+        return '<button type="button" class="jl-wiz-pill'+act+'" data-val="'+esc(o.v)+'" onclick="jlPickJobTextPill(\'formEducation\',\'jlJobEduPills\',this)">'+esc(en ? o.en : o.ml)+'</button>';
+      }).join('');
+    }
+
+    var expPills = document.getElementById('jlJobExpPills');
+    if (expPills) {
+      var expOpts = [
+        { v:'Fresher', ml:'പരിചയം വേണ്ട (Fresher)', en:'Fresher' },
+        { v:'0 - 1 Year', ml:'0 - 1 വർഷം', en:'0 - 1 Yr' },
+        { v:'1 - 3 Years', ml:'1 - 3 വർഷം', en:'1 - 3 Yrs' },
+        { v:'3 - 5 Years', ml:'3 - 5 വർഷം', en:'3 - 5 Yrs' },
+        { v:'5+ Years', ml:'5+ വർഷം', en:'5+ Yrs' }
+      ];
+      var curExp = (document.getElementById('formExperience') || {}).value || '';
+      expPills.innerHTML = expOpts.map(function(o){
+        var act = (curExp === o.v) ? ' active' : '';
+        return '<button type="button" class="jl-wiz-pill'+act+'" data-val="'+esc(o.v)+'" onclick="jlPickJobTextPill(\'formExperience\',\'jlJobExpPills\',this)">'+esc(en ? o.en : o.ml)+'</button>';
+      }).join('');
+    }
+  };
+
+  window.jlPickJobSubPill = function(btn){
+    var val = btn.getAttribute('data-sub-val') || '';
+    customRoleMode = false;
+    setHiddenCatVals(curMainCatVal, val);
+    var cInp = document.getElementById('jlJobCustomRoleInput');
+    if (cInp) cInp.value = '';
+    var box = document.getElementById('jlJobWizSubPills');
+    if (box) {
+      box.querySelectorAll('.jl-wiz-pill').forEach(function(p){
+        p.classList.toggle('active', p === btn);
+      });
+    }
+  };
+
+  window.jlOnJobCustomRoleInput = function(rawVal){
+    var v = String(rawVal || '').trim();
+    if (v) {
+      customRoleMode = true;
+      setHiddenCatVals(curMainCatVal, v);
+      var box = document.getElementById('jlJobWizSubPills');
+      if (box) box.querySelectorAll('.jl-wiz-pill').forEach(function(p){ p.classList.remove('active'); });
+    } else {
+      customRoleMode = false;
+      setHiddenCatVals(curMainCatVal, '');
+    }
+  };
+
+  window.jlPickJobOpt = function(selectId, val, btn){
+    var sel = document.getElementById(selectId);
+    if (sel) sel.value = val;
+    if (btn && btn.parentElement) {
+      btn.parentElement.querySelectorAll('.jl-wiz-pill').forEach(function(el){
+        el.classList.toggle('active', el === btn);
+      });
+    }
+  };
+
+  window.jlPickJobTextPill = function(inputId, pillsId, btn){
+    var val = btn.getAttribute('data-val') || '';
+    var inp = document.getElementById(inputId);
+    var isSame = inp && inp.value === val;
+    if (inp) inp.value = isSame ? '' : val;
+    jlSyncJobTextPills(inputId, pillsId);
+  };
+
+  window.jlSyncJobTextPills = function(inputId, pillsId){
+    var inp = document.getElementById(inputId);
+    var cur = inp ? inp.value.trim() : '';
+    var wrap = document.getElementById(pillsId);
+    if (!wrap) return;
+    wrap.querySelectorAll('.jl-wiz-pill').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-val') === cur);
+    });
+  };
+
+  window.jlPickJobSalary = function(salText, salRange, btn){
+    var inp = document.getElementById('formSalary');
+    if (inp) inp.value = salText;
+    var rng = document.getElementById('formSalaryRange');
+    if (rng && salRange) rng.value = salRange;
+    var wrap = document.getElementById('jlJobSalaryPills');
+    if (wrap) {
+      wrap.querySelectorAll('.jl-wiz-pill').forEach(function(b){
+        b.classList.toggle('active', b === btn);
+      });
+    }
+  };
+
+  /* =========================================================================
+     TRANSLATE & SYNC ALL HEADER / STEPPER / LABELS / FOOTER (PURE ML / EN)
+     ========================================================================= */
+  function syncJobWizardChrome(){
+    var modal = document.getElementById('formModal');
+    if (!modal) return;
+    var en = isEn();
+    var role = (document.getElementById('formRole') || {}).value || 'employer';
+    modal.setAttribute('data-step', String(jobStep));
+
+    var hEl = document.getElementById('modalHeading');
+    if (hEl) {
+      hEl.textContent = role === 'seeker'
+        ? (en ? 'Need a Job (Seeker Profile)' : 'ജോലി ആവശ്യമുണ്ട്')
+        : (en ? 'Hiring Staff (Post Vacancy)' : 'ജോലിക്കാരെ ആവശ്യമുണ്ട്');
+    }
+
+    var subEl = document.getElementById('modalSubHint');
+    if (subEl) {
+      if (jobStep === 1) subEl.textContent = en ? 'Step 1 of 3 · Choose a job category' : 'സ്റ്റെപ്പ് 1/3 · തൊഴിൽ വിഭാഗം തിരഞ്ഞെടുക്കുക';
+      else if (jobStep === 2) subEl.textContent = en ? 'Step 2 of 3 · Job role & work details' : 'സ്റ്റെപ്പ് 2/3 · ജോലി വിവരങ്ങൾ ചേർക്കുക';
+      else subEl.textContent = en ? 'Step 3 of 3 · Salary, location & contact' : 'സ്റ്റെപ്പ് 3/3 · ശമ്പളം, സ്ഥലം & ഫോൺ നമ്പർ';
+    }
+
+    var setT = function(id, txt){ var el = document.getElementById(id); if (el) el.textContent = txt; };
+    setT('jlJobLbl1', en ? 'Category' : 'വിഭാഗം');
+    setT('jlJobLbl2', en ? 'Details' : 'വിവരങ്ങൾ');
+    setT('jlJobLbl3', en ? 'Salary & Place' : 'ശമ്പളം & സ്ഥലം');
+
+    setT('roleSegEmployer', en ? 'Hiring Staff' : 'ജോലിക്കാരെ ആവശ്യം');
+    setT('roleSegSeeker', en ? 'Need a Job' : 'ജോലി ആവശ്യം');
+
+    var qInp = document.getElementById('jlJobWizSearch');
+    if (qInp) qInp.placeholder = en ? 'Search category or job (Driver, Nurse, Office)...' : 'വിഭാഗം അല്ലെങ്കിൽ ജോലി തിരയുക (ഡ്രൈവർ, നഴ്സ്, ഓഫീസ്)...';
+
+    setT('jlJobSubSecTitle', en ? 'Choose Job Role *' : 'ജോലി തിരഞ്ഞെടുക്കുക *');
+    setT('jlJobCustomRoleLbl', en ? 'Or type custom job title (Optional)' : 'അല്ലെങ്കിൽ ജോലി പേര് ടൈപ്പ് ചെയ്യുക (Optional)');
+    var cInp = document.getElementById('jlJobCustomRoleInput');
+    if (cInp) cInp.placeholder = en ? 'e.g. Delivery Driver, Accounts Assistant...' : 'ഉദാ: ഡെലിവറി ഡ്രൈവർ, അക്കൗണ്ട്സ് അസിസ്റ്റന്റ്...';
+
+    setT('jlJobPrefSecTitle', en ? 'Work Timing & Preferences' : 'ജോലി സമയവും സൗകര്യങ്ങളും');
+    var shLbl = document.getElementById('jlJobShiftLbl');
+    if (shLbl) shLbl.innerHTML = (en ? 'Job Shift' : 'ജോലി സമയം') + ' <span class="req-star">*</span>';
+    setT('shiftPillFull', en ? 'Full Time' : 'ഫുൾ ടൈം');
+    setT('shiftPillPart', en ? 'Part Time' : 'പാർട്ട് ടൈം');
+
+    setT('jlJobWfhLbl', en ? 'Work From Home (WFH)' : 'വർക്ക് ഫ്രം ഹോം (WFH)');
+    var wfhP = document.getElementById('jlJobWfhPills');
+    if (wfhP) {
+      var wb = wfhP.querySelectorAll('.jl-wiz-pill');
+      if (wb[0]) wb[0].textContent = en ? 'On-site' : 'നേരിട്ടുള്ള ജോലി';
+      if (wb[1]) wb[1].textContent = en ? 'Work From Home' : 'വർക്ക് ഫ്രം ഹോം';
+    }
+
+    setT('jlJobAccLbl', en ? 'Accommodation' : 'താമസസൗകര്യം');
+    var accP = document.getElementById('jlJobAccPills');
+    if (accP) {
+      var ab = accP.querySelectorAll('.jl-wiz-pill');
+      if (ab[0]) ab[0].textContent = en ? 'No' : 'ഇല്ല';
+      if (ab[1]) ab[1].textContent = en ? 'Available' : 'ലഭ്യമാണ്';
+    }
+
+    setT('jlJobGenderLbl', en ? 'Gender Preference' : 'ലിംഗഭേദം');
+    var genP = document.getElementById('jlJobGenderPills');
+    if (genP) {
+      var gb = genP.querySelectorAll('.jl-wiz-pill');
+      if (gb[0]) gb[0].textContent = en ? 'Any' : 'ആർക്കും';
+      if (gb[1]) gb[1].textContent = en ? 'Male' : 'പുരുഷൻ';
+      if (gb[2]) gb[2].textContent = en ? 'Female' : 'സ്ത്രീ';
+    }
+
+    setT('jlStep4OptionalTitle', en ? 'Qualification, Experience & Photo (Optional)' : 'യോഗ്യത, പരിചയം & ഫോട്ടോ (Optional)');
+    setT('jlEduFieldLabel', en ? 'Education (Optional)' : 'വിദ്യാഭ്യാസ യോഗ്യത (Optional)');
+    setT('jlExpFieldLabel', en ? 'Experience (Optional)' : 'പരിചയം / Experience (Optional)');
+    setT('jlPhotoFieldLabel', en ? 'Job Photo (Optional)' : 'ജോലി ഫോട്ടോ (Optional)');
+    var eduInp = document.getElementById('formEducation');
+    if (eduInp) eduInp.placeholder = en ? 'e.g. Plus Two, Degree, ITI, SSLC...' : 'ഉദാ: Plus Two, Degree, ITI, SSLC...';
+    var expInp = document.getElementById('formExperience');
+    if (expInp) expInp.placeholder = en ? 'e.g. 2 Years, Fresher...' : 'ഉദാ: 2 വർഷം, Fresher...';
+
+    // Step 3 labels + GPS preservation
+    setT('jlJobSalSecTitle', en ? 'Salary *' : 'ശമ്പളം *');
+    var salLbl = document.getElementById('jlJobSalLbl');
+    if (salLbl) salLbl.innerHTML = (en ? 'Expected / Offered Salary' : 'ശമ്പളം') + ' <span class="req-star">*</span>';
+    var salInp = document.getElementById('formSalary');
+    if (salInp) salInp.placeholder = en ? 'e.g. ₹18,000 / month' : 'ഉദാ: ₹18,000 / മാസം';
+
+    // Quick Salary 3D pills text
+    var salPillsWrap = document.getElementById('jlJobSalaryPills');
+    if (salPillsWrap) {
+      var spData = [
+        { ml:'₹15,000/മാസം', en:'₹15,000/mo', valMl:'₹15,000 / മാസം', valEn:'₹15,000 / month', rng:'₹10,000 - ₹15,000' },
+        { ml:'₹20,000/മാസം', en:'₹20,000/mo', valMl:'₹20,000 / മാസം', valEn:'₹20,000 / month', rng:'₹15,000 - ₹25,000' },
+        { ml:'₹25,000/മാസം', en:'₹25,000/mo', valMl:'₹25,000 / മാസം', valEn:'₹25,000 / month', rng:'₹15,000 - ₹25,000' },
+        { ml:'₹30,000/മാസം', en:'₹30,000/mo', valMl:'₹30,000 / മാസം', valEn:'₹30,000 / month', rng:'₹25,000 - ₹40,000' },
+        { ml:'₹800/ദിവസം',   en:'₹800/day',   valMl:'₹800 / ദിവസം',   valEn:'₹800 / day',     rng:'Daily Wage (₹500 - ₹1,500/day)' },
+        { ml:'₹1,000/ദിവസം', en:'₹1,000/day', valMl:'₹1,000 / ദിവസം', valEn:'₹1,000 / day',   rng:'Daily Wage (₹500 - ₹1,500/day)' }
+      ];
+      var curSalVal = salInp ? salInp.value.trim() : '';
+      salPillsWrap.innerHTML = spData.map(function(d){
+        var v = en ? d.valEn : d.valMl;
+        var act = (curSalVal === d.valMl || curSalVal === d.valEn) ? ' active' : '';
+        return '<button type="button" class="jl-wiz-pill'+act+'" onclick="jlPickJobSalary(\''+esc(v)+'\',\''+esc(d.rng)+'\',this)">'+esc(en ? d.en : d.ml)+'</button>';
+      }).join('');
+    }
+
+    // Preserve GPS button inside #expressStep2Label
+    var locHead = document.getElementById('expressStep2Label');
+    if (locHead) {
+      var gpsBtn = document.getElementById('jlJobFormGpsBtn');
+      var locTitle = document.getElementById('jlJobLocSecTitle');
+      if (!locTitle) {
+        locTitle = document.createElement('span');
+        locTitle.id = 'jlJobLocSecTitle';
+        locHead.textContent = '';
+        locHead.appendChild(locTitle);
+        if (gpsBtn) locHead.appendChild(gpsBtn);
+      }
+      locTitle.textContent = en ? 'Location (Kerala) *' : 'സ്ഥലം (കേരളം) *';
+    }
+
+    var dLbl = document.getElementById('jlJobDistLbl');
+    if (dLbl) dLbl.innerHTML = (en ? 'District' : 'ജില്ല') + ' <span class="req-star">*</span>';
+    var vLbl = document.getElementById('jlJobVilLbl');
+    if (vLbl) vLbl.innerHTML = (en ? 'Panchayat / Municipality' : 'പഞ്ചായത്ത് / മുനിസിപ്പാലിറ്റി') + ' <span class="req-star">*</span>';
+
+    // Update empty SDD placeholders cleanly for active language
+    var dVal = (document.getElementById('formDistrict') || {}).value || '';
+    var vVal = (document.getElementById('formVillage') || {}).value || '';
+    var dSddLbl = document.getElementById('sddLabel_formDistrict');
+    var vSddLbl = document.getElementById('sddLabel_formVillage');
+    if (dSddLbl && !dVal) dSddLbl.textContent = en ? 'Select District' : 'ജില്ല തിരഞ്ഞെടുക്കുക';
+    if (vSddLbl && !vVal) vSddLbl.textContent = en ? 'Select Panchayat / City' : 'സ്ഥലം തിരഞ്ഞെടുക്കുക';
+
+    setT('jlJobContactSecTitle', en ? 'Contact & Privacy *' : 'ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ *');
+    var pLbl = document.getElementById('jlJobPhoneLbl');
+    if (pLbl) pLbl.innerHTML = (en ? 'Mobile Number' : 'മൊബൈൽ നമ്പർ') + ' <span class="req-star">*</span>';
+
+    // Stepper active/done states
+    [1, 2, 3].forEach(function(n){
+      var pill = document.getElementById('jlJobPill' + n);
+      var num = document.getElementById('jlJobNum' + n);
+      var pane = document.getElementById('jlJobStep' + n);
+      if (pill) {
+        pill.classList.toggle('active', n === jobStep);
+        pill.classList.toggle('done', n < jobStep);
+      }
+      if (num) num.textContent = n < jobStep ? '✓' : String(n);
+      if (pane) pane.classList.toggle('active', n === jobStep);
+    });
+
+    // Footer buttons
+    var footer = document.getElementById('jlJobWizFooter');
+    var backBtn = document.getElementById('jlJobFootBackBtn');
+    var nextBtn = document.getElementById('jlJobFootNextBtn');
+    var pubBtn = document.getElementById('publishSubmitBtn');
+    if (footer) footer.classList.toggle('hide-footer', jobStep === 1);
+    if (backBtn) backBtn.textContent = en ? '← Back' : '← പിന്നിലേക്ക്';
+    if (nextBtn) {
+      nextBtn.style.display = jobStep === 2 ? 'inline-flex' : 'none';
+      nextBtn.textContent = en ? 'Next: Salary & Place →' : 'അടുത്തത്: ശമ്പളവും സ്ഥലവും →';
+    }
+    if (pubBtn) {
+      pubBtn.style.display = jobStep === 3 ? 'inline-flex' : 'none';
+      if (!pubBtn.disabled) {
+        pubBtn.textContent = en ? '✓ Publish Job Ad' : '✓ ജോലി പോസ്റ്റ് ചെയ്യുക';
+      }
+    }
+
+    var formEl = document.getElementById('adForm');
+    if (formEl) formEl.scrollTop = 0;
+  }
+
+  /* =========================================================================
+     STEP NAVIGATION & VALIDATION
+     ========================================================================= */
+  window.jlGoJobStep = function(targetStep){
+    var en = isEn();
+    if (targetStep >= 2 && !curMainCatId) {
+      if (typeof toast === 'function') toast(en ? 'Please select a job category first' : 'ആദ്യം ഒരു തൊഴിൽ വിഭാഗം തിരഞ്ഞെടുക്കുക');
+      return;
+    }
+    if (targetStep === 3 && !curSubVal) {
+      if (typeof toast === 'function') toast(en ? 'Please select or enter a job role' : 'ദയവായി ഒരു ജോലി തിരഞ്ഞെടുക്കുക');
+      var rc = document.getElementById('jlJobRoleCardBox');
+      if (rc && rc.scrollIntoView) rc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    jobStep = targetStep;
+    if (jobStep === 2) jlRenderJobWizStep2();
+    syncJobWizardChrome();
+  };
+
+  window.jlJobWizNext = function(){
+    if (jobStep < 3) jlGoJobStep(jobStep + 1);
+  };
+
+  window.jlJobWizBack = function(){
+    if (jobStep > 1) {
+      jlGoJobStep(jobStep - 1);
+    } else if (typeof window.closeFormModal === 'function') {
+      window.closeFormModal();
+    }
+  };
+
+  window.jlTriggerJobSubmit = function(){
+    var en = isEn();
+    if (!curMainCatId) { jlGoJobStep(1); return; }
+    if (!curSubVal) {
+      jlGoJobStep(2);
+      if (typeof toast === 'function') toast(en ? 'Please select a job role' : 'ദയവായി ഒരു ജോലി തിരഞ്ഞെടുക്കുക');
+      return;
+    }
+    var sal = (document.getElementById('formSalary') || {}).value || '';
+    if (!sal.trim()) {
+      if (typeof toast === 'function') toast(en ? 'Please enter salary' : 'ദയവായി ശമ്പളം നൽകുക');
+      var sEl = document.getElementById('formSalary');
+      if (sEl) sEl.focus();
+      return;
+    }
+    var dist = (document.getElementById('formDistrict') || {}).value || '';
+    if (!dist.trim()) {
+      if (typeof openSdd === 'function') openSdd('formDistrict');
+      if (typeof toast === 'function') toast(en ? 'Please select a district' : 'ദയവായി ജില്ല തിരഞ്ഞെടുക്കുക');
+      return;
+    }
+    var vil = (document.getElementById('formVillage') || {}).value || '';
+    if (!vil.trim()) {
+      if (typeof openSdd === 'function') openSdd('formVillage');
+      if (typeof toast === 'function') toast(en ? 'Please select a location' : 'ദയവായി പഞ്ചായത്ത് / സ്ഥലം തിരഞ്ഞെടുക്കുക');
+      return;
+    }
+    var ph = (document.getElementById('formPhone') || {}).value || '';
+    var d10 = ph.replace(/\D/g, '').slice(-10);
+    if (d10.length !== 10) {
+      if (typeof toast === 'function') toast(en ? 'Enter a valid 10-digit mobile number' : 'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക');
+      var pEl = document.getElementById('formPhone');
+      if (pEl) pEl.focus();
+      return;
+    }
+    var f = document.getElementById('adForm');
+    if (f) {
+      if (typeof f.requestSubmit === 'function') f.requestSubmit();
+      else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    }
+  };
+
+  /* Sync optional 3D pills when resetting or opening */
+  function syncOptionPillsFromSelects(){
+    var pairs = [
+      ['formWorkFromHome', 'jlJobWfhPills'],
+      ['formAccommodation', 'jlJobAccPills'],
+      ['formGender', 'jlJobGenderPills']
+    ];
+    pairs.forEach(function(pr){
+      var val = (document.getElementById(pr[0]) || {}).value || '';
+      var wrap = document.getElementById(pr[1]);
+      if (!wrap) return;
+      wrap.querySelectorAll('.jl-wiz-pill').forEach(function(b){
+        b.classList.toggle('active', b.getAttribute('data-val') === val);
+      });
+    });
+  }
+
+  /* =========================================================================
+     WRAP openFormModal, setFormRole, resetJobPicker & applyLanguageUI
+     ========================================================================= */
+  var prevOpenFormV39 = window.openFormModal;
+  if (typeof prevOpenFormV39 === 'function') {
+    window.openFormModal = function(role){
+      var out = prevOpenFormV39.apply(this, arguments);
+      // Only activate Jobs 3D Wizard when #formModal actually opened (i.e. Jobs module!)
+      var modal = document.getElementById('formModal');
+      if (!modal || !modal.classList.contains('show')) return out;
+      if (!window.__jlV39KeepJobWizState) {
+        jobStep = 1;
+        curMainCatId = '';
+        curMainCatVal = '';
+        curSubVal = '';
+        customRoleMode = false;
+        setHiddenCatVals('', '');
+        var qInp = document.getElementById('jlJobWizSearch');
+        if (qInp) qInp.value = '';
+        var cInp = document.getElementById('jlJobCustomRoleInput');
+        if (cInp) cInp.value = '';
+      }
+      syncOptionPillsFromSelects();
+      jlRenderJobWizStep1();
+      if (jobStep >= 2 && curMainCatId) jlRenderJobWizStep2();
+      syncJobWizardChrome();
+      return out;
+    };
+  }
+
+  var prevSetFormRoleV39 = window.setFormRole;
+  if (typeof prevSetFormRoleV39 === 'function') {
+    window.setFormRole = function(role){
+      var r = prevSetFormRoleV39.apply(this, arguments);
+      syncJobWizardChrome();
+      return r;
+    };
+  }
+
+  var prevResetJobPickerV39 = window.resetJobPicker;
+  if (typeof prevResetJobPickerV39 === 'function') {
+    window.resetJobPicker = function(){
+      var r = prevResetJobPickerV39.apply(this, arguments);
+      jobStep = 1;
+      curMainCatId = '';
+      curMainCatVal = '';
+      curSubVal = '';
+      customRoleMode = false;
+      setHiddenCatVals('', '');
+      return r;
+    };
+  }
+
+  var prevApplyLangV39 = window.applyLanguageUI;
+  if (typeof prevApplyLangV39 === 'function') {
+    window.applyLanguageUI = function(){
+      var modal = document.getElementById('formModal');
+      var wasOpen = Boolean(modal && modal.classList.contains('show'));
+      if (wasOpen) window.__jlV39KeepJobWizState = true;
+      var out = prevApplyLangV39.apply(this, arguments);
+      window.__jlV39KeepJobWizState = false;
+      if (wasOpen) {
+        jlRenderJobWizStep1();
+        if (jobStep >= 2 && curMainCatId) jlRenderJobWizStep2();
+        syncOptionPillsFromSelects();
+        syncJobWizardChrome();
+      }
+      return out;
+    };
+  }
+})();
+</script>
+
+
+<!-- Fullscreen Swipeable Photo Lightbox (v40) -->
+<div id="jlPhotoLightbox" role="dialog" aria-modal="true" aria-label="Photo Gallery">
+  <div class="jl-lb-top">
+    <span class="jl-lb-counter" id="jlLbCounter">1 / 1</span>
+    <button type="button" class="jl-lb-close" aria-label="അടയ്ക്കുക" onclick="jlClosePhotoLightbox()">✕</button>
+  </div>
+  <div class="jl-lb-track" id="jlLbTrack"></div>
+</div>
+
+<script id="jl-v40-multi-photo-watermark-gallery-js">
+(function(){
+  if (window.__jlV40MultiPhotoLoaded) return;
+  window.__jlV40MultiPhotoLoaded = true;
+
+  var MAX_PHOTOS = 5;
+  var jobPhotos = [];
+  var modPhotos = [];
+
+  function isEn(){
+    return typeof getJoliLang === 'function' && getJoliLang() === 'en';
+  }
+  function esc(v){
+    return typeof escapeHtml === 'function' ? escapeHtml(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+
+  /* =========================================================================
+     1. UNIVERSAL MULTI-PHOTO PARSER & ENCODER (100% D1 BACKWARD COMPATIBLE)
+     ========================================================================= */
+  window.jlGetAdPhotos = function(adOrRaw){
+    var raw = (adOrRaw && typeof adOrRaw === 'object') ? adOrRaw.photo : adOrRaw;
+    if (!raw) return [];
+    if (Array.isArray(raw)) {
+      return raw.filter(function(u){ return typeof u === 'string' && u.trim().length > 8; }).slice(0, MAX_PHOTOS);
+    }
+    var s = String(raw).trim();
+    if (!s) return [];
+    if (s.charAt(0) === '[') {
+      try {
+        var parsed = JSON.parse(s);
+        if (Array.isArray(parsed)) {
+          return parsed.filter(function(u){ return typeof u === 'string' && u.trim().length > 8; }).slice(0, MAX_PHOTOS);
+        }
+      } catch (e) {}
+    }
+    return [s];
+  };
+
+  window.jlGetAdCoverPhoto = function(adOrRaw){
+    var arr = window.jlGetAdPhotos(adOrRaw);
+    return arr.length ? arr[0] : '';
+  };
+
+  function encodePhotosForDB(arr){
+    if (!arr || !arr.length) return '';
+    if (arr.length === 1) return arr[0];
+    return JSON.stringify(arr.slice(0, MAX_PHOTOS));
+  }
+
+  window.jlGetEncodedJobPhotos = function(){ return encodePhotosForDB(jobPhotos); };
+  window.jlGetEncodedModPhotos = function(){ return encodePhotosForDB(modPhotos); };
+
+  /* =========================================================================
+     2. CANVAS COMPRESSOR + AUTOMATIC "jolilink.com" WATERMARK GENERATOR
+     ========================================================================= */
+  function drawJoliLinkWatermark(ctx, w, h){
+    var minDim = Math.min(w, h);
+
+    // Layer A: Subtle diagonal center ghost watermark (prevents cropping/reuse)
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(-22 * Math.PI / 180);
+    var bigFont = Math.max(20, Math.round(minDim * 0.088));
+    ctx.font = '800 ' + bigFont + 'px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, Math.round(bigFont * 0.08));
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.strokeText('jolilink.com', 0, 0);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.fillText('jolilink.com', 0, 0);
+    ctx.restore();
+
+    // Layer B: Crisp bottom-right frosted dark badge with crimson dot + "jolilink.com"
+    ctx.save();
+    var wmText = 'jolilink.com';
+    var badgeFont = Math.max(13, Math.round(minDim * 0.044));
+    ctx.font = '800 ' + badgeFont + 'px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+    var textW = ctx.measureText(wmText).width;
+    var padX = Math.round(badgeFont * 0.72);
+    var padY = Math.round(badgeFont * 0.42);
+    var dotR = Math.max(3, Math.round(badgeFont * 0.22));
+    var dotGap = Math.round(badgeFont * 0.42);
+    var pillW = textW + padX * 2 + dotR * 2 + dotGap;
+    var pillH = badgeFont + padY * 2;
+    var margin = Math.max(10, Math.round(minDim * 0.028));
+    var rx = w - pillW - margin;
+    var ry = h - pillH - margin;
+    var rad = Math.round(pillH / 2);
+
+    // Rounded pill path
+    ctx.beginPath();
+    ctx.moveTo(rx + rad, ry);
+    ctx.lineTo(rx + pillW - rad, ry);
+    ctx.quadraticCurveTo(rx + pillW, ry, rx + pillW, ry + rad);
+    ctx.lineTo(rx + pillW, ry + pillH - rad);
+    ctx.quadraticCurveTo(rx + pillW, ry + pillH, rx + pillW - rad, ry + pillH);
+    ctx.lineTo(rx + rad, ry + pillH);
+    ctx.quadraticCurveTo(rx, ry + pillH, rx, ry + pillH - rad);
+    ctx.lineTo(rx, ry + rad);
+    ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
+    ctx.closePath();
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.64)';
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.stroke();
+
+    // Brand crimson dot
+    ctx.beginPath();
+    ctx.arc(rx + padX + dotR, ry + pillH / 2, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = '#FF4D6D';
+    ctx.fill();
+
+    // Crisp white jolilink.com text
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(wmText, rx + padX + dotR * 2 + dotGap, ry + pillH / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function processSingleImageFile(file, quality){
+    return new Promise(function(resolve){
+      if (!file) { resolve(''); return; }
+      var reader = new FileReader();
+      reader.onload = function(ev){
+        var raw = ev.target && ev.target.result ? String(ev.target.result) : '';
+        if (!raw) { resolve(''); return; }
+        var img = new Image();
+        img.onload = function(){
+          try {
+            var maxDim = 760;
+            var w = img.naturalWidth || img.width || 600;
+            var h = img.naturalHeight || img.height || 450;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            drawJoliLinkWatermark(ctx, w, h);
+            var out = canvas.toDataURL('image/jpeg', quality || 0.68);
+            // Keep individual photo lean (~85 KB max) so 5 photos always fit inside Cloudflare D1!
+            if (out.length > 110000) {
+              out = canvas.toDataURL('image/jpeg', 0.52);
+            }
+            resolve(out);
+          } catch (err) {
+            resolve(raw);
+          }
+        };
+        img.onerror = function(){ resolve(raw); };
+        img.src = raw;
+      };
+      reader.onerror = function(){ resolve(''); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderMultiPreview(kind){
+    var arr = (kind === 'jobs') ? jobPhotos : modPhotos;
+    var boxId = (kind === 'jobs') ? 'photoPreviewBox' : 'jlModPhotoPreviewBox';
+    var gridId = (kind === 'jobs') ? 'jlJobPhotoGrid' : 'jlModPhotoGrid';
+    var cntId = (kind === 'jobs') ? 'jlJobPhotoCount' : 'jlModPhotoCount';
+    var imgId = (kind === 'jobs') ? 'photoPreviewImg' : 'jlModPhotoPreviewImg';
+    var inpId = (kind === 'jobs') ? 'formPhoto' : 'jlModPhoto';
+    var en = isEn();
+
+    var box = document.getElementById(boxId);
+    var grid = document.getElementById(gridId);
+    var cntEl = document.getElementById(cntId);
+    var legImg = document.getElementById(imgId);
+
+    if (legImg) legImg.src = arr[0] || '';
+    if (!box || !grid) return;
+
+    if (!arr.length) {
+      box.classList.remove('show');
+      grid.innerHTML = '';
+      return;
+    }
+
+    box.classList.add('show');
+    if (cntEl) {
+      cntEl.textContent = en
+        ? (arr.length + ' / ' + MAX_PHOTOS + ' Photos · jolilink.com watermark')
+        : (arr.length + ' / ' + MAX_PHOTOS + ' ഫോട്ടോകൾ · jolilink.com');
+    }
+
+    var html = arr.map(function(src, idx){
+      return '<div class="jl-mp-item">'
+        + '<img src="' + src + '" alt="Photo ' + (idx + 1) + '">'
+        + (idx === 0 ? '<span class="jl-mp-cover-tag">' + (en ? 'Cover' : 'പ്രധാനം') + '</span>' : '')
+        + '<button type="button" class="jl-mp-del" aria-label="Remove photo" onclick="jlRemoveMultiPhoto(\'' + kind + '\',' + idx + ')">✕</button>'
+        + '</div>';
+    }).join('');
+
+    if (arr.length < MAX_PHOTOS) {
+      html += '<button type="button" class="jl-mp-add-tile" onclick="document.getElementById(\'' + inpId + '\').click()">'
+        + '<span class="jl-mp-add-plus">+</span>'
+        + '<span>' + (en ? 'Add' : 'ചേർക്കുക') + '</span>'
+        + '</button>';
+    }
+    grid.innerHTML = html;
+  }
+
+  async function handleMultiPhotoSelect(kind, ev){
+    var files = ev && ev.target && ev.target.files ? Array.prototype.slice.call(ev.target.files) : [];
+    if (!files.length) return;
+    var arr = (kind === 'jobs') ? jobPhotos : modPhotos;
+    var remaining = MAX_PHOTOS - arr.length;
+    var en = isEn();
+
+    if (remaining <= 0) {
+      if (typeof toast === 'function') toast(en ? 'Maximum 5 photos allowed' : 'പരമാവധി 5 ഫോട്ടോകൾ മാത്രമേ ചേർക്കാനാകൂ');
+      if (ev.target) ev.target.value = '';
+      return;
+    }
+    if (files.length > remaining) {
+      if (typeof toast === 'function') toast(en ? ('Only first ' + remaining + ' photo(s) added (max 5)') : ('പരമാവധി 5 ഫോട്ടോകൾ മാത്രമേ ചേർക്കാനാകൂ (' + remaining + ' എണ്ണം ചേർത്തു)'));
+      files = files.slice(0, remaining);
+    }
+
+    for (var i = 0; i < files.length; i++) {
+      var dataUrl = await processSingleImageFile(files[i], 0.68);
+      if (dataUrl) arr.push(dataUrl);
+    }
+    // Reset input so user can pick additional photos cleanly
+    if (ev && ev.target) ev.target.value = '';
+    renderMultiPreview(kind);
+  }
+
+  window.jlRemoveMultiPhoto = function(kind, idx){
+    var arr = (kind === 'jobs') ? jobPhotos : modPhotos;
+    if (idx >= 0 && idx < arr.length) arr.splice(idx, 1);
+    renderMultiPreview(kind);
+  };
+
+  // Override Jobs photo handlers
+  window.previewPhoto = function(e){
+    handleMultiPhotoSelect('jobs', e);
+  };
+  window.clearSelectedPhoto = function(){
+    jobPhotos = [];
+    var inp = document.getElementById('formPhoto');
+    if (inp) inp.value = '';
+    renderMultiPreview('jobs');
+  };
+
+  // Override Module (Property/Vehicles/Services) photo handlers
+  window.jlPreviewModPhoto = function(e){
+    handleMultiPhotoSelect('module', e);
+  };
+  window.jlClearModPhoto = function(){
+    modPhotos = [];
+    var inp = document.getElementById('jlModPhoto');
+    if (inp) inp.value = '';
+    renderMultiPreview('module');
+  };
+
+  /* =========================================================================
+     3. SWIPEABLE / SCROLLABLE DETAILS GALLERY + FULLSCREEN LIGHTBOX
+     ========================================================================= */
+  var currentLightboxPhotos = [];
+
+  window.jlScrollDetailsGallery = function(dir){
+    var track = document.getElementById('jlDetTrack');
+    if (!track) return;
+    var w = track.clientWidth || 300;
+    var cur = Math.round(track.scrollLeft / w);
+    var total = track.children.length || 1;
+    var next = Math.max(0, Math.min(total - 1, cur + dir));
+    track.scrollTo({ left: next * w, behavior: 'smooth' });
+  };
+
+  window.jlJumpDetailsGallery = function(idx){
+    var track = document.getElementById('jlDetTrack');
+    if (!track) return;
+    var w = track.clientWidth || 300;
+    track.scrollTo({ left: idx * w, behavior: 'smooth' });
+  };
+
+  function bindDetailsGalleryScroll(){
+    var track = document.getElementById('jlDetTrack');
+    if (!track) return;
+    var total = track.children.length || 1;
+    var cntEl = document.getElementById('jlDetCounter');
+    var raf = 0;
+    function syncActive(){
+      raf = 0;
+      var w = track.clientWidth || 1;
+      var idx = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / w)));
+      if (cntEl) cntEl.textContent = (idx + 1) + ' / ' + total;
+      var dots = document.querySelectorAll('#jlDetDots .jl-det-dot');
+      dots.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
+      var thumbs = document.querySelectorAll('#jlDetThumbs .jl-det-thumb');
+      thumbs.forEach(function(t, i){ t.classList.toggle('active', i === idx); });
+    }
+    track.addEventListener('scroll', function(){
+      if (!raf) raf = requestAnimationFrame(syncActive);
+    }, { passive: true });
+  }
+
+  window.jlOpenPhotoLightbox = function(startIdx){
+    var lb = document.getElementById('jlPhotoLightbox');
+    var track = document.getElementById('jlLbTrack');
+    var cntEl = document.getElementById('jlLbCounter');
+    if (!lb || !track || !currentLightboxPhotos.length) return;
+    var total = currentLightboxPhotos.length;
+    track.innerHTML = currentLightboxPhotos.map(function(src, i){
+      return '<div class="jl-lb-slide"><img src="' + src + '" alt="Photo ' + (i + 1) + '"></div>';
+    }).join('');
+    lb.classList.add('show');
+    var idx = Math.max(0, Math.min(total - 1, Number(startIdx) || 0));
+    if (cntEl) cntEl.textContent = (idx + 1) + ' / ' + total;
+    setTimeout(function(){
+      var w = track.clientWidth || window.innerWidth || 360;
+      track.scrollLeft = idx * w;
+    }, 10);
+    var raf = 0;
+    track.onscroll = function(){
+      if (raf) return;
+      raf = requestAnimationFrame(function(){
+        raf = 0;
+        var w = track.clientWidth || 1;
+        var ci = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / w)));
+        if (cntEl) cntEl.textContent = (ci + 1) + ' / ' + total;
+      });
+    };
+  };
+
+  window.jlClosePhotoLightbox = function(){
+    var lb = document.getElementById('jlPhotoLightbox');
+    if (lb) lb.classList.remove('show');
+  };
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') jlClosePhotoLightbox();
+  });
+
+  function buildSwipeGalleryHtml(photos, title){
+    var en = isEn();
+    var total = photos.length;
+    var slides = photos.map(function(src, i){
+      return '<div class="jl-det-slide" onclick="jlOpenPhotoLightbox(' + i + ')">'
+        + '<img src="' + src + '" alt="' + esc(title || 'Photo') + ' ' + (i + 1) + '" decoding="async">'
+        + '</div>';
+    }).join('');
+
+    var navHtml = total > 1
+      ? '<button type="button" class="jl-det-nav prev" aria-label="Previous" onclick="jlScrollDetailsGallery(-1)">‹</button>'
+        + '<button type="button" class="jl-det-nav next" aria-label="Next" onclick="jlScrollDetailsGallery(1)">›</button>'
+        + '<span class="jl-det-swipe-hint">' + (en ? 'Swipe ↔' : 'സ്വൈപ്പ് ചെയ്യുക ↔') + '</span>'
+        + '<div class="jl-det-dots" id="jlDetDots">'
+        + photos.map(function(_, i){ return '<span class="jl-det-dot' + (i === 0 ? ' active' : '') + '"></span>'; }).join('')
+        + '</div>'
+      : '';
+
+    var thumbsHtml = total > 1
+      ? '<div class="jl-det-thumbs" id="jlDetThumbs">'
+        + photos.map(function(src, i){
+            return '<button type="button" class="jl-det-thumb' + (i === 0 ? ' active' : '') + '" onclick="jlJumpDetailsGallery(' + i + ')"><img src="' + src + '" alt="Thumb ' + (i + 1) + '"></button>';
+          }).join('')
+        + '</div>'
+      : '';
+
+    return '<div class="jl-det-gallery" id="jlDetGallery">'
+      + '<span class="jl-det-counter" id="jlDetCounter">1 / ' + total + '</span>'
+      + '<div class="jl-det-track" id="jlDetTrack">' + slides + '</div>'
+      + navHtml
+      + thumbsHtml
+      + '</div>';
+  }
+
+  // Wrap openJobDetailsModal to inject the swipeable gallery for ALL modules (Jobs, Property, Vehicles, Services)!
+  var prevDetailsV40 = window.openJobDetailsModal;
+  if (typeof prevDetailsV40 === 'function') {
+    window.openJobDetailsModal = function(adId){
+      var res = prevDetailsV40.apply(this, arguments);
+      var allAds = (typeof userAds !== 'undefined' && Array.isArray(userAds)) ? userAds : [];
+      var ad = allAds.find(function(a){ return a.id === adId; });
+      if (!ad) return res;
+
+      var photos = window.jlGetAdPhotos(ad);
+      currentLightboxPhotos = photos.slice();
+      var box = document.getElementById('jobDetailsContent');
+      if (!box || !photos.length) return res;
+
+      var oldSingleImg = box.querySelector('img.job-detail-photo');
+      var oldGal = box.querySelector('#jlDetGallery');
+      if (oldGal) oldGal.remove();
+
+      var galHtml = buildSwipeGalleryHtml(photos, ad.job || '');
+      if (oldSingleImg) {
+        oldSingleImg.outerHTML = galHtml;
+      } else {
+        box.insertAdjacentHTML('afterbegin', galHtml);
+      }
+      bindDetailsGalleryScroll();
+      return res;
+    };
+  }
+
+  // Keep dropzone text translated on live language switch
+  var prevLangV40 = window.applyLanguageUI;
+  if (typeof prevLangV40 === 'function') {
+    window.applyLanguageUI = function(){
+      var out = prevLangV40.apply(this, arguments);
+      var en = isEn();
+      var js = document.getElementById('jlJobPhotoSub');
+      if (js) js.textContent = en ? 'Up to 5 photos · Auto jolilink.com watermark' : '5 ഫോട്ടോകൾ വരെ ചേർക്കാം · jolilink.com വാട്ടർമാർക്ക് ഓട്ടോമാറ്റിക്';
+      var ms = document.getElementById('jlModPhotoSub');
+      if (ms) ms.textContent = en ? 'Up to 5 photos · Auto jolilink.com watermark' : '5 ഫോട്ടോകൾ വരെ ചേർക്കാം · jolilink.com വാട്ടർമാർക്ക് ഓട്ടോമാറ്റിക്';
+      if (jobPhotos.length) renderMultiPreview('jobs');
+      if (modPhotos.length) renderMultiPreview('module');
+      return out;
+    };
   }
 })();
 </script>
