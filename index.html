@@ -13383,10 +13383,13 @@ if ('serviceWorker' in navigator) {
 
   function jlOpenExternalWhatsapp(waUrl) {
     if (!waUrl) return;
-    try {
-      var win = window.open(waUrl, '_blank', 'noopener,noreferrer');
-      if (win) return;
-    } catch (e) {}
+    var ua = navigator.userAgent || '';
+    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    if (isMobile) {
+      // Direct handoff to native WhatsApp on Android/iOS (zero pop-ups -> never triggers Chrome "Pop-up blocked")
+      window.location.href = waUrl;
+      return;
+    }
     try {
       var a = document.createElement('a');
       a.href = waUrl;
@@ -13396,9 +13399,9 @@ if ('serviceWorker' in navigator) {
       document.body.appendChild(a);
       a.click();
       setTimeout(function() { try { a.remove(); } catch (err) {} }, 120);
-      return;
-    } catch (e2) {}
-    try { window.location.href = waUrl; } catch (e3) {}
+    } catch (e) {
+      try { window.location.href = waUrl; } catch (e2) {}
+    }
   }
   window.jlOpenExternalWhatsapp = jlOpenExternalWhatsapp;
 
@@ -15780,7 +15783,7 @@ if ('serviceWorker' in navigator) {
              'സ്ഥലം: ' + locTxt + '\n' +
              (shiftDisp ? 'വിവരം: ' + shiftDisp + '\n' : '') + '\n' +
              'കൂടുതൽ വിവരങ്ങൾക്കും ബന്ധപ്പെടാനും JoliLink സന്ദർശിക്കൂ:\n' + shareUrl);
-        if (typeof window.jlOpenExternalWhatsapp === 'function') window.jlOpenExternalWhatsapp('https://wa.me/?text=' + encodeURIComponent(msg)); else window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        if (typeof window.jlOpenExternalWhatsapp === 'function') window.jlOpenExternalWhatsapp('https://wa.me/?text=' + encodeURIComponent(msg)); else window.location.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
       };
     }
 
@@ -16335,11 +16338,27 @@ if ('serviceWorker' in navigator) {
   /* -------------------------------------------------------------------------
      FREE REVERSE GEOCODING (BigDataCloud Primary + OSM Nominatim Fallback)
      ------------------------------------------------------------------------- */
+  async function fetchWithTimeout(url, ms){
+    if (typeof AbortController === 'function') {
+      var ctrl = new AbortController();
+      var t = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, ms || 7000);
+      try {
+        var resp = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(t);
+        return resp;
+      } catch (err) {
+        clearTimeout(t);
+        throw err;
+      }
+    }
+    return fetch(url);
+  }
+
   async function reverseGeocodeCoords(lat, lng){
     // 1. Primary: BigDataCloud free client-side reverse geocode (CORS-safe, no key needed)
     try {
-      var r1 = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng) + '&localityLanguage=en');
-      if (r1.ok) {
+      var r1 = await fetchWithTimeout('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng) + '&localityLanguage=en', 7000);
+      if (r1 && r1.ok) {
         var j1 = await r1.json();
         var adminParts = (j1.localityInfo && Array.isArray(j1.localityInfo.administrative))
           ? j1.localityInfo.administrative.map(function(x){ return x && x.name ? x.name : ''; })
@@ -16347,12 +16366,13 @@ if ('serviceWorker' in navigator) {
         var allStr = [j1.locality, j1.city, j1.principalSubdivision].concat(adminParts).filter(Boolean).join(', ');
         var dist1 = matchKeralaDistrictFromText(allStr);
         var locality1 = j1.locality || j1.city || '';
-        if (dist1 || locality1) {
+        if (dist1 || locality1 || j1.principalSubdivision) {
           return {
             district: dist1,
             locality: locality1,
             candidates: [j1.locality, j1.city].concat(adminParts),
-            state: j1.principalSubdivision || ''
+            state: j1.principalSubdivision || '',
+            failed: false
           };
         }
       }
@@ -16360,8 +16380,8 @@ if ('serviceWorker' in navigator) {
 
     // 2. Fallback: OpenStreetMap Nominatim free reverse geocode
     try {
-      var r2 = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&accept-language=en');
-      if (r2.ok) {
+      var r2 = await fetchWithTimeout('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&accept-language=en', 7000);
+      if (r2 && r2.ok) {
         var j2 = await r2.json();
         var a = j2.address || {};
         var allStr2 = [a.suburb, a.village, a.town, a.city, a.county, a.state_district, a.state, j2.display_name].filter(Boolean).join(', ');
@@ -16371,12 +16391,13 @@ if ('serviceWorker' in navigator) {
           district: dist2,
           locality: locality2,
           candidates: [a.suburb, a.village, a.town, a.city, a.county],
-          state: a.state || ''
+          state: a.state || '',
+          failed: false
         };
       }
     } catch (e2) {}
 
-    return { district: '', locality: '', candidates: [], state: '' };
+    return { district: '', locality: '', candidates: [], state: '', failed: true };
   }
 
   function setGpsButtonLoading(loading){
@@ -16419,92 +16440,118 @@ if ('serviceWorker' in navigator) {
 
     if (!opts.silent) {
       setGpsButtonLoading(true);
-      setStatus('info', en ? 'Requesting GPS permission...' : 'GPS ലൊക്കേഷൻ അനുമതി പരിശോധിക്കുന്നു...');
+      setStatus('info', en ? 'Detecting your location...' : 'നിങ്ങളുടെ ലൊക്കേഷൻ കണ്ടെത്തുന്നു...');
     }
 
-    navigator.geolocation.getCurrentPosition(
-      async function(pos){
-        var lat = pos.coords.latitude;
-        var lng = pos.coords.longitude;
-        activeLocState.lat = lat;
-        activeLocState.lng = lng;
+    var handlePositionSuccess = async function(pos){
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+      activeLocState.lat = lat;
+      activeLocState.lng = lng;
 
-        var geo = await reverseGeocodeCoords(lat, lng);
-        if (!opts.silent) setGpsButtonLoading(false);
+      var geo = await reverseGeocodeCoords(lat, lng);
+      if (!opts.silent) setGpsButtonLoading(false);
 
-        if (geo.district) {
-          var matchedVil = matchLocalBodyInDistrict(geo.district, geo.candidates);
-          var dispPlace = geo.locality || (matchedVil ? matchedVil.replace(/\s*\([^)]*\)\s*/g, '').trim() : '');
+      if (geo.district) {
+        var matchedVil = matchLocalBodyInDistrict(geo.district, geo.candidates);
+        var dispPlace = geo.locality || (matchedVil ? matchedVil.replace(/\s*\([^)]*\)\s*/g, '').trim() : '');
 
-          // If called from a Post Ad form quick-GPS button, fill the form directly!
-          if (opts.fillForm === 'jobs') {
-            if (typeof setSddDisplay === 'function') {
-              setSddDisplay('formDistrict', geo.district);
-              if (typeof populateFormVillages === 'function') populateFormVillages(matchedVil);
-              if (matchedVil) setSddDisplay('formVillage', matchedVil);
-            }
-            if (typeof toast === 'function') toast('📍 ' + (dispPlace || geo.district));
-            return;
+        // If called from a Post Ad form quick-GPS button, fill the form directly!
+        if (opts.fillForm === 'jobs') {
+          if (typeof setSddDisplay === 'function') {
+            setSddDisplay('formDistrict', geo.district);
+            if (typeof populateFormVillages === 'function') populateFormVillages(matchedVil);
+            if (matchedVil) setSddDisplay('formVillage', matchedVil);
           }
-          if (opts.fillForm === 'module') {
-            var md = document.getElementById('jlModDistrict');
-            if (md) {
-              md.value = geo.district;
-              if (typeof jlPopulateModVillages === 'function') jlPopulateModVillages();
-            }
-            var mvs = document.getElementById('jlModVillageSelect');
-            var mvi = document.getElementById('jlModVillage');
-            if (matchedVil && mvs) {
-              mvs.value = matchedVil;
-              if (mvi) mvi.value = matchedVil;
-            } else if (mvi && dispPlace) {
-              mvi.value = dispPlace;
-            }
-            if (typeof toast === 'function') toast('📍 ' + (dispPlace || geo.district));
-            return;
-          }
-
-          // For main browsing feed: filter by matched District so local ads show immediately, and show exact place in header!
-          applyLocationToFilters(geo.district, '', dispPlace, 'gps', Boolean(opts.silent));
-          // Save detected village in state for Post Ad auto-fill
-          if (matchedVil) {
-            activeLocState.detectedVillage = matchedVil;
-            saveLocationState();
-          }
-          if (!opts.silent) {
-            setStatus('ok', (en ? '✓ Location detected: ' : '✓ സ്ഥലം കണ്ടെത്തി: ') + (dispPlace ? (dispPlace + ', ') : '') + (en ? (DISTRICT_EN_MAP[geo.district] || geo.district) : geo.district));
-            setTimeout(jlCloseLocationPicker, 650);
-          }
-        } else {
-          if (!opts.silent) {
-            var outsidePlace = geo.locality ? (geo.locality + (geo.state ? ', ' + geo.state : '')) : '';
-            setStatus('warn', en
-              ? ('Detected location' + (outsidePlace ? ' (' + outsidePlace + ')' : '') + ' is outside Kerala. Please select a Kerala district below.')
-              : ('കണ്ടെത്തിയ സ്ഥലം' + (outsidePlace ? ' (' + outsidePlace + ')' : '') + ' കേരളത്തിന് പുറത്താണ്. താഴെ നിന്ന് ഒരു കേരള ജില്ല തിരഞ്ഞെടുക്കുക.'));
-          }
+          if (typeof toast === 'function') toast('📍 ' + (dispPlace || geo.district));
+          return;
         }
-      },
-      function(err){
+        if (opts.fillForm === 'module') {
+          var md = document.getElementById('jlModDistrict');
+          if (md) {
+            md.value = geo.district;
+            if (typeof jlPopulateModVillages === 'function') jlPopulateModVillages();
+          }
+          var mvs = document.getElementById('jlModVillageSelect');
+          var mvi = document.getElementById('jlModVillage');
+          if (matchedVil && mvs) {
+            mvs.value = matchedVil;
+            if (mvi) mvi.value = matchedVil;
+          } else if (mvi && dispPlace) {
+            mvi.value = dispPlace;
+          }
+          if (typeof toast === 'function') toast('📍 ' + (dispPlace || geo.district));
+          return;
+        }
+
+        // For main browsing feed: filter by matched District so local ads show immediately, and show exact place in header!
+        applyLocationToFilters(geo.district, '', dispPlace, 'gps', Boolean(opts.silent));
+        // Save detected village in state for Post Ad auto-fill
+        if (matchedVil) {
+          activeLocState.detectedVillage = matchedVil;
+          saveLocationState();
+        }
         if (!opts.silent) {
-          setGpsButtonLoading(false);
-          var msg = '';
-          if (err && err.code === 1) {
-            msg = en
-              ? 'Location permission was denied. Allow location access in browser settings or pick your district below.'
-              : 'ലൊക്കേഷൻ അനുമതി നിരസിച്ചു. ബ്രൗസർ സെറ്റിംഗ്സിൽ അനുമതി നൽകുകയോ താഴെ നിന്ന് ജില്ല തിരഞ്ഞെടുക്കുകയോ ചെയ്യുക.';
-          } else if (err && err.code === 3) {
-            msg = en
-              ? 'GPS timed out. Please turn on phone Location/GPS and try again, or pick manually below.'
-              : 'GPS സിഗ്നൽ ലഭിച്ചില്ല. ഫോണിലെ Location ഓൺ ആക്കി വീണ്ടും ശ്രമിക്കുകയോ താഴെ നിന്ന് തിരഞ്ഞെടുക്കുകയോ ചെയ്യുക.';
-          } else {
-            msg = en
-              ? 'Could not detect GPS location right now. Please select your district below.'
-              : 'ഇപ്പോൾ GPS ലൊക്കേഷൻ ലഭ്യമായില്ല. താഴെ നിന്ന് നിങ്ങളുടെ ജില്ല തിരഞ്ഞെടുക്കുക.';
-          }
-          setStatus('warn', msg);
+          setStatus('ok', (en ? '✓ Location detected: ' : '✓ സ്ഥലം കണ്ടെത്തി: ') + (dispPlace ? (dispPlace + ', ') : '') + (en ? (DISTRICT_EN_MAP[geo.district] || geo.district) : geo.district));
+          setTimeout(jlCloseLocationPicker, 650);
         }
+      } else if (geo.failed) {
+        if (!opts.silent) {
+          setStatus('warn', en
+            ? 'Location coordinates found, but could not look up place name due to slow internet. Please select your district below.'
+            : 'ഇന്റർനെറ്റ് വേഗത കുറവായതിനാൽ സ്ഥലത്തിന്റെ പേര് എടുക്കാൻ കഴിഞ്ഞില്ല. താഴെ നിന്ന് നിങ്ങളുടെ ജില്ല തിരഞ്ഞെടുക്കുക.');
+        }
+      } else {
+        if (!opts.silent) {
+          var outsidePlace = geo.locality ? (geo.locality + (geo.state ? ', ' + geo.state : '')) : (geo.state || '');
+          setStatus('warn', en
+            ? ('Detected location' + (outsidePlace ? ' (' + outsidePlace + ')' : '') + ' is outside Kerala. Please select a Kerala district below.')
+            : ('കണ്ടെത്തിയ സ്ഥലം' + (outsidePlace ? ' (' + outsidePlace + ')' : '') + ' കേരളത്തിന് പുറത്താണ്. താഴെ നിന്ന് ഒരു കേരള ജില്ല തിരഞ്ഞെടുക്കുക.'));
+        }
+      }
+    };
+
+    var handleFinalError = function(err){
+      if (!opts.silent) {
+        setGpsButtonLoading(false);
+        var msg = '';
+        if (err && err.code === 1) {
+          msg = en
+            ? 'Location permission was denied. Enable Location permission for Chrome/JoliLink in phone Settings, or select your district below.'
+            : 'ലൊക്കേഷൻ അനുമതി നിരസിച്ചു. ഫോണിലെ Settings → Apps → Chrome/JoliLink → Permissions → Location അനുവദിക്കുകയോ താഴെ നിന്ന് ജില്ല തിരഞ്ഞെടുക്കുകയോ ചെയ്യുക.';
+        } else if (err && err.code === 3) {
+          msg = en
+            ? 'GPS signal timed out indoors. Turn on Google Location Accuracy in phone Location settings and try again, or pick your district below.'
+            : 'വീടിനുള്ളിൽ GPS സിഗ്നൽ ലഭിക്കാൻ താമസിക്കുന്നു. ഫോണിലെ Location Settings-ൽ "Google Location Accuracy" ഓൺ ആക്കി വീണ്ടും ശ്രമിക്കുകയോ താഴെ നിന്ന് ജില്ല തിരഞ്ഞെടുക്കുകയോ ചെയ്യുക.';
+        } else {
+          msg = en
+            ? 'Could not detect location right now. Please select your district below.'
+            : 'ഇപ്പോൾ ലൊക്കേഷൻ കണ്ടെത്താൻ കഴിഞ്ഞില്ല. താഴെ നിന്ന് നിങ്ങളുടെ ജില്ല തിരഞ്ഞെടുക്കുക.';
+        }
+        setStatus('warn', msg);
+      }
+    };
+
+    // Stage 1: Fast Network / Wi-Fi / Cell-Tower Fused Location (resolves in ~1s even indoors!)
+    navigator.geolocation.getCurrentPosition(
+      handlePositionSuccess,
+      function(err1){
+        // Permission denied -> do not retry
+        if (err1 && err1.code === 1) {
+          handleFinalError(err1);
+          return;
+        }
+        // Stage 2: High-Accuracy Hardware GPS fallback (15s timeout)
+        if (!opts.silent) {
+          setStatus('info', en ? 'Refining GPS signal...' : 'GPS സിഗ്നൽ തിരയുന്നു, ദയവായി കാത്തിരിക്കൂ...');
+        }
+        navigator.geolocation.getCurrentPosition(
+          handlePositionSuccess,
+          handleFinalError,
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 }
+        );
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+      { enableHighAccuracy: false, timeout: 7000, maximumAge: 600000 }
     );
   };
 
