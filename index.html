@@ -11847,24 +11847,7 @@ if ('serviceWorker' in navigator) {
     } catch (e) {}
   }
 
-  function requestNotifPermissionOnce() {
-    try {
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'default') {
-        Notification.requestPermission().catch(function(){});
-      }
-    } catch (e) {}
-  }
-
-  // Ask permission smoothly on first user tap when logged in
-  ['click', 'touchstart'].forEach(function(evt) {
-    document.addEventListener(evt, function onFirstTap() {
-      if (typeof currentUser !== 'undefined' && currentUser) {
-        requestNotifPermissionOnce();
-        document.removeEventListener(evt, onFirstTap, true);
-      }
-    }, { capture: true, passive: true });
-  });
+  // Auto browser notification permission prompt disabled (in-app bell badge, toast & alert sound remain active)
 
   function showSystemNotification(title, body, opts) {
     opts = opts || {};
