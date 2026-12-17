@@ -110,6 +110,8 @@
 <style id="jl-bento-cta-fulltext-v26-css">.jl-sw-bcard-sub:empty{display:none !important}.jl-sw-bcard-foot{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:7px !important;margin-top:auto !important;width:100% !important}.jl-sw-bcard-cta{flex:1 1 auto !important;min-width:0 !important;max-width:none !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;text-align:center !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;word-break:normal !important;overflow-wrap:break-word !important;line-height:1.25 !important;padding:6px 10px !important;border-radius:14px !important;font-size:11px !important;font-weight:800 !important}@media(max-width:640px){.jl-sw-bcard{padding:13px 10px 11px !important}.jl-sw-bcard-foot{gap:6px !important}.jl-sw-bcard-cta{padding:5.5px 7px !important;font-size:10.3px !important;line-height:1.22 !important;border-radius:13px !important}.jl-sw-bcard-art{width:34px !important;height:34px !important;border-radius:11px !important}.jl-sw-bcard-art .jl-i3d{width:22px !important;height:22px !important}}@media(max-width:380px){.jl-sw-bcard-cta{padding:5px 6px !important;font-size:9.8px !important}.jl-sw-bcard-art{width:31px !important;height:31px !important;border-radius:10px !important}.jl-sw-bcard-art .jl-i3d{width:20px !important;height:20px !important}}</style>
 <style id="jl-official-splash-logo-v27-css">.jl-splash-emblem{width:84px !important;height:84px !important;padding:0 !important;border-radius:22px !important;overflow:hidden !important;background:#E23845 !important;box-shadow:0 18px 36px -8px rgba(226,56,69,0.44),0 4px 12px rgba(15,23,42,0.12),0 0 0 1.5px rgba(255,255,255,0.45) !important}.jl-splash-logo-img{width:100% !important;height:100% !important;object-fit:cover !important;display:block !important}</style>
 <style id="jl-clean-top-v29-css">.header::before,#jlAppSplash::before{display:none !important;content:none !important;height:0 !important;background:none !important}</style>
+<style id="jl-fixed-top-v30-css">:root{--jl-fixed-top-h:112px}html,body{overflow-x:clip !important}.jl-fixed-top-shell{position:fixed !important;top:0 !important;left:0 !important;right:0 !important;width:100% !important;z-index:46 !important;background:var(--jl-sw-top,#2D061A) !important;transition:background .35s cubic-bezier(0.22,1,0.36,1),box-shadow .22s ease !important;will-change:transform}.jl-fixed-top-shell.is-scrolled{box-shadow:0 10px 24px -6px rgba(0,0,0,0.28) !important}.jl-fixed-top-shell .header{position:relative !important;top:auto !important;z-index:2 !important;box-shadow:none !important;border-bottom:1px solid rgba(15,23,42,0.06) !important}.jl-loc-bar-outer{position:relative !important;z-index:1 !important;width:100% !important;background:var(--jl-sw-top,#2D061A) !important;transition:background .35s cubic-bezier(0.22,1,0.36,1) !important}.jl-loc-bar-row{padding:8px 12px 7px !important}.jl-fixed-top-spacer{display:block;width:100%;height:var(--jl-fixed-top-h,112px);background:var(--jl-sw-top,#2D061A);pointer-events:none}.jl-sw-folder-tabs{padding-top:2px !important}html.jl-chat-open .jl-fixed-top-shell{z-index:10 !important}@media(max-width:640px){:root{--jl-fixed-top-h:104px}.jl-loc-bar-row{padding:7px 10px 6px !important}}</style>
+<style id="jl-v31-polish-fixes-css">#jlSwHeroBody,#jlSwSearchPillSlot,.jl-sw-search-row{scroll-margin-top:calc(var(--jl-fixed-top-h,112px) + 12px) !important}.jl-sw-filter-box{width:auto !important;min-width:74px !important;padding:4px 8px !important;overflow:visible !important}.jl-sw-filter-lbl{font-size:9px !important;max-width:none !important;overflow:visible !important;text-overflow:clip !important;white-space:nowrap !important;line-height:1.15 !important}.jl-sw-filter-cnt{top:-7px !important;right:-6px !important;z-index:4 !important;pointer-events:none !important}.jl-fixed-top-shell.jl-compact-shell{background:#FFFFFF !important}.jl-fixed-top-spacer.jl-compact-spacer{background:transparent !important}@media(max-width:640px){.jl-sw-filter-box{min-width:70px !important;padding:4px 7px !important}.jl-sw-filter-lbl{font-size:8.6px !important}}@media(max-width:380px){.jl-sw-filter-box{min-width:66px !important;padding:4px 6px !important}.jl-sw-filter-lbl{font-size:8.2px !important}}</style>
 </head>
 <body class="jl-mod-jobs">
 <svg id="jl3dGlobalDefs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
@@ -268,6 +270,7 @@
 
 <!-- Main Website Content -->
 <div class="app-shell" id="appShell">
+  <div class="jl-fixed-top-shell" id="jlFixedTopShell">
   <header class="header">
     <a class="brand-box" href="javascript:void(0)" onclick="appNavGoHome();return false;">
       <div class="brand-wordmark-col">
@@ -336,18 +339,9 @@
       </div>
     </div>
   </header>
-
-  <main id="homeView">
-  <!-- Floating Back-to-Top Pill -->
-  <button type="button" class="back-to-top-pill" id="backToTopPill" aria-label="മുകളിലേക്ക് പോകുക" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-    <span>↑</span>
-    <span id="backToTopLabel">മുകളിലേക്ക്</span>
-  </button>
-
-  <div id="jlSwiggyHeroWrap" class="jl-sw-hero-wrap">
-    <div class="jl-sw-stage">
-      <div class="jl-sw-inner">
-        <div class="jl-loc-bar-row">
+  <div class="jl-loc-bar-outer" id="jlLocBarOuter">
+    <div class="jl-sw-inner">
+      <div class="jl-loc-bar-row">
           <div id="jlSwLocWrap" class="jl-sw-loc-wrap jl-loc-bar-pill" role="button" tabindex="0" aria-label="ലൊക്കേഷൻ തിരഞ്ഞെടുക്കുക">
             <div class="jl-loc-bar-left">
               <span class="jl-sw-loc-pin" aria-hidden="true"><svg class="jl-loc-pin-3d" viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse cx="16" cy="28" rx="6" ry="2.2" fill="#000" opacity="0.28"/><path d="M16 3C10.5 3 6 7.4 6 12.8c0 6.8 8.3 13.7 9.3 14.5a1.1 1.1 0 0 0 1.4 0c1-.8 9.3-7.7 9.3-14.5C26 7.4 21.5 3 16 3z" fill="url(#g3dGold)" filter="url(#f3dDrop)"/><path d="M16 4.2c-4.4 0-8 3.2-8.4 7.3 2.5 1.8 14.3 1.8 16.8 0C24 7.4 20.4 4.2 16 4.2z" fill="url(#g3dGloss)"/><circle cx="16" cy="12.6" r="4" fill="url(#g3dRuby)"/><circle cx="14.9" cy="11.4" r="1.2" fill="#FFF" opacity="0.75"/></svg></span>
@@ -365,6 +359,83 @@
             </span>
           </div>
         </div>
+    </div>
+  </div>
+</div>
+<div class="jl-fixed-top-spacer" id="jlFixedTopSpacer" aria-hidden="true"></div>
+<script id="jl-fixed-top-sync-js">
+(function(){
+  function syncLocBarVisibility(){
+    var locOuter = document.getElementById("jlLocBarOuter");
+    var sp = document.getElementById("jlFixedTopSpacer");
+    var sh = document.getElementById("jlFixedTopShell");
+    var home = document.getElementById("homeView");
+    var leg = document.getElementById("legalPageView");
+    var adm = document.getElementById("adminDashboardView");
+    var onHome = true;
+    if (home && home.style.display === "none") onHome = false;
+    if (leg && leg.style.display === "block") onHome = false;
+    if (adm && adm.style.display === "block") onHome = false;
+    if (locOuter) locOuter.style.display = onHome ? "" : "none";
+    if (sh) sh.classList.toggle("jl-compact-shell", !onHome);
+    if (sp) sp.classList.toggle("jl-compact-spacer", !onHome);
+    syncTopShell();
+  }
+  function syncTopShell(){
+    var sh = document.getElementById("jlFixedTopShell");
+    var sp = document.getElementById("jlFixedTopSpacer");
+    if (!sh || !sp) return;
+    var h = Math.ceil(sh.getBoundingClientRect().height || sh.offsetHeight || 0);
+    if (h > 40) {
+      sp.style.height = h + "px";
+      document.documentElement.style.setProperty("--jl-fixed-top-h", h + "px");
+    }
+  }
+  function syncScrolledState(){
+    var sh = document.getElementById("jlFixedTopShell");
+    if (!sh) return;
+    var y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    sh.classList.toggle("is-scrolled", y > 4);
+  }
+  syncTopShell();
+  syncScrolledState();
+  window.jlSyncFixedTopShell = syncTopShell;
+  window.jlSyncLocBarVisibility = syncLocBarVisibility;
+  window.addEventListener("scroll", syncScrolledState, { passive: true });
+  window.addEventListener("resize", syncTopShell, { passive: true });
+  window.addEventListener("orientationchange", function(){ setTimeout(syncTopShell, 120); }, { passive: true });
+  document.addEventListener("DOMContentLoaded", function(){
+    syncLocBarVisibility();
+    syncScrolledState();
+    if (typeof MutationObserver === "function") {
+      try {
+        var homeEl = document.getElementById("homeView");
+        if (homeEl) {
+          new MutationObserver(syncLocBarVisibility).observe(homeEl, { attributes: true, attributeFilter: ["style"] });
+        }
+      } catch (e) {}
+    }
+  });
+  window.addEventListener("load", syncLocBarVisibility);
+  if (typeof ResizeObserver === "function") {
+    try {
+      var shEl = document.getElementById("jlFixedTopShell");
+      if (shEl) new ResizeObserver(syncTopShell).observe(shEl);
+    } catch (e) {}
+  }
+})();
+</script>
+
+  <main id="homeView">
+  <!-- Floating Back-to-Top Pill -->
+  <button type="button" class="back-to-top-pill" id="backToTopPill" aria-label="മുകളിലേക്ക് പോകുക" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <span>↑</span>
+    <span id="backToTopLabel">മുകളിലേക്ക്</span>
+  </button>
+
+  <div id="jlSwiggyHeroWrap" class="jl-sw-hero-wrap">
+    <div class="jl-sw-stage">
+      <div class="jl-sw-inner">
         <div class="jl-sw-folder-tabs" id="jlSwFolderTabs" role="tablist" aria-label="വിഭാഗങ്ങൾ">
           <button type="button" class="jl-sw-ftab active" data-mod="jobs" role="tab" aria-selected="true" onclick="jlSwitchModule('jobs')">
             <span class="jl-sw-ftab-ico" aria-hidden="true"><svg class="jl-i3d" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g filter="url(#f3dDrop)"><path d="M11.5 9V6.8C11.5 5.8 12.3 5 13.3 5h5.4c1 0 1.8.8 1.8 1.8V9" stroke="url(#g3dGold)" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="9" width="24" height="18" rx="5" fill="url(#g3dLeather)"/><path d="M4 13.5C4 11 6 9 8.5 9h15c2.5 0 4.5 2 4.5 4.5v2.2c-5 2.4-19 2.4-24 0v-2.2z" fill="url(#g3dGoldSoft)"/><path d="M6.5 10h19c1.2 0 2.2 1 2.2 2.2v1.3c-5.5 1.6-17.9 1.6-23.4 0v-1.3C4.3 11 5.3 10 6.5 10z" fill="url(#g3dGloss)"/><rect x="13" y="14.5" width="6" height="5" rx="1.8" fill="url(#g3dGold)"/><rect x="14.6" y="16" width="2.8" height="2" rx="0.8" fill="#78350F"/></g></svg></span>
@@ -6325,6 +6396,7 @@ function openSitePage(slug, pushHash = true) {
   if (slug === 'cookie') renderCookiePreferenceControls();
 
   updateFooterChrome();
+  if (typeof window.jlSyncLocBarVisibility === 'function') window.jlSyncLocBarVisibility();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -6335,6 +6407,7 @@ function closeSitePage(pushHash = true) {
   if (legalView) legalView.style.display = 'none';
   if (homeView) homeView.style.display = '';
   updateFooterChrome();
+  if (typeof window.jlSyncLocBarVisibility === 'function') window.jlSyncLocBarVisibility();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -7278,6 +7351,7 @@ setInterval(() => {
     if (home) home.style.display = 'none';
     if (legal) legal.style.display = 'none';
     if (adm) adm.style.display = 'block';
+    if (typeof window.jlSyncLocBarVisibility === 'function') window.jlSyncLocBarVisibility();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await pingLivePresence(true);
     await refreshAdminDashboardData();
@@ -7290,6 +7364,7 @@ setInterval(() => {
     const home = document.getElementById('homeView');
     if (adm) adm.style.display = 'none';
     if (home) home.style.display = '';
+    if (typeof window.jlSyncLocBarVisibility === 'function') window.jlSyncLocBarVisibility();
     if (typeof renderAds === 'function') renderAds();
   };
 
@@ -9557,7 +9632,7 @@ setInterval(() => {
 
       // Keep chatModal visible without flicker when moving between chatThread / chatInbox / report
       var keepModalId = null;
-      if (view === 'chatInbox' || view === 'chatThread' || view === 'report') {
+      if (view === 'chatInbox' || view === 'chatThread' || view === 'report' || view === 'chatPeerProfile') {
         keepModalId = 'chatModal';
       }
 
@@ -9610,6 +9685,8 @@ setInterval(() => {
         if (typeof window.openSavedAdsModal === 'function') window.openSavedAdsModal();
       } else if (view === 'verifiedInfo') {
         if (typeof window.openVerifiedInfoModal === 'function') window.openVerifiedInfoModal();
+      } else if (view === 'chatPeerProfile') {
+        if (typeof window.openChatPeerProfileModal === 'function') window.openChatPeerProfileModal();
       } else if (view === 'chatInbox') {
         if (typeof currentUser !== 'undefined' && currentUser) {
           var cm = document.getElementById('chatModal');
@@ -10061,9 +10138,18 @@ setInterval(() => {
   window.focusTvSearch = function() {
     if (typeof appNavGoHome === 'function') appNavGoHome();
     var inp = document.getElementById('tvTopKeyword');
-    var anchor = document.getElementById('jlSwHeroBody') || document.getElementById('jlSwSearchPillSlot') || inp;
-    if (anchor && typeof anchor.scrollIntoView === 'function') {
-      try { anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    var anchor = document.getElementById('jlSwSearchPillSlot') || document.getElementById('jlSwHeroBody') || inp;
+    if (anchor) {
+      try {
+        var topShell = document.getElementById('jlFixedTopShell');
+        var offset = (topShell ? Math.ceil(topShell.getBoundingClientRect().height || topShell.offsetHeight || 0) : 0) + 10;
+        var targetY = Math.max(0, anchor.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - offset);
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      } catch (e) {
+        if (typeof anchor.scrollIntoView === 'function') {
+          try { anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) {}
+        }
+      }
     }
     if (inp) {
       setTimeout(function() { try { inp.focus(); } catch (e) {} }, 180);
@@ -11167,9 +11253,18 @@ setInterval(() => {
 
   function bringSearchIntoView() {
     document.body.classList.add('jl-search-kbd-open');
-    var target = document.getElementById('jlSwHeroBody') || getHostEl();
-    if (target && typeof target.scrollIntoView === 'function') {
-      try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    var target = document.getElementById('jlSwSearchPillSlot') || document.getElementById('jlSwHeroBody') || getHostEl();
+    if (target) {
+      try {
+        var topShell = document.getElementById('jlFixedTopShell');
+        var offset = (topShell ? Math.ceil(topShell.getBoundingClientRect().height || topShell.offsetHeight || 0) : 0) + 10;
+        var targetY = Math.max(0, target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - offset);
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      } catch (e) {
+        if (typeof target.scrollIntoView === 'function') {
+          try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) {}
+        }
+      }
     }
   }
 
@@ -12646,6 +12741,7 @@ if ('serviceWorker' in navigator) {
   window.closeChatPeerProfileModal = function() {
     var m = document.getElementById('jlChatPeerProfileModal');
     if (m) m.classList.remove('show');
+    if (typeof window.__jlNavScheduleClose === 'function') window.__jlNavScheduleClose();
   };
 
   window.openChatPeerProfileModal = function() {
@@ -12680,6 +12776,7 @@ if ('serviceWorker' in navigator) {
     if (!conv) {
       body.innerHTML = '<div class="my-ads-empty"><p>' + (en ? 'No active chat selected.' : 'സജീവമായ ചാറ്റ് കണ്ടെത്താനായില്ല.') + '</p></div>';
       modal.classList.add('show');
+      if (typeof window.__jlNavRecordOpen === 'function') window.__jlNavRecordOpen('chatPeerProfile', {});
       return;
     }
 
@@ -12831,6 +12928,7 @@ if ('serviceWorker' in navigator) {
       '</div>';
 
     modal.classList.add('show');
+    if (typeof window.__jlNavRecordOpen === 'function') window.__jlNavRecordOpen('chatPeerProfile', {});
   };
 
   var peerModalEl = document.getElementById('jlChatPeerProfileModal');
@@ -14480,7 +14578,7 @@ if ('serviceWorker' in navigator) {
 
       // Add crisp gold pin icon before location name
       var topRow = locWrap.querySelector('.jl-sw-loc-top');
-      if (topRow && !topRow.querySelector('.jl-sw-loc-pin')) {
+      if (topRow && !locWrap.querySelector('.jl-sw-loc-pin')) {
         var pin = document.createElement('span');
         pin.className = 'jl-sw-loc-pin';
         pin.setAttribute('aria-hidden', 'true');
@@ -15213,7 +15311,7 @@ if ('serviceWorker' in navigator) {
     if (document.querySelector('.modal.show')) return true;
     var navDd = document.getElementById('navDropdown');
     if (navDd && navDd.classList.contains('show')) return true;
-    if (target.closest('.jl-sw-qstrip, input, textarea, select, [contenteditable], .jl-table-wrap, .jl-loc-list, .mobile-app-nav, .header')) {
+    if (target.closest('.jl-sw-qstrip, input, textarea, select, [contenteditable], .jl-table-wrap, .jl-loc-list, .mobile-app-nav, .header, .jl-fixed-top-shell, .jl-loc-bar-outer, #tvTopJobSuggestions, .tv-job-suggest-box')) {
       return true;
     }
     return false;
