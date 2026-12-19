@@ -6963,7 +6963,10 @@ function toast(msg) {
     .trim();
 
   if (/[\u0D00-\u0D7F]/.test(clean)) {
-    if (clean.includes('മലയാള')) clean = 'Language: Malayalam';
+    if (kind === 'error') {
+      if (clean.includes('ലോഗിൻ')) clean = 'Google sign-in failed. Please try again.';
+      else clean = clean;
+    } else if (clean.includes('മലയാള')) clean = 'Language: Malayalam';
     else if (clean.includes('English')) clean = 'Language: English';
     else if (clean.includes('ഡിലീറ്റ്')) clean = 'Ad deleted';
     else if (clean.includes('പോസ്റ്റ്') || clean.includes('ചേർത്തു')) clean = 'Ad published';
@@ -12984,7 +12987,7 @@ if ('serviceWorker' in navigator) {
   function showSystemNotification(title, body, opts) {
     opts = opts || {};
     try {
-      if (navigator.vibrate) navigator.vibrate([140, 60, 140]);
+      if (window.JoliAndroid && typeof window.JoliAndroid.vibrate === 'function') { window.JoliAndroid.vibrate(70); } else if (navigator.vibrate) { navigator.vibrate([140, 60, 140]); }
     } catch (e) {}
     playAlertTone();
 
@@ -16961,18 +16964,26 @@ if ('serviceWorker' in navigator) {
   var MODULE_ORDER = ['jobs', 'property', 'services', 'vehicles', 'electronics'];
   var lastVibeTs = 0;
 
-  // Subtle haptic vibration ONLY when switching to the next side box (Jobs <-> Property <-> Services <-> Vehicles)
+  // Native Android Haptic Vibration + Web navigator.vibrate fallback
   window.jlHaptic = function(durationMs){
     try {
       if (localStorage.getItem('jolilink_haptics') === 'off') return;
     } catch (e) {}
-    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     var now = Date.now();
-    if (now - lastVibeTs < 60) return;
+    if (now - lastVibeTs < 55) return;
     lastVibeTs = now;
-    try {
-      navigator.vibrate(durationMs || 16);
-    } catch (e) {}
+    var ms = Math.max(12, Math.min(80, Number(durationMs) || 18));
+    if (window.JoliAndroid && typeof window.JoliAndroid.vibrate === 'function') {
+      try {
+        window.JoliAndroid.vibrate(ms);
+        return;
+      } catch (e) {}
+    }
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(ms);
+      } catch (e) {}
+    }
   };
 
   // Smooth Directional Slide Animation Helper on Module Switch
@@ -16994,7 +17005,7 @@ if ('serviceWorker' in navigator) {
       targets.forEach(function(el){
         el.classList.remove('jl-swipe-anim-right', 'jl-swipe-anim-left');
       });
-    }, 280);
+    }, 240);
   }
 
   // Wrap jlSwitchModule: vibrate & animate ONLY when switching to a different side box
@@ -17007,15 +17018,17 @@ if ('serviceWorker' in navigator) {
       var nextIdx = MODULE_ORDER.indexOf(modKey);
       var res = origSwitch.apply(this, arguments);
       if (prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx) {
-        window.jlHaptic(16);
+        window.jlHaptic(18);
         playModuleSlideAnim(nextIdx > prevIdx ? 'right' : 'left');
       }
       return res;
     };
   }
 
-  // Touch Swipe Navigation across the 4 Side Boxes (Jobs <-> Property <-> Services <-> Vehicles)
+  // GPU-accelerated rAF Touch Swipe Navigation across the 5 Side Boxes
   var swipeState = null;
+  var dragRaf = 0;
+  var pendingShift = 0;
 
   function isSwipeBlockedTarget(target){
     if (!target || typeof target.closest !== 'function') return true;
@@ -17037,17 +17050,31 @@ if ('serviceWorker' in navigator) {
     ].filter(Boolean);
   }
 
-  function resetDragTransform(animate){
-    var targets = getDragTargets();
-    targets.forEach(function(el){
+  function resetDragTransform(targets, animate){
+    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+    var list = (targets && targets.length) ? targets : getDragTargets();
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
       el.classList.remove('jl-swipe-dragging');
       if (animate) el.classList.add('jl-swipe-snapback');
       el.style.transform = '';
-    });
+    }
     if (animate) {
       setTimeout(function(){
-        targets.forEach(function(el){ el.classList.remove('jl-swipe-snapback'); });
-      }, 240);
+        for (var j = 0; j < list.length; j++) {
+          list[j].classList.remove('jl-swipe-snapback');
+        }
+      }, 220);
+    }
+  }
+
+  function applyPendingShift(){
+    dragRaf = 0;
+    if (!swipeState || swipeState.locked !== 'h') return;
+    var list = swipeState.targets;
+    var tf = 'translate3d(' + pendingShift.toFixed(1) + 'px,0,0)';
+    for (var i = 0; i < list.length; i++) {
+      list[i].style.transform = tf;
     }
   }
 
@@ -17058,13 +17085,16 @@ if ('serviceWorker' in navigator) {
     if (isSwipeBlockedTarget(e.target)) { swipeState = null; return; }
     var t = e.touches[0];
     var vw = window.innerWidth || 360;
-    if (t.clientX < 22 || t.clientX > (vw - 22)) { swipeState = null; return; }
+    if (t.clientX < 20 || t.clientX > (vw - 20)) { swipeState = null; return; }
+    var curIdx = MODULE_ORDER.indexOf(window.jlActiveModule || 'jobs');
     swipeState = {
       startX: t.clientX,
       startY: t.clientY,
       lastX: t.clientX,
       startTs: Date.now(),
-      locked: null
+      curIdx: curIdx < 0 ? 0 : curIdx,
+      locked: null,
+      targets: getDragTargets()
     };
   }, { passive: true });
 
@@ -17079,6 +17109,10 @@ if ('serviceWorker' in navigator) {
       if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
       if (Math.abs(dx) > Math.abs(dy) * 1.35) {
         swipeState.locked = 'h';
+        for (var i = 0; i < swipeState.targets.length; i++) {
+          swipeState.targets[i].classList.remove('jl-swipe-snapback');
+          swipeState.targets[i].classList.add('jl-swipe-dragging');
+        }
       } else {
         swipeState.locked = 'v';
         return;
@@ -17086,15 +17120,13 @@ if ('serviceWorker' in navigator) {
     }
     if (swipeState.locked !== 'h') return;
 
-    var curIdx = MODULE_ORDER.indexOf(window.jlActiveModule || 'jobs');
+    var curIdx = swipeState.curIdx;
     var atEdge = (dx > 0 && curIdx <= 0) || (dx < 0 && curIdx >= MODULE_ORDER.length - 1);
-    var damp = atEdge ? 0.14 : 0.30;
-    var shift = Math.max(-34, Math.min(34, dx * damp));
-    getDragTargets().forEach(function(el){
-      el.classList.remove('jl-swipe-snapback');
-      el.classList.add('jl-swipe-dragging');
-      el.style.transform = 'translateX(' + shift.toFixed(1) + 'px)';
-    });
+    var damp = atEdge ? 0.14 : 0.28;
+    pendingShift = Math.max(-32, Math.min(32, dx * damp));
+    if (!dragRaf) {
+      dragRaf = requestAnimationFrame(applyPendingShift);
+    }
   }, { passive: true });
 
   function finishSwipe(){
@@ -17102,34 +17134,34 @@ if ('serviceWorker' in navigator) {
     var st = swipeState;
     swipeState = null;
     if (st.locked !== 'h') {
-      resetDragTransform(false);
+      resetDragTransform(st.targets, false);
       return;
     }
 
     var dx = st.lastX - st.startX;
     var dt = Date.now() - st.startTs;
-    var curIdx = MODULE_ORDER.indexOf(window.jlActiveModule || 'jobs');
-    if (curIdx < 0) curIdx = 0;
+    var curIdx = st.curIdx;
 
-    var triggered = (Math.abs(dx) >= 52) || (Math.abs(dx) >= 32 && dt < 260);
+    var triggered = (Math.abs(dx) >= 50) || (Math.abs(dx) >= 30 && dt < 260);
     if (!triggered) {
-      resetDragTransform(true);
+      resetDragTransform(st.targets, true);
       return;
     }
 
     var nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
     if (nextIdx >= 0 && nextIdx < MODULE_ORDER.length && typeof window.jlSwitchModule === 'function') {
-      resetDragTransform(false);
+      resetDragTransform(st.targets, false);
       window.jlSwitchModule(MODULE_ORDER[nextIdx]);
     } else {
-      resetDragTransform(true);
+      resetDragTransform(st.targets, true);
     }
   }
 
   homeEl.addEventListener('touchend', finishSwipe, { passive: true });
   homeEl.addEventListener('touchcancel', function(){
+    var st = swipeState;
     swipeState = null;
-    resetDragTransform(true);
+    resetDragTransform(st ? st.targets : null, true);
   }, { passive: true });
 })();
 </script>
@@ -19815,10 +19847,11 @@ if ('serviceWorker' in navigator) {
       var sp = b.querySelector('.jl-ng-txt');
       if (sp) sp.textContent = 'Continue with Google';
     });
-    if (!errMsg || String(errMsg).toLowerCase() === 'cancelled') return;
-    console.warn('Native Google Sign-In error:', errMsg);
+    var txt = String(errMsg || '').trim();
+    if (!txt || txt.toLowerCase() === 'cancelled') return;
+    console.warn('Native Google Sign-In error:', txt);
     if (typeof window.toast === 'function') {
-      window.toast('❌ Google ലോഗിൻ പരാജയപ്പെട്ടു. ദയവായി വീണ്ടും ശ്രമിക്കുക.');
+      window.toast('❌ Google Sign-In failed: ' + txt.slice(0, 95));
     }
   };
 
@@ -19853,6 +19886,83 @@ if ('serviceWorker' in navigator) {
       }
     };
   }
+})();
+</script>
+
+
+<style id="jl-v4-app-polish-css">
+/* 1. Avoid double top gap only on v2.0 WebView that already applies native top padding */
+html.jl-app-v20 .header {
+  padding-top: 8px !important;
+}
+
+/* 2. Mobile bottom nav anchored cleanly at bottom:0 + generous bottom spacing for empty/short tabs */
+@media (max-width: 768px) {
+  .mobile-app-nav {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    border-radius: 20px 20px 0 0 !important;
+    padding: 7px 6px calc(8px + env(safe-area-inset-bottom)) !important;
+    background: #FFFFFF !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-top: 1px solid #E5E7EB !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.09) !important;
+  }
+  #homeView,
+  .main-wrap {
+    padding-bottom: calc(114px + env(safe-area-inset-bottom)) !important;
+  }
+  #splitFeed {
+    padding-bottom: 28px !important;
+  }
+  #splitFeed .empty-box {
+    margin-bottom: 36px !important;
+  }
+  .site-footer {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important;
+  }
+  .toast {
+    bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* 3. Smooth 60/120fps WebView scrolling & swipe without repaint jank */
+  #homeView {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  #jlSwHeroBody,
+  #splitFeed {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .jl-sw-bcard,
+  .tv-job-card,
+  .jl-fixed-top-shell,
+  .search-panel,
+  .card,
+  .modal-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .jl-fixed-top-shell,
+  .jl-loc-bar-outer {
+    transition: background .18s ease !important;
+  }
+}
+</style>
+<script id="jl-v4-app-polish-js">
+(function() {
+  try {
+    var ua = navigator.userAgent || '';
+    if (ua.indexOf('JoliLinkApp/2.0') !== -1) {
+      document.documentElement.classList.add('jl-app-v20');
+    }
+  } catch (e) {}
 })();
 </script>
 
