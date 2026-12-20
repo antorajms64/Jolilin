@@ -12965,6 +12965,17 @@ if ('serviceWorker' in navigator) {
   function showSystemNotification(title, body, opts) {
     opts = opts || {};
     try {
+      if (window.JoliAndroid && typeof window.JoliAndroid.showNotification === 'function') {
+        window.JoliAndroid.showNotification(
+          String(title || 'JoliLink'),
+          String(body || ''),
+          String(opts.convId || ''),
+          String(opts.notifId || opts.tag || '')
+        );
+        return;
+      }
+    } catch (e) {}
+    try {
       if (window.JoliAndroid && typeof window.JoliAndroid.vibrate === 'function') { window.JoliAndroid.vibrate(70); } else if (navigator.vibrate) { navigator.vibrate([140, 60, 140]); }
     } catch (e) {}
     playAlertTone();
@@ -20381,6 +20392,715 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
       }).catch(function(){});
     });
   }
+})();
+</script>
+
+
+<style id="jl-v43-chat-delete-notif-css">
+/* 1. Individual Message Delete Button */
+.msg-meta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.jl-msg-del-btn {
+  border: 0 !important;
+  background: transparent !important;
+  color: #94a3b8 !important;
+  padding: 2px 4px !important;
+  margin-left: 2px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  line-height: 1 !important;
+  transition: color .15s ease, background .15s ease !important;
+}
+.jl-msg-del-btn:hover,
+.jl-msg-del-btn:active {
+  color: #dc2626 !important;
+  background: rgba(220, 38, 38, 0.10) !important;
+}
+/* 2. Conversation Inbox Row Delete Button */
+.conv-item {
+  position: relative !important;
+  cursor: pointer !important;
+}
+.jl-conv-del-btn {
+  flex-shrink: 0 !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  border-radius: 10px !important;
+  border: 1px solid #fee2e2 !important;
+  background: #fff5f5 !important;
+  color: #dc2626 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin-left: 4px !important;
+  cursor: pointer !important;
+  z-index: 4 !important;
+  transition: background .15s ease, transform .15s ease !important;
+}
+.jl-conv-del-btn:hover,
+.jl-conv-del-btn:active {
+  background: #fee2e2 !important;
+  transform: scale(0.95) !important;
+}
+/* 3. Enable Notifications Banner inside Notifications Modal */
+.jl-notif-perm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+.jl-notif-perm-bar button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+</style>
+<script id="jl-v43-chat-delete-notif-js">
+(function() {
+  if (window.__jlV43ChatNotifLoaded) return;
+  window.__jlV43ChatNotifLoaded = true;
+
+  var DELETED_MSGS_KEY = 'jolilink_deleted_msgs_v1';
+  var DELETED_CONVS_KEY = 'jolilink_deleted_convs_v1';
+  var DISMISSED_NOTIFS_KEY = 'jolilink_dismissed_notifs_v1';
+
+  var TRASH_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+  function isEn() {
+    return typeof window.getJoliLang === 'function' && window.getJoliLang() === 'en';
+  }
+
+  function loadIdSet(key) {
+    try {
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (e) { return new Set(); }
+  }
+  function saveIdSet(key, setObj, maxSize) {
+    try {
+      var arr = Array.from(setObj);
+      if (arr.length > (maxSize || 500)) arr = arr.slice(arr.length - (maxSize || 500));
+      localStorage.setItem(key, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function loadDeletedConvsMap() {
+    try {
+      var obj = JSON.parse(localStorage.getItem(DELETED_CONVS_KEY) || '{}');
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveDeletedConvsMap(mapObj) {
+    try { localStorage.setItem(DELETED_CONVS_KEY, JSON.stringify(mapObj)); } catch (e) {}
+  }
+
+  var deletedMsgIds = loadIdSet(DELETED_MSGS_KEY);
+  var dismissedNotifIds = loadIdSet(DISMISSED_NOTIFS_KEY);
+  var deletedConvsMap = loadDeletedConvsMap();
+
+  function isMsgHiddenForMe(m) {
+    if (!m || !m.id) return true;
+    if (deletedMsgIds.has(m.id)) return true;
+    var cutTs = deletedConvsMap[m.convId];
+    if (cutTs && (Date.parse(m.createdAtIso || 0) || 0) <= cutTs) return true;
+    return false;
+  }
+
+  function isConvHiddenForMe(c) {
+    if (!c || !c.id) return true;
+    var cutTs = deletedConvsMap[c.id];
+    if (!cutTs) return false;
+    var lastTs = Date.parse(c.lastMessageAt || c.createdAtIso || 0) || 0;
+    return lastTs <= cutTs;
+  }
+
+  function pruneLocalDeletedAndDismissed() {
+    var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+    if (typeof chatMessages !== 'undefined' && Array.isArray(chatMessages)) {
+      var nextMsgs = chatMessages.filter(function(m) { return !isMsgHiddenForMe(m); });
+      if (nextMsgs.length !== chatMessages.length) {
+        chatMessages.length = 0;
+        nextMsgs.forEach(function(x) { chatMessages.push(x); });
+        if (typeof saveMessages === 'function') saveMessages();
+      }
+    }
+    if (typeof notificationsList !== 'undefined' && Array.isArray(notificationsList) && me10) {
+      var nextNotifs = notificationsList.filter(function(n) {
+        if (!n || !n.id) return false;
+        if (n.recipientPhone10 === me10 && (n.isRead || dismissedNotifIds.has(n.id))) return false;
+        return true;
+      });
+      if (nextNotifs.length !== notificationsList.length) {
+        notificationsList.length = 0;
+        nextNotifs.forEach(function(x) { notificationsList.push(x); });
+        if (typeof saveNotifications === 'function') saveNotifications();
+      }
+    }
+  }
+
+  /* =========================================================================
+     1. NOTIFICATIONS: ONCE VIEWED, NEVER SHOW AGAIN
+     ========================================================================= */
+  window.__jlOpenNotifSnapshot = [];
+
+  window.getMyNotifications = function() {
+    var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+    if (!me10 || typeof notificationsList === 'undefined' || !Array.isArray(notificationsList)) return [];
+    return notificationsList
+      .filter(function(n) {
+        return n && n.recipientPhone10 === me10 && !n.isRead && !dismissedNotifIds.has(n.id);
+      })
+      .sort(function(a, b) {
+        return (Date.parse(b.createdAtIso || 0) || 0) - (Date.parse(a.createdAtIso || 0) || 0);
+      });
+  };
+
+  function dismissNotificationIds(ids) {
+    if (!ids || !ids.length) return;
+    var idSet = new Set(ids);
+    ids.forEach(function(id) { dismissedNotifIds.add(id); });
+    saveIdSet(DISMISSED_NOTIFS_KEY, dismissedNotifIds, 600);
+
+    try {
+      if (window.JoliAndroid && typeof window.JoliAndroid.markNotifIdsSeen === 'function') {
+        window.JoliAndroid.markNotifIdsSeen(JSON.stringify(ids));
+      }
+    } catch (e) {}
+
+    if (typeof notificationsList !== 'undefined' && Array.isArray(notificationsList)) {
+      var remaining = notificationsList.filter(function(n) { return !idSet.has(n.id); });
+      notificationsList.length = 0;
+      remaining.forEach(function(x) { notificationsList.push(x); });
+      if (typeof saveNotifications === 'function') saveNotifications();
+    }
+
+    if (typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
+      ids.forEach(function(id) {
+        try {
+          sbClient.from('notifications').delete().eq('id', id).catch(function() {
+            try { sbClient.from('notifications').update({ is_read: true }).eq('id', id).catch(function() {}); } catch (e2) {}
+          });
+        } catch (e) {}
+      });
+    }
+  }
+
+  var origUpdateAllBadges = window.updateAllBadges;
+  window.updateAllBadges = function() {
+    if (typeof origUpdateAllBadges === 'function') origUpdateAllBadges.apply(this, arguments);
+    var modal = document.getElementById('notificationsModal');
+    var modalOpen = Boolean(modal && modal.classList.contains('show'));
+    var reqTypes = new Set(['chat_request', 'phone_request', 'phone_accepted', 'phone_rejected', 'phone_revoked']);
+    var displayList = modalOpen ? (window.__jlOpenNotifSnapshot || []) : window.getMyNotifications();
+
+    var allTab = document.getElementById('notifAllTabNum');
+    var reqTab = document.getElementById('notifReqTabNum');
+    if (allTab) allTab.textContent = String(displayList.length);
+    if (reqTab) reqTab.textContent = String(displayList.filter(function(n) { return reqTypes.has(n.type); }).length);
+  };
+
+  window.jlRequestBrowserNotifPermission = function() {
+    try {
+      if (window.JoliAndroid && typeof window.JoliAndroid.requestNotificationPermission === 'function') {
+        window.JoliAndroid.requestNotificationPermission();
+        return;
+      }
+    } catch (e) {}
+    if (!('Notification' in window)) {
+      if (typeof toast === 'function') toast(isEn() ? 'Notifications not supported in this browser' : 'ഈ ബ്രൗസറിൽ നോട്ടിഫിക്കേഷൻ സപ്പോർട്ട് ഇല്ല');
+      return;
+    }
+    Notification.requestPermission().then(function(perm) {
+      if (perm === 'granted') {
+        if (typeof toast === 'function') toast(isEn() ? 'Notifications enabled!' : 'നോട്ടിഫിക്കേഷൻ ഓൺ ചെയ്തു!');
+      } else {
+        if (typeof toast === 'function') toast(isEn() ? 'Notification permission denied' : 'നോട്ടിഫിക്കേഷൻ അനുമതി നിരസിച്ചു');
+      }
+      if (typeof renderNotificationsContent === 'function') renderNotificationsContent();
+    }).catch(function() {});
+  };
+
+  var origOpenNotif = window.openNotificationsModal;
+  window.openNotificationsModal = function(tab) {
+    if (typeof currentUser === 'undefined' || !currentUser) {
+      if (typeof origOpenNotif === 'function') return origOpenNotif.apply(this, arguments);
+      return;
+    }
+    pruneLocalDeletedAndDismissed();
+    var freshUnread = window.getMyNotifications().slice();
+    window.__jlOpenNotifSnapshot = freshUnread;
+
+    if (freshUnread.length) {
+      dismissNotificationIds(freshUnread.map(function(n) { return n.id; }));
+    }
+
+    if (typeof origOpenNotif === 'function') {
+      origOpenNotif.call(this, tab || 'all');
+    }
+    window.renderNotificationsContent();
+    window.updateAllBadges();
+  };
+
+  var origCloseNotif = window.closeNotificationsModal;
+  window.closeNotificationsModal = function() {
+    window.__jlOpenNotifSnapshot = [];
+    if (typeof origCloseNotif === 'function') origCloseNotif.apply(this, arguments);
+    window.updateAllBadges();
+  };
+
+  window.markAllNotificationsRead = async function() {
+    var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+    var allIds = (window.__jlOpenNotifSnapshot || []).map(function(n) { return n.id; })
+      .concat(window.getMyNotifications().map(function(n) { return n.id; }));
+    window.__jlOpenNotifSnapshot = [];
+    dismissNotificationIds(allIds);
+    if (me10 && typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
+      try { await sbClient.from('notifications').delete().eq('recipient_phone10', me10); } catch (e) {}
+    }
+    window.updateAllBadges();
+    window.renderNotificationsContent();
+    if (typeof toast === 'function') toast(isEn() ? 'All notifications cleared' : 'എല്ലാ നോട്ടിഫിക്കേഷനുകളും ക്ലിയർ ചെയ്തു');
+  };
+
+  window.openNotificationTarget = function(notifId, convId) {
+    window.__jlOpenNotifSnapshot = (window.__jlOpenNotifSnapshot || []).filter(function(x) { return x.id !== notifId; });
+    dismissNotificationIds([notifId]);
+    window.updateAllBadges();
+    window.closeNotificationsModal();
+    if (convId && typeof openChatInbox === 'function') openChatInbox(convId);
+  };
+
+  window.renderNotificationsContent = function() {
+    window.updateAllBadges();
+    var box = document.getElementById('notificationsContent');
+    if (!box) return;
+
+    var permBanner = '';
+    if ('Notification' in window && Notification.permission === 'default' && !window.JoliAndroid) {
+      permBanner =
+        '<div class="jl-notif-perm-bar">' +
+          '<span>' + (isEn() ? '🔔 Turn on message alerts for this device' : '🔔 പുതിയ മെസ്സേജ് അലേർട്ട് ലഭിക്കാൻ നോട്ടിഫിക്കേഷൻ ഓൺ ചെയ്യുക') + '</span>' +
+          '<button type="button" onclick="jlRequestBrowserNotifPermission()">' + (isEn() ? 'Enable' : 'ഓൺ ചെയ്യുക') + '</button>' +
+        '</div>';
+    }
+
+    var reqTypes = new Set(['chat_request', 'phone_request', 'phone_accepted', 'phone_rejected', 'phone_revoked']);
+    var modal = document.getElementById('notificationsModal');
+    var modalOpen = Boolean(modal && modal.classList.contains('show'));
+    var list = modalOpen ? (window.__jlOpenNotifSnapshot || []).slice() : window.getMyNotifications();
+
+    if (typeof currentNotifTab !== 'undefined' && currentNotifTab === 'requests') {
+      list = list.filter(function(n) { return reqTypes.has(n.type); });
+    }
+
+    if (!list.length) {
+      box.innerHTML = permBanner + '<div class="my-ads-empty"><p>' + (isEn() ? 'No new notifications.' : 'പുതിയ നോട്ടിഫിക്കേഷനുകൾ ഒന്നുമില്ല.') + '</p></div>';
+      return;
+    }
+
+    var iconMap = {
+      new_message: '💬',
+      chat_request: '📩',
+      phone_request: '📞',
+      phone_accepted: '✅',
+      phone_rejected: '❌',
+      phone_revoked: '🔒'
+    };
+
+    box.innerHTML = permBanner + '<div class="req-list">' + list.map(function(n) {
+      var ico = iconMap[n.type] || '🔔';
+      var inlineActions = '';
+      if (n.type === 'phone_request' && n.refId && typeof phoneRequests !== 'undefined') {
+        var pr = phoneRequests.find(function(r) { return r.id === n.refId; });
+        if (pr && pr.status === 'pending') {
+          inlineActions =
+            '<div class="req-actions">' +
+              '<button type="button" class="btn btn-employer btn-sm" onclick="respondPhoneRequest('' + escapeHtml(pr.id) + '', 'accepted')">✅ Accept</button>' +
+              '<button type="button" class="btn btn-danger-soft btn-sm" onclick="respondPhoneRequest('' + escapeHtml(pr.id) + '', 'rejected')">✕ Reject</button>' +
+            '</div>';
+        }
+      } else if (n.type === 'chat_request' && n.convId && typeof conversations !== 'undefined') {
+        var cv = conversations.find(function(c) { return c.id === n.convId; });
+        if (cv && cv.chatStatus === 'pending_request') {
+          inlineActions =
+            '<div class="req-actions">' +
+              '<button type="button" class="btn btn-employer btn-sm" onclick="respondChatRequest('' + escapeHtml(cv.id) + '', 'active')">✅ Accept Chat</button>' +
+              '<button type="button" class="btn btn-danger-soft btn-sm" onclick="respondChatRequest('' + escapeHtml(cv.id) + '', 'rejected')">✕ Reject</button>' +
+            '</div>';
+        }
+      }
+      if (!inlineActions && n.convId) {
+        inlineActions = '<button type="button" class="btn btn-ghost btn-sm" style="width:100%" onclick="openNotificationTarget('' + escapeHtml(n.id) + '', '' + escapeHtml(n.convId) + '')">💬 ' + (isEn() ? 'Open Conversation' : 'സംഭാഷണം തുറക്കുക') + '</button>';
+      }
+      return (
+        '<div class="req-card unread">' +
+          '<div class="ad-status-row">' +
+            '<span class="status-pill expired">' + ico + ' ' + escapeHtml(n.title) + '</span>' +
+            '<span class="ad-time">🕒 ' + escapeHtml(formatAdTime(n.createdAtIso)) + '</span>' +
+          '</div>' +
+          '<div class="req-sub">' + escapeHtml(n.body) + '</div>' +
+          inlineActions +
+        '</div>'
+      );
+    }).join('') + '</div>';
+  };
+
+  ['respondPhoneRequest', 'respondChatRequest'].forEach(function(fnName) {
+    var origFn = window[fnName];
+    if (typeof origFn === 'function') {
+      window[fnName] = async function(targetId) {
+        var res = await origFn.apply(this, arguments);
+        window.__jlOpenNotifSnapshot = (window.__jlOpenNotifSnapshot || []).filter(function(n) {
+          return n.refId !== targetId && n.convId !== targetId;
+        });
+        if (document.getElementById('notificationsModal')?.classList.contains('show')) {
+          window.renderNotificationsContent();
+        }
+        return res;
+      };
+    }
+  });
+
+  /* Direct handler when tapping an Android notification while app is already open */
+  window.jlOpenFromNotification = function(convId) {
+    try {
+      if (convId && typeof openChatInbox === 'function') {
+        openChatInbox(convId);
+      } else if (typeof openNotificationsModal === 'function') {
+        openNotificationsModal('all');
+      }
+    } catch (e) {}
+  };
+
+  /* =========================================================================
+     2. DELETE INDIVIDUAL MESSAGE + DELETE CONVERSATION + CLEAR CHAT
+     ========================================================================= */
+  var origGetMyConvs = window.getMyConversations;
+  if (typeof origGetMyConvs === 'function') {
+    window.getMyConversations = function() {
+      return origGetMyConvs.apply(this, arguments).filter(function(c) {
+        return !isConvHiddenForMe(c);
+      });
+    };
+  }
+
+  window.deleteChatMessage = async function(msgId, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (!msgId || typeof currentUser === 'undefined' || !currentUser) return;
+    var ok = window.confirm(isEn() ? 'Delete this message?' : 'ഈ മെസ്സേജ് ഡിലീറ്റ് ചെയ്യണോ?');
+    if (!ok) return;
+
+    var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+    var msgObj = (typeof chatMessages !== 'undefined') ? chatMessages.find(function(m) { return m.id === msgId; }) : null;
+    var convId = msgObj ? msgObj.convId : (typeof activeConvId !== 'undefined' ? activeConvId : '');
+    var isMine = msgObj && msgObj.senderPhone10 === me10;
+
+    deletedMsgIds.add(msgId);
+    saveIdSet(DELETED_MSGS_KEY, deletedMsgIds, 800);
+
+    if (typeof chatMessages !== 'undefined' && Array.isArray(chatMessages)) {
+      var remaining = chatMessages.filter(function(m) { return m.id !== msgId; });
+      chatMessages.length = 0;
+      remaining.forEach(function(x) { chatMessages.push(x); });
+      if (typeof saveMessages === 'function') saveMessages();
+    }
+
+    if (convId && typeof conversations !== 'undefined') {
+      var conv = conversations.find(function(c) { return c.id === convId; });
+      if (conv) {
+        var convMsgs = (chatMessages || [])
+          .filter(function(m) { return m.convId === convId && !isMsgHiddenForMe(m); })
+          .sort(function(a, b) { return (Date.parse(a.createdAtIso || 0) || 0) - (Date.parse(b.createdAtIso || 0) || 0); });
+        var lastM = convMsgs.length ? convMsgs[convMsgs.length - 1] : null;
+        conv.lastMessageText = lastM ? (lastM.text.length > 52 ? lastM.text.slice(0, 52) + '…' : lastM.text) : (isEn() ? 'No messages' : 'മെസ്സേജുകൾ ഒന്നുമില്ല');
+        if (typeof saveConversations === 'function') saveConversations();
+        if (isMine && typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
+          try { await sbClient.from('conversations').update({ last_message_text: conv.lastMessageText }).eq('id', convId); } catch (e) {}
+        }
+      }
+    }
+
+    if (isMine && typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
+      try { await sbClient.from('messages').delete().eq('id', msgId); } catch (e) {}
+      try { await sbClient.from('notifications').delete().eq('ref_id', msgId); } catch (e) {}
+    }
+
+    var rowEl = document.querySelector('#chatMessagesScroll .msg-row[data-msg-id="' + msgId.replace(/"/g, '') + '"]');
+    if (rowEl && rowEl.parentNode) rowEl.parentNode.removeChild(rowEl);
+    if (typeof renderConversationsList === 'function') renderConversationsList();
+    window.updateAllBadges();
+    if (typeof toast === 'function') toast(isEn() ? 'Message deleted' : 'മെസ്സേജ് ഡിലീറ്റ് ചെയ്തു');
+  };
+
+  window.clearChatMessages = async function(convId) {
+    if (!convId || typeof currentUser === 'undefined' || !currentUser) return;
+    var ok = window.confirm(isEn() ? 'Clear all messages in this chat?' : 'ഈ ചാറ്റിലെ എല്ലാ മെസ്സേജുകളും ക്ലിയർ ചെയ്യണോ?');
+    if (!ok) return;
+
+    var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+    if (typeof chatMessages !== 'undefined' && Array.isArray(chatMessages)) {
+      chatMessages.filter(function(m) { return m.convId === convId; }).forEach(function(m) {
+        if (m && m.id) deletedMsgIds.add(m.id);
+      });
+      saveIdSet(DELETED_MSGS_KEY, deletedMsgIds, 800);
+      var kept = chatMessages.filter(function(m) { return m.convId !== convId; });
+      chatMessages.length = 0;
+      kept.forEach(function(x) { chatMessages.push(x); });
+      if (typeof saveMessages === 'function') saveMessages();
+    }
+
+    if (typeof conversations !== 'undefined') {
+      var conv = conversations.find(function(c) { return c.id === convId; });
+      if (conv) {
+        conv.lastMessageText = isEn() ? 'Chat cleared' : 'മെസ്സേജുകൾ ക്ലിയർ ചെയ്തു';
+        if (typeof saveConversations === 'function') saveConversations();
+      }
+    }
+
+    if (typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient && me10) {
+      try { await sbClient.from('messages').delete().eq('conv_id', convId).eq('sender_phone10', me10); } catch (e) {}
+      try { await sbClient.from('notifications').delete().eq('conv_id', convId).eq('recipient_phone10', me10); } catch (e) {}
+    }
+
+    if (typeof renderActiveChatPane === 'function') renderActiveChatPane();
+    if (typeof renderConversationsList === 'function') renderConversationsList();
+    window.updateAllBadges();
+    if (typeof toast === 'function') toast(isEn() ? 'Messages cleared' : 'മെസ്സേജുകൾ ക്ലിയർ ചെയ്തു');
+  };
+
+  window.deleteChatConversation = async function(convId, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (!convId || typeof currentUser === 'undefined' || !currentUser) return;
+    var ok = window.confirm(isEn() ? 'Delete this conversation and its messages?' : 'ഈ ചാറ്റും അതിലെ മെസ്സേജുകളും ഡിലീറ്റ് ചെയ്യണോ?');
+    if (!ok) return;
+
+    var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+    deletedConvsMap[convId] = Date.now();
+    saveDeletedConvsMap(deletedConvsMap);
+
+    var hadPeerMessages = false;
+    if (typeof chatMessages !== 'undefined' && Array.isArray(chatMessages)) {
+      chatMessages.filter(function(m) { return m.convId === convId; }).forEach(function(m) {
+        if (m && m.id) deletedMsgIds.add(m.id);
+        if (m && m.senderPhone10 && m.senderPhone10 !== me10) hadPeerMessages = true;
+      });
+      saveIdSet(DELETED_MSGS_KEY, deletedMsgIds, 800);
+      var keptMsgs = chatMessages.filter(function(m) { return m.convId !== convId; });
+      chatMessages.length = 0;
+      keptMsgs.forEach(function(x) { chatMessages.push(x); });
+      if (typeof saveMessages === 'function') saveMessages();
+    }
+
+    if (typeof conversations !== 'undefined' && Array.isArray(conversations)) {
+      var keptConvs = conversations.filter(function(c) { return c.id !== convId; });
+      conversations.length = 0;
+      keptConvs.forEach(function(x) { conversations.push(x); });
+      if (typeof saveConversations === 'function') saveConversations();
+    }
+
+    var convNotifIds = (typeof notificationsList !== 'undefined' ? notificationsList : [])
+      .filter(function(n) { return n.convId === convId && n.recipientPhone10 === me10; })
+      .map(function(n) { return n.id; });
+    if (convNotifIds.length) dismissNotificationIds(convNotifIds);
+
+    if (typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient && me10) {
+      try { await sbClient.from('messages').delete().eq('conv_id', convId).eq('sender_phone10', me10); } catch (e) {}
+      try { await sbClient.from('notifications').delete().eq('conv_id', convId).eq('recipient_phone10', me10); } catch (e) {}
+      if (!hadPeerMessages) {
+        try { await sbClient.from('conversations').delete().eq('id', convId); } catch (e) {}
+      }
+    }
+
+    if (typeof activeConvId !== 'undefined' && activeConvId === convId && typeof backToInboxList === 'function') {
+      backToInboxList();
+    } else if (typeof renderConversationsList === 'function') {
+      renderConversationsList();
+    }
+    window.updateAllBadges();
+    if (typeof toast === 'function') toast(isEn() ? 'Chat deleted' : 'ചാറ്റ് ഡിലീറ്റ് ചെയ്തു');
+  };
+
+  var origRenderConvs = window.renderConversationsList;
+  if (typeof origRenderConvs === 'function') {
+    window.renderConversationsList = function() {
+      var res = origRenderConvs.apply(this, arguments);
+      var box = document.getElementById('convList');
+      if (!box) return res;
+      box.querySelectorAll('.conv-item').forEach(function(item) {
+        if (item.querySelector('.jl-conv-del-btn')) return;
+        var oc = item.getAttribute('onclick') || '';
+        var m = oc.match(/selectConversation\('([^']+)'\)/);
+        if (!m) return;
+        var cid = m[1];
+        var div = document.createElement('div');
+        div.className = item.className;
+        div.setAttribute('role', 'button');
+        div.setAttribute('tabindex', '0');
+        div.setAttribute('onclick', oc);
+        div.innerHTML = item.innerHTML;
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'jl-conv-del-btn';
+        delBtn.setAttribute('aria-label', isEn() ? 'Delete chat' : 'ചാറ്റ് ഡിലീറ്റ് ചെയ്യുക');
+        delBtn.setAttribute('title', isEn() ? 'Delete chat' : 'ചാറ്റ് ഡിലീറ്റ് ചെയ്യുക');
+        delBtn.innerHTML = TRASH_SVG;
+        delBtn.addEventListener('click', function(ev) {
+          window.deleteChatConversation(cid, ev);
+        });
+        div.appendChild(delBtn);
+        if (item.parentNode) item.parentNode.replaceChild(div, item);
+      });
+      return res;
+    };
+  }
+
+  function enhanceChatMessagesAndMenu() {
+    if (typeof activeConvId === 'undefined' || !activeConvId) return;
+    var scrollBox = document.getElementById('chatMessagesScroll');
+    if (scrollBox && typeof chatMessages !== 'undefined') {
+      var msgs = chatMessages
+        .filter(function(m) { return m.convId === activeConvId && !isMsgHiddenForMe(m); })
+        .sort(function(a, b) { return (Date.parse(a.createdAtIso || 0) || 0) - (Date.parse(b.createdAtIso || 0) || 0); });
+      var rows = scrollBox.querySelectorAll('.msg-row');
+      rows.forEach(function(row, idx) {
+        var m = msgs[idx];
+        if (!m || m.type === 'system') return;
+        row.setAttribute('data-msg-id', m.id);
+        var meta = row.querySelector('.msg-meta');
+        if (meta && !meta.querySelector('.jl-msg-del-btn')) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'jl-msg-del-btn';
+          b.setAttribute('aria-label', isEn() ? 'Delete message' : 'മെസ്സേജ് ഡിലീറ്റ് ചെയ്യുക');
+          b.setAttribute('title', isEn() ? 'Delete message' : 'മെസ്സേജ് ഡിലീറ്റ് ചെയ്യുക');
+          b.innerHTML = TRASH_SVG;
+          b.addEventListener('click', function(ev) {
+            window.deleteChatMessage(m.id, ev);
+          });
+          meta.appendChild(b);
+        }
+      });
+    }
+
+    var menu = document.getElementById('chatMoreMenu');
+    if (menu && !menu.querySelector('.jl-menu-del-chat')) {
+      var cid = activeConvId;
+      var clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'chat-more-item jl-menu-clear-chat';
+      clearBtn.textContent = isEn() ? '🧹 Clear Messages' : '🧹 മെസ്സേജുകൾ ക്ലിയർ ചെയ്യുക';
+      clearBtn.onclick = function() {
+        if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
+        window.clearChatMessages(cid);
+      };
+
+      var delChatBtn = document.createElement('button');
+      delChatBtn.type = 'button';
+      delChatBtn.className = 'chat-more-item danger jl-menu-del-chat';
+      delChatBtn.textContent = isEn() ? '🗑️ Delete Chat' : '🗑️ ചാറ്റ് ഡിലീറ്റ് ചെയ്യുക';
+      delChatBtn.onclick = function() {
+        if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
+        window.deleteChatConversation(cid);
+      };
+
+      menu.insertBefore(delChatBtn, menu.firstChild);
+      menu.insertBefore(clearBtn, menu.firstChild);
+    }
+  }
+
+  var origRenderPane = window.renderActiveChatPane;
+  if (typeof origRenderPane === 'function') {
+    window.renderActiveChatPane = function() {
+      pruneLocalDeletedAndDismissed();
+      var res = origRenderPane.apply(this, arguments);
+      enhanceChatMessagesAndMenu();
+      return res;
+    };
+  }
+
+  var origSendMsg = window.sendChatMessage;
+  if (typeof origSendMsg === 'function') {
+    window.sendChatMessage = async function() {
+      var res = await origSendMsg.apply(this, arguments);
+      enhanceChatMessagesAndMenu();
+      return res;
+    };
+  }
+
+  /* =========================================================================
+     3. CLOUD SYNC CLEANUP + NATIVE ANDROID WORKMANAGER SESSION SYNC
+     ========================================================================= */
+  var origSyncPriv = window.syncPrivateMessagingFromCloud;
+  if (typeof origSyncPriv === 'function') {
+    window.syncPrivateMessagingFromCloud = async function() {
+      var res = await origSyncPriv.apply(this, arguments);
+      pruneLocalDeletedAndDismissed();
+      window.updateAllBadges();
+      return res;
+    };
+  }
+
+  function syncNativeBridgeSession() {
+    try {
+      var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
+      var tok = '';
+      try {
+        tok = sessionStorage.getItem('jolilink_auth_token_v1') || localStorage.getItem('jolilink_auth_token_v1') || '';
+      } catch (e1) {}
+      if (window.JoliAndroid) {
+        if (typeof window.JoliAndroid.setUserSession === 'function') {
+          window.JoliAndroid.setUserSession(me10 || '', tok || '');
+        } else if (typeof window.JoliAndroid.setUserId === 'function') {
+          window.JoliAndroid.setUserId(me10 || '');
+        }
+      }
+    } catch (e) {}
+  }
+
+  var origApplyAuth = window.applyAuthView;
+  if (typeof origApplyAuth === 'function') {
+    window.applyAuthView = async function() {
+      var r = await origApplyAuth.apply(this, arguments);
+      pruneLocalDeletedAndDismissed();
+      syncNativeBridgeSession();
+      window.updateAllBadges();
+      return r;
+    };
+  }
+
+  setInterval(function() {
+    if (typeof currentUser !== 'undefined' && currentUser && typeof cloudReady !== 'undefined' && cloudReady && typeof window.syncPrivateMessagingFromCloud === 'function') {
+      window.syncPrivateMessagingFromCloud(true);
+    }
+  }, 30000);
+
+  pruneLocalDeletedAndDismissed();
+  syncNativeBridgeSession();
+  if (typeof window.updateAllBadges === 'function') window.updateAllBadges();
 })();
 </script>
 
