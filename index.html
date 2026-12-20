@@ -2287,6 +2287,33 @@ body.jl-mod-electronics{
   </div>
 </div>
 
+<!-- OLX-Style Mark as Sold / Delete Reason Modal -->
+<div class="modal" id="jlAdDeleteReasonModal" role="dialog" aria-modal="true" aria-labelledby="jlDelReasonHeading">
+  <div class="modal-card compact jl-del-reason-card">
+    <div class="jl-del-reason-top">
+      <button type="button" class="jl-del-back-btn" aria-label="തിരികെ" onclick="jlCloseAdDeleteSurvey()">←</button>
+      <h2 id="jlDelReasonHeading">പരസ്യം ഡിലീറ്റ് ചെയ്യുക</h2>
+      <button type="button" class="close-btn" aria-label="അടയ്ക്കുക" onclick="jlCloseAdDeleteSurvey()">✕</button>
+    </div>
+    <div id="jlAdDeleteReasonBody" class="jl-del-reason-body"></div>
+  </div>
+</div>
+
+<!-- Premium Native-App Style Direct Question Dialog (Replaces Ugly Browser Popups) -->
+<div class="modal" id="jlConfirmDialogModal" role="alertdialog" aria-modal="true" aria-labelledby="jlConfirmQuestion">
+  <div class="jl-confirm-card">
+    <div class="jl-confirm-ico" id="jlConfirmIco" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+    </div>
+    <h3 class="jl-confirm-question" id="jlConfirmQuestion"></h3>
+    <p class="jl-confirm-subtext" id="jlConfirmSubtext" style="display:none"></p>
+    <div class="jl-confirm-actions">
+      <button type="button" class="jl-confirm-btn cancel" id="jlConfirmCancelBtn">റദ്ദാക്കുക</button>
+      <button type="button" class="jl-confirm-btn ok" id="jlConfirmOkBtn">ഡിലീറ്റ് ചെയ്യുക</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -5434,7 +5461,8 @@ async function deleteMyAdDirect(adId) {
   const confirmMsg = isEn
     ? (`Permanently delete this ad?${titleTxt ? '\n\n' + titleTxt : ''}`)
     : (`ഈ പരസ്യം സ്ഥിരമായി ഡിലീറ്റ് ചെയ്യണോ?${titleTxt ? '\n\n' + titleTxt : ''}`);
-  if (!window.confirm(confirmMsg)) return;
+  const okDel = await window.jlConfirm({ message: isEn ? 'Permanently delete this ad?' : 'ഈ പരസ്യം സ്ഥിരമായി ഡിലീറ്റ് ചെയ്യണോ?', subtext: titleTxt, confirmText: isEn ? 'Delete' : 'ഡിലീറ്റ് ചെയ്യുക', cancelText: isEn ? 'Cancel' : 'റദ്ദാക്കുക', danger: true });
+  if (!okDel) return;
 
   if (cloudReady && sbClient) {
     const { error } = await sbClient.from('ads').delete().eq('id', adId);
@@ -6921,7 +6949,9 @@ function toast(msg) {
       else clean = clean;
     } else if (clean.includes('മലയാള')) clean = 'Language: Malayalam';
     else if (clean.includes('English')) clean = 'Language: English';
+    else if ((clean.includes('മെസ്സേജ്') || clean.includes('ചാറ്റ്')) && clean.includes('ഡിലീറ്റ്')) clean = 'Your message deleted';
     else if (clean.includes('ഡിലീറ്റ്')) clean = 'Ad deleted';
+    else if (clean.includes('വീണ്ടും') || clean.includes('ആക്ടീവ്')) clean = 'Ad republished';
     else if (clean.includes('പോസ്റ്റ്') || clean.includes('ചേർത്തു')) clean = 'Ad published';
     else if (clean.includes('ലോഗിൻ') || clean.includes('സ്വാഗതം')) clean = 'Logged in';
     else if (clean.includes('ലോഗൗട്ട്')) clean = 'Logged out';
@@ -8183,7 +8213,7 @@ setInterval(() => {
   }
 
   window.jlAdminResetDistrictSearches = async function() {
-    if (!confirm('Reset all district search counters?')) return;
+    if (!(await window.jlConfirm({ message: 'Reset all district search counters?', confirmText: 'Reset', cancelText: 'Cancel', danger: true }))) return;
     const emptyStats = { counts: {}, recent: [] };
     ADMIN_STATE.districtSearches = emptyStats;
     saveLocalSearchStats(emptyStats);
@@ -9396,7 +9426,7 @@ setInterval(() => {
   };
 
   window.jlAdminDeleteUser = async function(phone10, name) {
-    if (!confirm(`Confirm permanent deletion of account ${name || phone10}?`)) return;
+    if (!(await window.jlConfirm({ message: `Permanently delete account ${name || phone10}?`, confirmText: 'Delete', cancelText: 'Cancel', danger: true }))) return;
     try {
       await apiPost('/api/admin/users/delete', { phone10 }, true);
     } catch (err) {
@@ -9442,7 +9472,7 @@ setInterval(() => {
   };
 
   window.jlAdminRemoveAdPhoto = async function(adId) {
-    if (!confirm('Remove only the photo from this advertisement?')) return;
+    if (!(await window.jlConfirm({ message: 'Remove only the photo from this advertisement?', confirmText: 'Remove', cancelText: 'Cancel', danger: true }))) return;
     try {
       await apiPost('/api/admin/ads/remove-photo', { adId }, true);
     } catch (err) {
@@ -9467,7 +9497,7 @@ setInterval(() => {
   };
 
   window.jlAdminDeleteAd = async function(adId) {
-    if (!confirm('Remove this advertisement permanently?')) return;
+    if (!(await window.jlConfirm({ message: 'Remove this advertisement permanently?', confirmText: 'Delete', cancelText: 'Cancel', danger: true }))) return;
     try {
       await apiPost('/api/admin/ads/delete', { adId }, true);
     } catch (err) {
@@ -9827,9 +9857,9 @@ setInterval(() => {
       heroSekSub: 'രജിസ്റ്റർ ചെയ്യുക',
       navHome: 'ഹോം',
       navSearch: 'തിരയുക',
-      navPost: 'Ad ഇടുക',
+      navPost: 'പരസ്യം ഇടുക',
       navChat: 'ചാറ്റ്',
-      navMyAd: 'My Ad',
+      navMyAd: 'എന്റെ പരസ്യം',
       colEmpHead: 'ജോലിക്കാരെ ആവശ്യമുള്ളവർ',
       colSekHead: 'ജോലി ആവശ്യമുള്ളവർ',
       colEmpty: 'Ads ഇല്ല',
@@ -10445,6 +10475,8 @@ setInterval(() => {
     'formModal',
     'jobDetailsModal',
     'deleteModal',
+    'jlAdDeleteReasonModal',
+    'jlConfirmDialogModal',
     'jlAdminEditAdModal',
     'jlAdminEditUserModal'
   ];
@@ -11630,8 +11662,8 @@ setInterval(() => {
       if (window.tvActiveRoleTab !== bestRole){
         window.tvActiveRoleTab = bestRole;
       }
-      syncTvRoleTabButtons();
     }
+    syncTvRoleTabButtons();
 
     const empBadge = document.getElementById('tvTabEmployerBadge');
     const seekBadge = document.getElementById('tvTabSeekerBadge');
@@ -20824,7 +20856,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
   window.deleteChatMessage = async function(msgId, ev) {
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
     if (!msgId || typeof currentUser === 'undefined' || !currentUser) return;
-    var ok = window.confirm(isEn() ? 'Delete this message?' : 'ഈ മെസ്സേജ് ഡിലീറ്റ് ചെയ്യണോ?');
+    var ok = await window.jlConfirm({ message: isEn() ? 'Delete this message?' : 'ഈ മെസ്സേജ് ഡിലീറ്റ് ചെയ്യണോ?', confirmText: isEn() ? 'Delete' : 'ഡിലീറ്റ്', cancelText: isEn() ? 'Cancel' : 'റദ്ദാക്കുക', danger: true });
     if (!ok) return;
 
     var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
@@ -20871,7 +20903,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   window.clearChatMessages = async function(convId) {
     if (!convId || typeof currentUser === 'undefined' || !currentUser) return;
-    var ok = window.confirm(isEn() ? 'Clear all messages in this chat?' : 'ഈ ചാറ്റിലെ എല്ലാ മെസ്സേജുകളും ക്ലിയർ ചെയ്യണോ?');
+    var ok = await window.jlConfirm({ message: isEn() ? 'Clear all messages in this chat?' : 'ഈ ചാറ്റിലെ എല്ലാ മെസ്സേജുകളും ക്ലിയർ ചെയ്യണോ?', confirmText: isEn() ? 'Clear' : 'ക്ലിയർ ചെയ്യുക', cancelText: isEn() ? 'Cancel' : 'റദ്ദാക്കുക', danger: true });
     if (!ok) return;
 
     var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
@@ -20908,7 +20940,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
   window.deleteChatConversation = async function(convId, ev) {
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
     if (!convId || typeof currentUser === 'undefined' || !currentUser) return;
-    var ok = window.confirm(isEn() ? 'Delete this conversation and its messages?' : 'ഈ ചാറ്റും അതിലെ മെസ്സേജുകളും ഡിലീറ്റ് ചെയ്യണോ?');
+    var ok = await window.jlConfirm({ message: isEn() ? 'Delete this chat and its messages?' : 'ഈ ചാറ്റും അതിലെ മെസ്സേജുകളും ഡിലീറ്റ് ചെയ്യണോ?', confirmText: isEn() ? 'Delete' : 'ഡിലീറ്റ് ചെയ്യുക', cancelText: isEn() ? 'Cancel' : 'റദ്ദാക്കുക', danger: true });
     if (!ok) return;
 
     var me10 = (typeof getMyPhone10 === 'function') ? getMyPhone10() : '';
@@ -20954,7 +20986,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
       renderConversationsList();
     }
     window.updateAllBadges();
-    if (typeof toast === 'function') toast(isEn() ? 'Chat deleted' : 'ചാറ്റ് ഡിലീറ്റ് ചെയ്തു');
+    if (typeof toast === 'function') toast('Your message deleted');
   };
 
   var origRenderConvs = window.renderConversationsList;
@@ -20992,56 +21024,9 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
   }
 
   function enhanceChatMessagesAndMenu() {
-    if (typeof activeConvId === 'undefined' || !activeConvId) return;
-    var scrollBox = document.getElementById('chatMessagesScroll');
-    if (scrollBox && typeof chatMessages !== 'undefined') {
-      var msgs = chatMessages
-        .filter(function(m) { return m.convId === activeConvId && !isMsgHiddenForMe(m); })
-        .sort(function(a, b) { return (Date.parse(a.createdAtIso || 0) || 0) - (Date.parse(b.createdAtIso || 0) || 0); });
-      var rows = scrollBox.querySelectorAll('.msg-row');
-      rows.forEach(function(row, idx) {
-        var m = msgs[idx];
-        if (!m || m.type === 'system') return;
-        row.setAttribute('data-msg-id', m.id);
-        var meta = row.querySelector('.msg-meta');
-        if (meta && !meta.querySelector('.jl-msg-del-btn')) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'jl-msg-del-btn';
-          b.setAttribute('aria-label', isEn() ? 'Delete message' : 'മെസ്സേജ് ഡിലീറ്റ് ചെയ്യുക');
-          b.setAttribute('title', isEn() ? 'Delete message' : 'മെസ്സേജ് ഡിലീറ്റ് ചെയ്യുക');
-          b.innerHTML = TRASH_SVG;
-          b.addEventListener('click', function(ev) {
-            window.deleteChatMessage(m.id, ev);
-          });
-          meta.appendChild(b);
-        }
-      });
-    }
-
-    var menu = document.getElementById('chatMoreMenu');
-    if (menu && !menu.querySelector('.jl-menu-del-chat')) {
-      var cid = activeConvId;
-      var clearBtn = document.createElement('button');
-      clearBtn.type = 'button';
-      clearBtn.className = 'chat-more-item jl-menu-clear-chat';
-      clearBtn.textContent = isEn() ? '🧹 Clear Messages' : '🧹 മെസ്സേജുകൾ ക്ലിയർ ചെയ്യുക';
-      clearBtn.onclick = function() {
-        if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
-        window.clearChatMessages(cid);
-      };
-
-      var delChatBtn = document.createElement('button');
-      delChatBtn.type = 'button';
-      delChatBtn.className = 'chat-more-item danger jl-menu-del-chat';
-      delChatBtn.textContent = isEn() ? '🗑️ Delete Chat' : '🗑️ ചാറ്റ് ഡിലീറ്റ് ചെയ്യുക';
-      delChatBtn.onclick = function() {
-        if (typeof closeChatMoreMenu === 'function') closeChatMoreMenu();
-        window.deleteChatConversation(cid);
-      };
-
-      menu.insertBefore(delChatBtn, menu.firstChild);
-      menu.insertBefore(clearBtn, menu.firstChild);
+    /* Per-message delete buttons removed per clean standard chat UX; delete is cleanly on inbox list outside */
+    if (typeof window.jlEnhanceActiveChatV46 === 'function') {
+      try { window.jlEnhanceActiveChatV46(); } catch (e) {}
     }
   }
 
@@ -21113,8 +21098,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v45') {
-      localStorage.setItem('jolilink_build_ver', 'v45');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v47') {
+      localStorage.setItem('jolilink_build_ver', 'v47');
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
@@ -21180,6 +21165,2151 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
   pruneLocalDeletedAndDismissed();
   syncNativeBridgeSession();
   if (typeof window.updateAllBadges === 'function') window.updateAllBadges();
+})();
+</script>
+
+
+<style id="jl-v46-premium-chat-myads-css">
+/* =========================================================================
+   1. CLEAN STANDARD CHAT BUBBLE COLORS (NO HARSH RED) & INBOX POLISH
+   ========================================================================= */
+#chatModal .msg-row.me .msg-bubble {
+  background: linear-gradient(135deg, #E8F2FF 0%, #D9E9FF 100%) !important;
+  color: #0F172A !important;
+  border: 1px solid #C2DBFA !important;
+  border-radius: 16px 16px 4px 16px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+  font-weight: 600 !important;
+  padding: 9px 13px !important;
+}
+#chatModal .msg-row.them .msg-bubble {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px 16px 16px 4px !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+  font-weight: 500 !important;
+  padding: 9px 13px !important;
+}
+#chatModal .msg-tick.read {
+  color: #2563EB !important;
+  font-weight: 900 !important;
+}
+#chatModal .msg-tick.delivered {
+  color: #64748B !important;
+}
+#chatModal .msg-tick.sent {
+  color: #94A3B8 !important;
+}
+#chatModal .olx-send-btn {
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+}
+#chatModal .olx-send-btn:active {
+  transform: scale(0.94) !important;
+}
+#chatModal .olx-chat-composer input:focus {
+  border-color: #2563EB !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+#chatModal .conv-avatar,
+#chatModal .olx-avatar {
+  color: #FFFFFF !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.02em !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+}
+/* Ensure NO per-message trash icon ever appears inside chat */
+#chatModal .jl-msg-del-btn {
+  display: none !important;
+}
+/* Clean standard inbox-only delete button */
+#chatModal .jl-conv-del-btn {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #F8FAFC !important;
+  color: #64748B !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  transition: background .16s ease, color .16s ease, border-color .16s ease !important;
+}
+#chatModal .jl-conv-del-btn:hover,
+#chatModal .jl-conv-del-btn:active {
+  background: #FEF2F2 !important;
+  border-color: #FECACA !important;
+  color: #DC2626 !important;
+}
+
+/* =========================================================================
+   2. OLX-STYLE SMART CONTEXT-AWARE QUICK QUESTIONS TRAY IN CHAT
+   ========================================================================= */
+.jl-qq-drawer {
+  flex: 0 0 auto;
+  background: #FFFFFF;
+  border-top: 1px solid #DCE4F0;
+  box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.06);
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: max-height .22s ease;
+}
+.jl-qq-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px 5px;
+  background: #FFFFFF;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.jl-qq-handle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.jl-qq-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.jl-qq-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0F172A;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jl-qq-toggle-btn {
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  color: #334155;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.jl-qq-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: linear-gradient(90deg, #0B3B8C 0%, #1D4ED8 100%);
+  padding: 0 8px;
+}
+.jl-qq-tabs::-webkit-scrollbar { display: none; }
+.jl-qq-tab {
+  position: relative;
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 9px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .15s ease;
+}
+.jl-qq-tab.active {
+  color: #FFFFFF;
+}
+.jl-qq-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 99px 99px 0 0;
+  background: #FACC15;
+}
+.jl-qq-body {
+  padding: 8px 10px 9px;
+  background: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jl-qq-cat-heading {
+  font-size: 12px;
+  font-weight: 900;
+  color: #0F172A;
+  padding: 0 2px;
+}
+.jl-qq-chips {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 1px 1px 3px;
+  -webkit-overflow-scrolling: touch;
+}
+.jl-qq-chips::-webkit-scrollbar { display: none; }
+.jl-qq-chip {
+  flex: 0 0 auto;
+  max-width: 245px;
+  border: 1px solid #D8E2F0;
+  background: #FFFFFF;
+  color: #0F172A;
+  border-radius: 12px;
+  padding: 9px 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  cursor: pointer;
+  transition: transform .14s ease, border-color .14s ease, background .14s ease;
+}
+.jl-qq-chip:hover {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  color: #1E3A8A;
+}
+.jl-qq-chip:active {
+  transform: scale(0.96);
+  background: #DBEAFE;
+}
+.jl-qq-drawer.collapsed .jl-qq-tabs,
+.jl-qq-drawer.collapsed .jl-qq-body {
+  display: none !important;
+}
+
+/* =========================================================================
+   3. OLX-STYLE MY ADS CARDS (EXPIRED + ACTIVE + REPUBLISH + MARK AS SOLD)
+   ========================================================================= */
+#myAdsModal .modal-card {
+  width: min(640px, 100%) !important;
+}
+#myAdsContent .jl-olx-myads-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+.jl-olx-myad-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  transition: box-shadow .18s ease !important;
+}
+.jl-olx-myad-card.is-expired {
+  border-color: #FECACA !important;
+}
+.jl-olx-myad-banner {
+  position: relative;
+  width: 100%;
+  height: 148px;
+  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  overflow: hidden;
+}
+.jl-olx-myad-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.jl-olx-date-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 6px 12px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.45) 100%);
+  color: #FFFFFF;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.jl-olx-myad-date-inline {
+  padding: 7px 14px;
+  background: #F8FAFC;
+  border-bottom: 1px solid #EEF2F6;
+  color: #475569;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.jl-olx-myad-body {
+  padding: 14px 15px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.jl-olx-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.jl-olx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+}
+.jl-olx-pill.expired {
+  background: #B91C1C;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
+}
+.jl-olx-pill.active {
+  background: #ECFDF3;
+  color: #15803D;
+  border: 1px solid #86EFAC;
+}
+.jl-olx-cat-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #E2E8F0;
+}
+.jl-olx-expired-note {
+  border-left: 4px solid #B91C1C;
+  background: #FEF2F2;
+  padding: 9px 12px;
+  border-radius: 0 10px 10px 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7F1D1D;
+  line-height: 1.45;
+}
+.jl-olx-price {
+  font-family: "Plus Jakarta Sans", "Anek Malayalam", sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.25;
+}
+.jl-olx-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #1E293B;
+  line-height: 1.38;
+  word-break: break-word;
+}
+.jl-olx-loc {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #64748B;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.jl-olx-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: #F8FAFC;
+  border: 1px solid #EEF2F6;
+  border-radius: 12px;
+  padding: 9px 6px;
+  text-align: center;
+}
+.jl-olx-stat-cell strong {
+  display: block;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.2;
+}
+.jl-olx-stat-cell span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748B;
+  margin-top: 2px;
+}
+.jl-olx-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 2px;
+}
+.jl-olx-btn {
+  min-height: 44px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+.jl-olx-btn:active { transform: scale(0.97); }
+.jl-olx-btn-outline {
+  background: #FFFFFF;
+  color: #0F3D91;
+  border: 2px solid #0F3D91;
+}
+.jl-olx-btn-outline:hover {
+  background: #EFF6FF;
+}
+.jl-olx-btn-danger-outline {
+  background: #FFFFFF;
+  color: #B91C1C;
+  border: 2px solid #DC2626;
+}
+.jl-olx-btn-danger-outline:hover {
+  background: #FEF2F2;
+}
+.jl-olx-btn-primary {
+  background: linear-gradient(135deg, #0F3D91 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  border: 0;
+  box-shadow: 0 5px 14px rgba(29, 78, 216, 0.28);
+}
+.jl-olx-btn-primary:hover {
+  filter: brightness(1.06);
+}
+.jl-olx-btn-republish {
+  background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+  color: #FFFFFF;
+  border: 0;
+  box-shadow: 0 5px 14px rgba(22, 163, 74, 0.28);
+}
+.jl-olx-btn-republish:hover {
+  filter: brightness(1.06);
+}
+
+/* =========================================================================
+   4. OLX-STYLE MARK AS SOLD / DELETE REASON MODAL (#jlAdDeleteReasonModal)
+   ========================================================================= */
+#jlAdDeleteReasonModal {
+  z-index: 135 !important;
+}
+.jl-del-reason-card {
+  padding: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.jl-del-reason-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #E2E8F0;
+  background: #FFFFFF;
+}
+.jl-del-reason-top h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 17px;
+  font-weight: 900;
+  color: #0F172A;
+}
+.jl-del-back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  color: #0F172A;
+  font-size: 18px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.jl-del-reason-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+.jl-del-ad-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+.jl-del-ad-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%);
+  color: #E23744;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 900;
+  flex-shrink: 0;
+  border: 1px solid #E2E8F0;
+}
+.jl-del-ad-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.jl-del-ad-meta {
+  min-width: 0;
+  flex: 1;
+}
+.jl-del-ad-meta strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jl-del-ad-meta span {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748B;
+  margin-top: 2px;
+}
+.jl-del-question-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.35;
+}
+.jl-del-question-head p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1.45;
+}
+.jl-del-opt-card {
+  width: 100%;
+  border: 2px solid #E2E8F0;
+  border-radius: 15px;
+  padding: 13px 14px;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.jl-del-opt-card:hover {
+  border-color: #93C5FD;
+  background: #F8FAFC;
+}
+.jl-del-opt-card.selected {
+  border-color: #1D4ED8;
+  background: #EFF6FF;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.14);
+}
+.jl-del-radio {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #FFFFFF;
+}
+.jl-del-opt-card.selected .jl-del-radio {
+  border-color: #1D4ED8;
+}
+.jl-del-opt-card.selected .jl-del-radio::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #1D4ED8;
+}
+.jl-del-jl-badge {
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #E23744 0%, #B91C29 100%);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 900;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(226, 55, 68, 0.25);
+}
+.jl-del-out-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #F1F5F9;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.jl-del-opt-txt {
+  min-width: 0;
+  flex: 1;
+}
+.jl-del-opt-txt strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.3;
+}
+.jl-del-opt-txt span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748B;
+  margin-top: 2px;
+}
+.jl-del-or-div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #94A3B8;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.jl-del-or-div::before,
+.jl-del-or-div::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #E2E8F0;
+}
+.jl-del-submit-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 0;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  box-shadow: 0 8px 20px -4px rgba(220, 38, 38, 0.35);
+  cursor: pointer;
+  transition: opacity .16s ease, transform .14s ease;
+}
+.jl-del-submit-btn:disabled {
+  background: #CBD5E1 !important;
+  color: #64748B !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+}
+.jl-del-submit-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+</style>
+
+<script id="jl-v46-premium-chat-myads-js">
+(function() {
+  if (window.__jlV46Loaded) return;
+  window.__jlV46Loaded = true;
+
+  function isEn() {
+    return typeof window.getJoliLang === 'function' && window.getJoliLang() === 'en';
+  }
+
+  /* =========================================================================
+     1. UNIQUE NON-WHITE RICH COLOR AVATAR PALETTE PER LETTER
+        (J = Matte Black, A = Crimson Red, every letter distinct & crisp white text)
+     ========================================================================= */
+  var LETTER_COLOR_MAP = {
+    'A': 'linear-gradient(135deg, #E11D48 0%, #9F1239 100%)',
+    'B': 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)',
+    'C': 'linear-gradient(135deg, #0D9488 0%, #115E59 100%)',
+    'D': 'linear-gradient(135deg, #EA580C 0%, #9A3412 100%)',
+    'E': 'linear-gradient(135deg, #4F46E5 0%, #312E81 100%)',
+    'F': 'linear-gradient(135deg, #DB2777 0%, #831843 100%)',
+    'G': 'linear-gradient(135deg, #059669 0%, #065F46 100%)',
+    'H': 'linear-gradient(135deg, #16A34A 0%, #14532D 100%)',
+    'I': 'linear-gradient(135deg, #0284C7 0%, #0C4A6E 100%)',
+    'J': 'linear-gradient(135deg, #27272A 0%, #09090B 100%)',
+    'K': 'linear-gradient(135deg, #D97706 0%, #78350F 100%)',
+    'L': 'linear-gradient(135deg, #9333EA 0%, #581C87 100%)',
+    'M': 'linear-gradient(135deg, #1D4ED8 0%, #172554 100%)',
+    'N': 'linear-gradient(135deg, #BE123C 0%, #4C0519 100%)',
+    'O': 'linear-gradient(135deg, #4D7C0F 0%, #365314 100%)',
+    'P': 'linear-gradient(135deg, #0369A1 0%, #082F49 100%)',
+    'Q': 'linear-gradient(135deg, #C026D3 0%, #701A75 100%)',
+    'R': 'linear-gradient(135deg, #DC2626 0%, #7F1D1D 100%)',
+    'S': 'linear-gradient(135deg, #2563EB 0%, #1E3A8A 100%)',
+    'T': 'linear-gradient(135deg, #0F766E 0%, #134E4A 100%)',
+    'U': 'linear-gradient(135deg, #334155 0%, #0F172A 100%)',
+    'V': 'linear-gradient(135deg, #6D28D9 0%, #3B0764 100%)',
+    'W': 'linear-gradient(135deg, #B45309 0%, #451A03 100%)',
+    'X': 'linear-gradient(135deg, #475569 0%, #1E293B 100%)',
+    'Y': 'linear-gradient(135deg, #E11D48 0%, #881337 100%)',
+    'Z': 'linear-gradient(135deg, #047857 0%, #022C22 100%)'
+  };
+  var FALLBACK_DARK_PALETTE = [
+    'linear-gradient(135deg, #27272A 0%, #09090B 100%)',
+    'linear-gradient(135deg, #E11D48 0%, #9F1239 100%)',
+    'linear-gradient(135deg, #2563EB 0%, #1E3A8A 100%)',
+    'linear-gradient(135deg, #059669 0%, #065F46 100%)',
+    'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)',
+    'linear-gradient(135deg, #EA580C 0%, #9A3412 100%)',
+    'linear-gradient(135deg, #0D9488 0%, #115E59 100%)',
+    'linear-gradient(135deg, #4F46E5 0%, #312E81 100%)',
+    'linear-gradient(135deg, #DB2777 0%, #831843 100%)',
+    'linear-gradient(135deg, #D97706 0%, #78350F 100%)',
+    'linear-gradient(135deg, #0369A1 0%, #082F49 100%)',
+    'linear-gradient(135deg, #9333EA 0%, #581C87 100%)',
+    'linear-gradient(135deg, #334155 0%, #0F172A 100%)',
+    'linear-gradient(135deg, #BE123C 0%, #4C0519 100%)'
+  ];
+
+  function getLetterAvatarBg(txt) {
+    var s = String(txt || 'U').trim();
+    if (!s) s = 'U';
+    var ch = s.charAt(0).toUpperCase();
+    if (LETTER_COLOR_MAP[ch]) return LETTER_COLOR_MAP[ch];
+    var code = s.codePointAt ? s.codePointAt(0) : s.charCodeAt(0);
+    return FALLBACK_DARK_PALETTE[Math.abs(code * 7 + 3) % FALLBACK_DARK_PALETTE.length];
+  }
+  window.jlGetAvatarGradient = getLetterAvatarBg;
+
+  function colorizeAvatarEl(el) {
+    if (!el) return;
+    if (el.querySelector('img')) return;
+    var letter = (el.textContent || '').trim();
+    if (!letter) return;
+    if (el.dataset && el.dataset.jlAvCol === letter) return;
+    var bg = getLetterAvatarBg(letter);
+    el.style.setProperty('background', bg, 'important');
+    el.style.setProperty('color', '#FFFFFF', 'important');
+    if (el.dataset) el.dataset.jlAvCol = letter;
+  }
+
+  function colorizeAllChatAvatars() {
+    document.querySelectorAll('#convList .conv-avatar, #chatMainPane .conv-avatar, #jlChatPeerProfileModal .jl-peer-avatar-lg').forEach(colorizeAvatarEl);
+  }
+
+  /* =========================================================================
+     2. OLX-STYLE SMART CONTEXT-AWARE QUICK QUESTIONS ENGINE
+        (Tailored to EVERY Product Category AND Specific Job Roles!)
+     ========================================================================= */
+  function detectModuleFromAdOrConv(ad, conv) {
+    if (ad && typeof window.jlGetAdModule === 'function') {
+      return window.jlGetAdModule(ad);
+    }
+    var txt = String((ad && (ad.mainCategory + ' ' + ad.job)) || (conv && conv.adJob) || '').toLowerCase();
+    if (/veh::|car|swift|maruti|hyundai|honda|toyota|tata|bike|scooter|activa|enfield|bullet|auto|lorry|tempo|jeep|വാഹന|കാർ|ബൈക്ക്|സ്കൂട്ടർ/.test(txt)) return 'vehicles';
+    if (/prop::|house|villa|flat|apartment|land|plot|cent|acre|rent|lease|pg|hostel|വീട്|സ്ഥലം|ഫ്ലാറ്റ്|വാടക|കടമുറി/.test(txt)) return 'property';
+    if (/elec::|mobile|iphone|samsung|redmi|laptop|computer|tv|fridge|washing|ac |camera|മൊബൈൽ|ലാപ്ടോപ്പ്|ടിവി|ഫ്രിഡ്ജ്/.test(txt)) return 'electronics';
+    if (/serv::|plumb|electrician|catering|tuition|taxi|repair|painting|service|സർവീസ്|റിപ്പയർ|ട്യൂഷൻ|കാറ്ററിംഗ്/.test(txt)) return 'services';
+    return 'jobs';
+  }
+
+  function buildSmartQuestions(ad, conv, en) {
+    var mod = detectModuleFromAdOrConv(ad, conv);
+    var titleRaw = String((ad && ad.job) || (conv && conv.adJob) || '').trim();
+    var catRaw = String((ad && (ad.mainCategory + ' ' + ad.subCategory)) || '').trim();
+    var combined = (titleRaw + ' ' + catRaw).toLowerCase();
+
+    /* -------------------- 1. VEHICLES -------------------- */
+    if (mod === 'vehicles') {
+      var isTwoWheeler = /bike|scooter|activa|dio|jupiter|access|enfield|bullet|pulsar|ktm|yamaha|ബൈക്ക്|സ്കൂട്ടർ|ടു വീലർ/.test(combined);
+      var condLabel = en ? (isTwoWheeler ? 'Bike Condition' : 'Car Condition') : (isTwoWheeler ? 'ബൈക്ക് അവസ്ഥ' : 'വാഹന അവസ്ഥ');
+      return [
+        {
+          id: 'popular',
+          label: en ? 'Popular' : 'പൊതുവായവ',
+          items: en ? [
+            'Is it still available?',
+            'What is your final price?',
+            'What is the exact location?',
+            'Can I come and inspect it today?',
+            'Can we take a test ride/drive?'
+          ] : [
+            'ഈ വാഹനം ഇപ്പോഴും ലഭ്യമാണോ?',
+            'അവസാന വില എത്രയാണ്?',
+            'വാഹനം കാണാൻ എവിടെ വരണം?',
+            'ഇന്ന് വന്ന് നേരിട്ട് കാണാൻ പറ്റുമോ?',
+            'ടെസ്റ്റ് ഡ്രൈവ് ചെയ്യാൻ സൗകര്യമുണ്ടോ?'
+          ]
+        },
+        {
+          id: 'rc',
+          label: en ? 'RC & Docs' : 'RC & രേഖകൾ',
+          items: en ? [
+            'Single owner or how many owners?',
+            'Is RC validity & tax up to date?',
+            'Is there any bank loan / finance pending?',
+            'Is RC transfer ready immediately?',
+            'Are service records & bills available?'
+          ] : [
+            'സിംഗിൾ ഓണർ ആണോ? എത്ര ഓണർഷിപ്പ് ആയി?',
+            'RC, ടാക്സ്, ഫിറ്റ്നസ് എന്നിവ കൃത്യമാണോ?',
+            'ലോൺ / ഫിനാൻസ് വല്ലതും ബാക്കിയുണ്ടോ?',
+            'പേര് മാറ്റാൻ (RC Transfer) രേഖകൾ റെഡി ആണോ?',
+            'സർവീസ് ഹിസ്റ്ററി ലഭ്യമാണോ?'
+          ]
+        },
+        {
+          id: 'condition',
+          label: condLabel,
+          items: en ? [
+            'How many kilometers driven so far?',
+            'Any accident or repaint history?',
+            'How is the engine & tyre condition?',
+            'What mileage does it give?',
+            isTwoWheeler ? 'Battery & self-start working fine?' : 'Is AC and power steering working well?'
+          ] : [
+            'ഇതുവരെ എത്ര കിലോമീറ്റർ ഓടിയിട്ടുണ്ട്?',
+            'ആക്സിഡന്റ് / റീ-പെയിന്റ് ഹിസ്റ്ററി വല്ലതുമുണ്ടോ?',
+            'എഞ്ചിൻ, ടയർ കണ്ടീഷൻ എങ്ങനെയാണ്?',
+            'ഇപ്പോൾ എത്ര മൈലേജ് കിട്ടുന്നുണ്ട്?',
+            isTwoWheeler ? 'ബാറ്ററിയും സെൽഫ് സ്റ്റാർട്ടും ശരിയായി പ്രവർത്തിക്കുന്നുണ്ടോ?' : 'എ.സി, ബാറ്ററി എന്നിവ നല്ല കണ്ടീഷനിൽ ആണോ?'
+          ]
+        },
+        {
+          id: 'insurance',
+          label: en ? 'Insurance & Deal' : 'ഇൻഷുറൻസ് & വില',
+          items: en ? [
+            'Is insurance active right now?',
+            'Is it Full Cover or Third-Party insurance?',
+            'Is the price slightly negotiable?',
+            'Can we meet and close the deal?'
+          ] : [
+            'ഇൻഷുറൻസ് ഇപ്പോൾ ആക്ടീവ് ആണോ?',
+            'ഫുൾ കവർ ആണോ തേർഡ് പാർട്ടി ആണോ?',
+            'വിലയിൽ ചെറിയ കുറവ് വരുത്താൻ പറ്റുമോ?',
+            'നേരിൽ കണ്ട് സംസാരിക്കാമോ?'
+          ]
+        }
+      ];
+    }
+
+    /* -------------------- 2. PROPERTY -------------------- */
+    if (mod === 'property') {
+      var isRent = /rent|lease|pg|hostel|വാടക|ലീസിന്|ഹോസ്റ്റൽ/.test(combined);
+      var isLand = /land|plot|cent|acre|സ്ഥലം|പ്ലോട്ട്|സെന്റ്|ഏക്കർ/.test(combined);
+      if (isRent) {
+        return [
+          {
+            id: 'popular',
+            label: en ? 'Popular' : 'പൊതുവായവ',
+            items: en ? [
+              'Is it still available for rent?',
+              'What is the monthly rent & advance?',
+              'Is it for family or bachelors?',
+              'When can I visit the place?',
+              'What is the exact landmark?'
+            ] : [
+              'ഇത് ഇപ്പോഴും വാടകയ്ക്ക് ലഭ്യമാണോ?',
+              'മാസ വാടകയും അഡ്വാൻസും എത്രയാണ്?',
+              'കുടുംബത്തിനാണോ ബാച്ചിലേഴ്സിനും കൊടുക്കുമോ?',
+              'എപ്പോൾ വന്ന് വീട് / മുറി കാണാൻ പറ്റും?',
+              'കൃത്യമായ സ്ഥലം / ലാൻഡ്‌മാർക്ക് എവിടെയാണ്?'
+            ]
+          },
+          {
+            id: 'facilities',
+            label: en ? 'Facilities' : 'സൗകര്യങ്ങൾ',
+            items: en ? [
+              'Is car / bike parking available?',
+              'Is 24-hour water supply available?',
+              'Is it furnished or unfurnished?',
+              'Are electricity & water bills separate?'
+            ] : [
+              'കാർ / ബൈക്ക് പാർക്കിംഗ് സൗകര്യമുണ്ടോ?',
+              'കിണർ / കുടിവെള്ള സൗകര്യം എപ്പോഴും ഉണ്ടോ?',
+              'ഫർണിഷ്ഡ് ആണോ അൺഫർണിഷ്ഡ് ആണോ?',
+              'കറന്റ് / വെള്ളം ബിൽ പ്രത്യേകം നൽകണമോ?'
+            ]
+          },
+          {
+            id: 'terms',
+            label: en ? 'Terms & Visit' : 'വ്യവസ്ഥകൾ',
+            items: en ? [
+              'Is there any brokerage fee?',
+              'Is the rent negotiable?',
+              'What is the minimum stay / agreement period?',
+              'Can we move in immediately?'
+            ] : [
+              'ബ്രോക്കർ കമ്മീഷൻ ഉണ്ടോ അതോ നേരിട്ട് ഓണർ ആണോ?',
+              'വാടകയിൽ ചെറിയ ഇളവ് ലഭിക്കുമോ?',
+              'എഗ്രിമെന്റ് കാലാവധി എത്രയാണ്?',
+              'ഉടൻ താമസം തുടങ്ങാൻ പറ്റുമോ?'
+            ]
+          }
+        ];
+      }
+      if (isLand) {
+        return [
+          {
+            id: 'popular',
+            label: en ? 'Popular' : 'പൊതുവായവ',
+            items: en ? [
+              'Is this plot still available?',
+              'What is the price per cent?',
+              'Is it dry land (Purayidam)?',
+              'Is lorry / car road access available?',
+              'When can I visit the plot?'
+            ] : [
+              'ഈ സ്ഥലം ഇപ്പോഴും വിൽപ്പനയ്ക്ക് ഉണ്ടോ?',
+              'സെന്റിന് എത്രയാണ് അവസാന വില?',
+              'കരഭൂമി (പുരയിടം) ആണോ?',
+              'വണ്ടി (കാർ / ലോറി) കയറുന്ന വഴി ഉണ്ടോ?',
+              'എപ്പോൾ വന്ന് സ്ഥലം കാണാൻ പറ്റും?'
+            ]
+          },
+          {
+            id: 'docs',
+            label: en ? 'Docs & Road' : 'രേഖകൾ & വഴി',
+            items: en ? [
+              'Are title deed & tax receipts clear?',
+              'Can it be split into smaller plots?',
+              'How far is the main road / bus stop?',
+              'Is bank loan possible for this plot?'
+            ] : [
+              'ആധാരവും കരമടച്ച രസീതും ക്ലിയർ ആണോ?',
+              'ചെറിയ പ്ലോട്ടായി മുറിച്ച് നൽകുമോ?',
+              'മെയിൻ റോഡിൽ നിന്നും എത്ര ദൂരമുണ്ട്?',
+              'ബാങ്ക് ലോൺ ലഭിക്കുമോ?'
+            ]
+          },
+          {
+            id: 'deal',
+            label: en ? 'Price & Owner' : 'വില & ഉടമ',
+            items: en ? [
+              'Are you the direct owner?',
+              'Is the price negotiable?',
+              'Is water & electricity nearby?',
+              'Please share the location details.'
+            ] : [
+              'നേരിട്ട് ഉടമയാണോ അതോ ബ്രോക്കർ ആണോ?',
+              'വിലയിൽ സംസാരിച്ച് കുറയ്ക്കാൻ പറ്റുമോ?',
+              'വെള്ളവും കറന്റും അടുത്ത് ലഭ്യമാണോ?',
+              'സ്ഥലത്തിന്റെ കൃത്യമായ ലൊക്കേഷൻ അയക്കാമോ?'
+            ]
+          }
+        ];
+      }
+      return [
+        {
+          id: 'popular',
+          label: en ? 'Popular' : 'പൊതുവായവ',
+          items: en ? [
+            'Is this property still available?',
+            'What is the final expected price?',
+            'How many cents & square feet?',
+            'When can I visit the property?',
+            'Are you the direct owner?'
+          ] : [
+            'ഈ വീട് / പ്രോപ്പർട്ടി ഇപ്പോഴും ലഭ്യമാണോ?',
+            'അവസാന വില എത്രയാണ്?',
+            'എത്ര സെന്റ് സ്ഥലവും സ്ക്വയർ ഫീറ്റും ഉണ്ട്?',
+            'എപ്പോൾ വന്ന് നേരിട്ട് കാണാൻ പറ്റും?',
+            'നേരിട്ട് ഉടമയാണോ സംസാരിക്കുന്നത്?'
+          ]
+        },
+        {
+          id: 'specs',
+          label: en ? 'Details' : 'സൗകര്യങ്ങൾ',
+          items: en ? [
+            'How many bedrooms & bathrooms?',
+            'Is car parking & good road access available?',
+            'How old is the building?',
+            'Is well water / municipal water available?'
+          ] : [
+            'എത്ര ബെഡ്‌റൂമും ബാത്റൂമും ഉണ്ട്?',
+            'കാർ പാർക്കിംഗും നല്ല വഴിയും ഉണ്ടോ?',
+            'വീട് പണിതിട്ട് എത്ര വർഷമായി?',
+            'കിണർ വെള്ളം / പൈപ്പ് വെള്ളം ലഭ്യമാണോ?'
+          ]
+        },
+        {
+          id: 'loan',
+          label: en ? 'Docs & Loan' : 'ലോൺ & രേഖകൾ',
+          items: en ? [
+            'Is bank loan available?',
+            'Are all documents clear?',
+            'Is the price negotiable?',
+            'Can you share more photos?'
+          ] : [
+            'ബാങ്ക് ലോൺ സൗകര്യം ലഭിക്കുമോ?',
+            'ആധാരവും രേഖകളും പൂർണ്ണമായി ക്ലിയർ ആണോ?',
+            'വിലയിൽ കുറവ് വരുത്താൻ പറ്റുമോ?',
+            'കൂടുതൽ വിവരങ്ങൾ അയക്കാമോ?'
+          ]
+        }
+      ];
+    }
+
+    /* -------------------- 3. ELECTRONICS -------------------- */
+    if (mod === 'electronics') {
+      var isPhone = /mobile|phone|iphone|samsung|redmi|oneplus|vivo|oppo|realme|tablet|ipad|മൊബൈൽ|ഫോൺ/.test(combined);
+      var isLaptop = /laptop|computer|pc|macbook|desktop|ലാപ്ടോപ്പ്|കമ്പ്യൂട്ടർ/.test(combined);
+      return [
+        {
+          id: 'popular',
+          label: en ? 'Popular' : 'പൊതുവായവ',
+          items: en ? [
+            'Is it still available?',
+            'What is your final price?',
+            'How old is the device?',
+            'Where can I come and check it?',
+            'Any exchange option available?'
+          ] : [
+            'ഇത് ഇപ്പോഴും ലഭ്യമാണോ?',
+            'അവസാന വില എത്രയാണ്?',
+            'വാങ്ങിയിട്ട് എത്ര കാലമായി?',
+            'എവിടെ വന്ന് നേരിട്ട് പരിശോധിക്കാം?',
+            'എക്സ്ചേഞ്ച് ചെയ്യാൻ താല്പര്യമുണ്ടോ?'
+          ]
+        },
+        {
+          id: 'condition',
+          label: en ? 'Condition' : 'കണ്ടീഷൻ',
+          items: en ? [
+            'Any scratches, dents or display issues?',
+            isPhone ? 'What is the battery health & storage?' : (isLaptop ? 'What is the RAM, SSD & battery backup?' : 'Is it working without any complaints?'),
+            'Has it ever been repaired or opened?',
+            'All buttons, ports & speakers working fine?'
+          ] : [
+            'സ്ക്രീനിലോ ബോഡിയിലോ സ്ക്രാച്ച് / തകരാർ ഉണ്ടോ?',
+            isPhone ? 'ബാറ്ററി ഹെൽത്തും സ്റ്റോറേജും (RAM/ROM) എത്രയാണ്?' : (isLaptop ? 'RAM, SSD, ബാറ്ററി ബാക്കപ്പ് എങ്ങനെയാണ്?' : 'ഇപ്പോൾ ഒരു കംപ്ലൈന്റും ഇല്ലാതെ പ്രവർത്തിക്കുന്നുണ്ടോ?'),
+            'മുൻപ് എപ്പോഴെങ്കിലും റിപ്പയർ ചെയ്തിട്ടുണ്ടോ?',
+            'എല്ലാ ഫീച്ചറുകളും കൃത്യമായി വർക്ക് ചെയ്യുന്നുണ്ടോ?'
+          ]
+        },
+        {
+          id: 'warranty',
+          label: en ? 'Bill & Warranty' : 'ബിൽ & വാറന്റി',
+          items: en ? [
+            'Original bill & box available?',
+            'Original charger / accessories included?',
+            'Is brand warranty still left?',
+            'Can I check it today and buy?'
+          ] : [
+            'ഒറിജിനൽ ബില്ലും ബോക്സും ഉണ്ടോ?',
+            'ഒറിജിനൽ ചാർജർ / ആക്സസറീസ് കൂടെ ഉണ്ടോ?',
+            'വാറന്റി ബാക്കിയുണ്ടോ?',
+            'ഇന്ന് വന്ന് ചെക്ക് ചെയ്ത് വാങ്ങാൻ പറ്റുമോ?'
+          ]
+        }
+      ];
+    }
+
+    /* -------------------- 4. SERVICES -------------------- */
+    if (mod === 'services') {
+      return [
+        {
+          id: 'popular',
+          label: en ? 'Popular' : 'പൊതുവായവ',
+          items: en ? [
+            'Are you available today / tomorrow?',
+            'What is your service charge / estimate?',
+            'Do you provide service in my area?',
+            'How soon can you reach?',
+            'Can I explain my requirement?'
+          ] : [
+            'ഇന്ന് അല്ലെങ്കിൽ നാളെ സർവീസിന് വരാൻ പറ്റുമോ?',
+            'നിരക്ക് / എസ്റ്റിമേറ്റ് എത്രയാകും?',
+            'ഞങ്ങളുടെ സ്ഥലത്ത് സർവീസ് ലഭ്യമാണോ?',
+            'എത്ര വേഗം വരാൻ സാധിക്കും?',
+            'എന്റെ ആവശ്യം വിശദമായി പറയാമോ?'
+          ]
+        },
+        {
+          id: 'details',
+          label: en ? 'Work & Rate' : 'ജോലിയും നിരക്കും',
+          items: en ? [
+            'Is inspection charge separate?',
+            'Do you bring materials / spare parts?',
+            'Do you give warranty on the work?',
+            'What are your working hours?'
+          ] : [
+            'വന്ന് നോക്കുന്നതിന് പ്രത്യേകം ചാർജ് ഉണ്ടോ?',
+            'സാധനങ്ങൾ / സ്പെയർ പാർട്സ് നിങ്ങൾ കൊണ്ടുവരുമോ?',
+            'ചെയ്യുന്ന വർക്കിന് വാറന്റി ഉണ്ടാകുമോ?',
+            'രാവിലെ എത്ര മണി മുതൽ സർവീസ് ലഭിക്കും?'
+          ]
+        }
+      ];
+    }
+
+    /* -------------------- 5. JOBS (ROLE-SPECIFIC & EMPLOYER vs SEEKER AWARE!) -------------------- */
+    var isSeekerAd = Boolean((ad && ad.role === 'seeker') || (conv && conv.adRole === 'seeker'));
+    if (isSeekerAd) {
+      return [
+        {
+          id: 'popular',
+          label: en ? 'Popular' : 'പൊതുവായവ',
+          items: en ? [
+            'Are you still looking for a job?',
+            'When can you join?',
+            'Where are you currently located?',
+            'What is your expected salary?',
+            'Are you available for an interview?'
+          ] : [
+            'നിങ്ങൾ ഇപ്പോഴും ജോലി അന്വേഷിക്കുന്നുണ്ടോ?',
+            'എപ്പോൾ ജോയിൻ ചെയ്യാൻ സാധിക്കും?',
+            'നിങ്ങളുടെ ഇപ്പോഴത്തെ സ്ഥലം എവിടെയാണ്?',
+            'പ്രതീക്ഷിക്കുന്ന ശമ്പളം എത്രയാണ്?',
+            'നേരിട്ട് ഒരു ഇന്റർവ്യൂവിന് വരാൻ പറ്റുമോ?'
+          ]
+        },
+        {
+          id: 'skills',
+          label: en ? 'Experience' : 'പരിചയം & യോഗ്യത',
+          items: en ? [
+            'How many years of experience do you have?',
+            'What is your educational qualification?',
+            'Are you comfortable with full-time shift?',
+            'Can you share your details / resume?'
+          ] : [
+            'ഈ മേഖലയിൽ എത്ര വർഷം പ്രവൃത്തിപരിചയമുണ്ട്?',
+            'നിങ്ങളുടെ വിദ്യാഭ്യാസ യോഗ്യത എന്താണ്?',
+            'ഫുൾ ടൈം ജോലിക്ക് തയ്യാറാണോ?',
+            'നിങ്ങളുടെ കൂടുതൽ വിവരങ്ങൾ അയക്കാമോ?'
+          ]
+        }
+      ];
+    }
+
+    /* Employer Job Vacancy -> Tailor Tab 2 strictly to the exact Job Role! */
+    var roleTabLabel = en ? 'Job Details' : 'ജോലി വിവരങ്ങൾ';
+    var roleQuestions = en ? [
+      'What are the exact duty timings?',
+      'Is prior experience mandatory or can freshers apply?',
+      'What qualification is required?',
+      'Is accommodation or food provided?',
+      'Is weekly off available?'
+    ] : [
+      'ഡ്യൂട്ടി സമയം എത്ര മുതൽ എത്ര വരെയാണ്?',
+      'പ്രവൃത്തിപരിചയം നിർബന്ധമാണോ അതോ ഫ്രഷേഴ്സിനും അപേക്ഷിക്കാമോ?',
+      'വിദ്യാഭ്യാസ യോഗ്യത എന്താണ് വേണ്ടത്?',
+      'താമസസൗകര്യവും ഭക്ഷണവും ലഭിക്കുമോ?',
+      'ആഴ്ചയിൽ അവധി (Weekly Off) ഉണ്ടോ?'
+    ];
+
+    if (/nurse|care|hospital|patient|medical|lab|pharma|clinic|നഴ്സ്|ഹോം നഴ്സ്|കെയർ|ആശുപത്രി/.test(combined)) {
+      roleTabLabel = en ? 'Nursing & Duty' : 'നഴ്സിംഗ് & ഡ്യൂട്ടി';
+      roleQuestions = en ? [
+        'Is this Stay-in or Day Shift duty?',
+        'What is the patient condition / care needed?',
+        'Are food and accommodation provided?',
+        'Is nursing qualification or experience required?',
+        'How many leaves are given per month?'
+      ] : [
+        'ഇത് Stay-in ആണോ അതോ Day Shift ആണോ?',
+        'രോഗിയുടെ അവസ്ഥ / ശ്രദ്ധിക്കേണ്ട കാര്യങ്ങൾ എന്തൊക്കെയാണ്?',
+        'ഭക്ഷണവും താമസസൗകര്യവും ലഭിക്കുമോ?',
+        'നഴ്സിംഗ് യോഗ്യതയോ മുൻപരിചയമോ നിർബന്ധമാണോ?',
+        'മാസത്തിൽ എത്ര ദിവസം അവധി (Leave) ലഭിക്കും?'
+      ];
+    } else if (/driver|chauffeur|cab|taxi|bus|truck|lorry|ഡ്രൈവർ|വാഹനം ഓടിക്കാൻ/.test(combined)) {
+      roleTabLabel = en ? 'Driver Duty' : 'ഡ്രൈവർ വിവരങ്ങൾ';
+      roleQuestions = en ? [
+        'Which vehicle do I need to drive?',
+        'Is Heavy / Badge license mandatory?',
+        'What are the duty timings?',
+        'Is overtime or daily batta provided?',
+        'Is it local trips or outstation travel?'
+      ] : [
+        'ഏത് വാഹനമാണ് ഓടിക്കേണ്ടത്?',
+        'ഹെവി / ബാഡ്ജ് ലൈസൻസ് നിർബന്ധമാണോ?',
+        'ഡ്യൂട്ടി സമയം എത്ര മുതൽ എത്ര വരെയാണ്?',
+        'ഓവർടൈം / ബാറ്റ പ്രത്യേകം ലഭിക്കുമോ?',
+        'ലോക്കൽ ഓട്ടമാണോ ദൂരയാത്രകൾ ഉണ്ടോ?'
+      ];
+    } else if (/cook|chef|hotel|kitchen|bakery|cater|waiter|steward|കുക്ക്|ഷെഫ്|ഹോട്ടൽ|ബേക്കറി|പാചകം/.test(combined)) {
+      roleTabLabel = en ? 'Kitchen & Shift' : 'ഹോട്ടൽ / പാചകം';
+      roleQuestions = en ? [
+        'What cuisine is required (Kerala / North / Chinese)?',
+        'Are food and room accommodation free?',
+        'How many hours is the daily shift?',
+        'Is there a weekly off?',
+        'Is salary paid monthly or weekly?'
+      ] : [
+        'ഏത് തരം പാചകമാണ് (നാടൻ / നോർത്ത് / ചൈനീസ്)?',
+        'താമസവും ഭക്ഷണവും ഫ്രീ ആയി ലഭിക്കുമോ?',
+        'ദിവസവും എത്ര മണിക്കൂർ ആണ് ഡ്യൂട്ടി?',
+        'ആഴ്ചയിൽ ഒരു ദിവസം അവധി ഉണ്ടോ?',
+        'ശമ്പളം മാസാവസാനമാണോ ആഴ്ചയിലാണോ?'
+      ];
+    } else if (/sales|shop|showroom|supermarket|retail|billing|cashier|medical shop|സെയിൽസ്|കട|ഷോപ്പ്|ബില്ലിംഗ്/.test(combined)) {
+      roleTabLabel = en ? 'Shop & Sales' : 'ഷോപ്പ് / സെയിൽസ്';
+      roleQuestions = en ? [
+        'What are the shop opening and closing timings?',
+        'Is Sunday a holiday?',
+        'Is billing or computer knowledge needed?',
+        'Is there sales commission / incentive?',
+        'Can freshers apply for this role?'
+      ] : [
+        'കടയുടെ സമയം രാവിലെ മുതൽ രാത്രി എത്ര വരെയാണ്?',
+        'ഞായറാഴ്ച അവധി ഉണ്ടോ?',
+        'ബില്ലിംഗ് / കമ്പ്യൂട്ടർ അറിവ് ആവശ്യമാണോ?',
+        'ശമ്പളത്തിന് പുറമെ കമ്മീഷൻ / ഇൻസെന്റീവ് ഉണ്ടോ?',
+        'മുൻപരിചയം ഇല്ലാത്തവർക്ക് (Freshers) അപേക്ഷിക്കാമോ?'
+      ];
+    } else if (/office|account|tally|data entry|computer|dtp|online|akshaya|janaseva|csc|reception|clerk|admin|ഓഫീസ്|അക്കൗണ്ട്|കമ്പ്യൂട്ടർ|ഓൺലൈൻ|ജനസേവന/.test(combined)) {
+      roleTabLabel = en ? 'Office & Skills' : 'ഓഫീസ് വിവരങ്ങൾ';
+      roleQuestions = en ? [
+        'Is Computer / DTP / Tally knowledge required?',
+        'What are the office working hours?',
+        'Is Work From Home possible?',
+        'Will training be provided for freshers?',
+        'Is Sunday / 2nd Saturday off?'
+      ] : [
+        'കമ്പ്യൂട്ടർ / DTP / Tally അറിവ് നിർബന്ധമാണോ?',
+        'ഓഫീസ് സമയം എത്ര മുതൽ എത്ര വരെയാണ്?',
+        'വർക്ക് ഫ്രം ഹോം സാധ്യതയുണ്ടോ?',
+        'ഫ്രഷേഴ്സിന് ട്രെയിനിംഗ് നൽകുമോ?',
+        'ഞായറാഴ്ച അവധി ഉണ്ടോ?'
+      ];
+    } else if (/delivery|courier|rider|logistics|ഡെലിവറി|കൊറിയർ/.test(combined)) {
+      roleTabLabel = en ? 'Delivery Info' : 'ഡെലിവറി വിവരങ്ങൾ';
+      roleQuestions = en ? [
+        'Is own two-wheeler mandatory?',
+        'Is petrol allowance paid separately?',
+        'How many orders/deliveries per day?',
+        'Is part-time shift available?'
+      ] : [
+        'സ്വന്തം ബൈക്ക് / സ്കൂട്ടർ നിർബന്ധമാണോ?',
+        'പെട്രോൾ അലവൻസ് പ്രത്യേകം ലഭിക്കുമോ?',
+        'ഒരു ദിവസം ഏകദേശം എത്ര ഡെലിവറി ഉണ്ടാകും?',
+        'പാർട്ട് ടൈം ആയി ചെയ്യാൻ സൗകര്യമുണ്ടോ?'
+      ];
+    } else if (/electrician|plumber|mechanic|technician|ac |cctv|welder|carpenter|fitter|ടെക്നീഷ്യൻ|ഇലക്ട്രീഷ്യൻ|പ്ലംബർ|മെക്കാനിക്/.test(combined)) {
+      roleTabLabel = en ? 'Technical Role' : 'ടെക്നിക്കൽ വിവരങ്ങൾ';
+      roleQuestions = en ? [
+        'Will tools be provided by the company?',
+        'Is ITI / Diploma certificate required?',
+        'Is it site work or workshop work?',
+        'Is travel allowance / accommodation included?'
+      ] : [
+        'ജോലിക്കുള്ള ടൂൾസ് കമ്പനി നൽകുമോ?',
+        'ഐ.ടി.ഐ / ഡിപ്ലോമ സർട്ടിഫിക്കറ്റ് നിർബന്ധമാണോ?',
+        'സൈറ്റ് വർക്ക് ആണോ ഷോപ്പ് വർക്ക് ആണോ?',
+        'യാത്രാ ബത്ത / താമസസൗകര്യം ലഭിക്കുമോ?'
+      ];
+    } else if (/security|watchman|housekeeping|cleaning|maid|helper|construction|mason|സെക്യൂരിറ്റി|ക്ലീനിംഗ്|ഹെൽപ്പർ|നിർമ്മാണം/.test(combined)) {
+      roleTabLabel = en ? 'Shift & Wage' : 'ഡ്യൂട്ടി വിവരങ്ങൾ';
+      roleQuestions = en ? [
+        'Is it Day shift or Night shift?',
+        'How many hours is one duty shift?',
+        'Are room and food provided?',
+        'Is payment daily wage or monthly salary?'
+      ] : [
+        'ഡേ ഷിഫ്റ്റ് ആണോ നൈറ്റ് ഷിഫ്റ്റ് ആണോ?',
+        'ഒരു ഡ്യൂട്ടി എത്ര മണിക്കൂർ ആണ്?',
+        'താമസവും ഭക്ഷണവും ലഭിക്കുമോ?',
+        'ദിവസക്കൂലി ആണോ മാസ ശമ്പളമാണോ?'
+      ];
+    } else if (/teacher|tuition|trainer|tailor|beautician|salon|ടീച്ചർ|ട്യൂഷൻ|ടെയിലർ|ബ്യൂട്ടീഷ്യൻ/.test(combined)) {
+      roleTabLabel = en ? 'Role Details' : 'ജോലി വിവരങ്ങൾ';
+      roleQuestions = en ? [
+        'What are the exact working hours?',
+        'Is prior experience mandatory?',
+        'How is the salary structured?',
+        'When can I come for a demo / interview?'
+      ] : [
+        'ജോലി സമയം എത്ര മണിക്കൂർ ആണ്?',
+        'മുൻപരിചയം നിർബന്ധമാണോ?',
+        'ശമ്പളം എത്രയാണ് ലഭിക്കുക?',
+        'നേരിട്ട് വന്ന് സംസാരിക്കാൻ എപ്പോൾ വരാം?'
+      ];
+    }
+
+    return [
+      {
+        id: 'popular',
+        label: en ? 'Popular' : 'പൊതുവായവ',
+        items: en ? [
+          'Is this vacancy still open?',
+          'I am interested in this job.',
+          'What is the exact job location?',
+          'What is the starting salary?',
+          'When can I come for an interview?'
+        ] : [
+          'ഈ ജോലി ഇപ്പോഴും ഒഴിവുണ്ടോ?',
+          'എനിക്ക് ഈ ജോലിക്ക് താല്പര്യമുണ്ട്.',
+          'ജോലി സ്ഥലം കൃത്യമായി എവിടെയാണ്?',
+          'തുടക്ക ശമ്പളം എത്രയാണ് ലഭിക്കുക?',
+          'നേരിട്ട് ഇന്റർവ്യൂവിന് എപ്പോൾ വരാം?'
+        ]
+      },
+      {
+        id: 'role',
+        label: roleTabLabel,
+        items: roleQuestions
+      },
+      {
+        id: 'interview',
+        label: en ? 'Salary & Join' : 'ശമ്പളം & ജോയിനിംഗ്',
+        items: en ? [
+          'Is salary negotiable based on experience?',
+          'Can I join immediately?',
+          'What documents should I bring?',
+          'Please share your contact number.'
+        ] : [
+          'പരിചയം അനുസരിച്ച് ശമ്പളത്തിൽ വർദ്ധനവ് ഉണ്ടാകുമോ?',
+          'ഉടൻ തന്നെ ജോയിൻ ചെയ്യാൻ പറ്റുമോ?',
+          'ഇന്റർവ്യൂവിന് ഏതൊക്കെ രേഖകൾ കൊണ്ടുവരണം?',
+          'ദയവായി നിങ്ങളുടെ കോൺടാക്റ്റ് നമ്പർ തരാമോ?'
+        ]
+      }
+    ];
+  }
+
+  var qqState = {
+    convId: null,
+    activeTabIdx: 0,
+    collapsed: false,
+    sending: false
+  };
+
+  function sendQuickQuestionNow(qText) {
+    if (!qText || qqState.sending) return;
+    var inp = document.getElementById('chatMessageInput');
+    var form = inp ? inp.closest('form') : null;
+    if (!inp || inp.disabled || !form) return;
+    qqState.sending = true;
+    inp.value = qText;
+    try {
+      if (typeof window.sendChatMessage === 'function') {
+        window.sendChatMessage({ preventDefault: function() {} });
+      } else {
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      }
+    } catch (e) {}
+    setTimeout(function() {
+      qqState.sending = false;
+      var sc = document.getElementById('chatMessagesScroll');
+      if (sc) sc.scrollTop = sc.scrollHeight;
+    }, 350);
+  }
+
+  function renderQuickQuestionsTray() {
+    var pane = document.getElementById('chatMainPane');
+    if (!pane) return;
+    var composer = pane.querySelector('.olx-chat-composer, .chat-composer');
+    if (!composer) return;
+
+    var existing = document.getElementById('jlChatQuickQuestions');
+    if (typeof activeConvId === 'undefined' || !activeConvId) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    var inp = document.getElementById('chatMessageInput');
+    if (!inp || inp.disabled) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    var conv = (typeof conversations !== 'undefined' && Array.isArray(conversations))
+      ? conversations.find(function(c) { return c.id === activeConvId; })
+      : null;
+    if (!conv) return;
+
+    var ad = (typeof userAds !== 'undefined' && Array.isArray(userAds) && conv.adId)
+      ? userAds.find(function(a) { return a.id === conv.adId; })
+      : null;
+
+    if (qqState.convId !== conv.id) {
+      qqState.convId = conv.id;
+      qqState.activeTabIdx = 0;
+      qqState.collapsed = false;
+    }
+
+    var en = isEn();
+    var groups = buildSmartQuestions(ad, conv, en);
+    if (!groups || !groups.length) return;
+    if (qqState.activeTabIdx >= groups.length) qqState.activeTabIdx = 0;
+    var curGroup = groups[qqState.activeTabIdx];
+
+    var qqSig = conv.id + '|' + qqState.activeTabIdx + '|' + (qqState.collapsed ? '1' : '0') + '|' + (en ? 'en' : 'ml') + '|' + curGroup.id;
+    if (existing && existing.dataset && existing.dataset.jlQqSig === qqSig) {
+      return;
+    }
+
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.id = 'jlChatQuickQuestions';
+      existing.className = 'jl-qq-drawer';
+      composer.parentNode.insertBefore(existing, composer);
+    }
+
+    if (existing.dataset) existing.dataset.jlQqSig = qqSig;
+    existing.className = 'jl-qq-drawer' + (qqState.collapsed ? ' collapsed' : '');
+
+    var tabsHtml = groups.map(function(g, idx) {
+      return '<button type="button" class="jl-qq-tab' + (idx === qqState.activeTabIdx ? ' active' : '') + '" data-qq-tab="' + idx + '">' +
+        escapeHtml(g.label) + ' (' + g.items.length + ')</button>';
+    }).join('');
+
+    var chipsHtml = curGroup.items.map(function(q, qIdx) {
+      return '<button type="button" class="jl-qq-chip" data-qq-idx="' + qIdx + '">' + escapeHtml(q) + '</button>';
+    }).join('');
+
+    existing.innerHTML =
+      '<div class="jl-qq-header" id="jlQqHeaderBar">' +
+        '<div class="jl-qq-handle-wrap">' +
+          '<span class="jl-qq-ico" aria-hidden="true">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+          '</span>' +
+          '<span class="jl-qq-title">' + (en ? 'Quick Questions' : 'ചോദ്യങ്ങൾ (ടാപ്പ് ചെയ്ത് അയക്കാം)') + '</span>' +
+        '</div>' +
+        '<button type="button" class="jl-qq-toggle-btn" id="jlQqToggleBtn">' +
+          (qqState.collapsed ? (en ? 'Show ▴' : 'കാണിക്കുക ▴') : (en ? 'Hide ▾' : 'മറയ്ക്കുക ▾')) +
+        '</button>' +
+      '</div>' +
+      '<div class="jl-qq-tabs">' + tabsHtml + '</div>' +
+      '<div class="jl-qq-body">' +
+        '<div class="jl-qq-cat-heading">' + escapeHtml(curGroup.label) + '</div>' +
+        '<div class="jl-qq-chips">' + chipsHtml + '</div>' +
+      '</div>';
+
+    var hdr = existing.querySelector('#jlQqHeaderBar');
+    if (hdr) {
+      hdr.onclick = function() {
+        qqState.collapsed = !qqState.collapsed;
+        renderQuickQuestionsTray();
+      };
+    }
+
+    existing.querySelectorAll('.jl-qq-tab').forEach(function(tabBtn) {
+      tabBtn.onclick = function(ev) {
+        ev.stopPropagation();
+        qqState.activeTabIdx = Number(tabBtn.getAttribute('data-qq-tab')) || 0;
+        qqState.collapsed = false;
+        renderQuickQuestionsTray();
+      };
+    });
+
+    existing.querySelectorAll('.jl-qq-chip').forEach(function(chipBtn) {
+      chipBtn.onclick = function(ev) {
+        ev.stopPropagation();
+        var qi = Number(chipBtn.getAttribute('data-qq-idx'));
+        var txt = curGroup.items[qi];
+        if (txt) sendQuickQuestionNow(txt);
+      };
+    });
+
+    /* Auto-collapse cleanly while typing on mobile keyboard so chat stays spacious */
+    if (!inp.dataset.jlQqFocusBound) {
+      inp.dataset.jlQqFocusBound = '1';
+      inp.addEventListener('focus', function() {
+        if (!qqState.collapsed && window.innerWidth <= 740) {
+          qqState.collapsed = true;
+          var dr = document.getElementById('jlChatQuickQuestions');
+          if (dr) {
+            dr.classList.add('collapsed');
+            if (dr.dataset) dr.dataset.jlQqSig = '';
+            var tb = dr.querySelector('#jlQqToggleBtn');
+            if (tb) tb.textContent = isEn() ? 'Show ▴' : 'കാണിക്കുക ▴';
+          }
+        }
+      });
+    }
+  }
+
+  window.jlEnhanceActiveChatV46 = function() {
+    colorizeAllChatAvatars();
+    renderQuickQuestionsTray();
+  };
+
+  /* Hook inbox list rendering + peer profile modal for avatar colors */
+  var prevRenderConvsV46 = window.renderConversationsList;
+  if (typeof prevRenderConvsV46 === 'function') {
+    window.renderConversationsList = function() {
+      var res = prevRenderConvsV46.apply(this, arguments);
+      colorizeAllChatAvatars();
+      return res;
+    };
+  }
+  var prevOpenPeerV46 = window.openChatPeerProfileModal;
+  if (typeof prevOpenPeerV46 === 'function') {
+    window.openChatPeerProfileModal = function() {
+      var res = prevOpenPeerV46.apply(this, arguments);
+      setTimeout(colorizeAllChatAvatars, 20);
+      return res;
+    };
+  }
+  if (typeof MutationObserver === 'function') {
+    var convBoxEl = document.getElementById('convList');
+    if (convBoxEl) {
+      new MutationObserver(function() { colorizeAllChatAvatars(); }).observe(convBoxEl, { childList: true });
+    }
+  }
+
+  /* =========================================================================
+     3. OLX-STYLE MY ADS CARDS (EXPIRED + ACTIVE + REPUBLISH + MARK AS SOLD)
+     ========================================================================= */
+  function formatShortDateEn(ms) {
+    try {
+      var d = new Date(ms);
+      var months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      return String(d.getDate()).padStart(2, '0') + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    } catch (e) { return ''; }
+  }
+
+  function countChatsForAd(adId) {
+    if (!adId || typeof conversations === 'undefined' || !Array.isArray(conversations)) return 0;
+    return conversations.filter(function(c) { return c && c.adId === adId; }).length;
+  }
+
+  function formatCardTitleV46(ad, modKey, en) {
+    var raw = String((ad && ad.job) || '');
+    if (modKey === 'jobs' && typeof window.jlFormatJobTitle === 'function') {
+      return window.jlFormatJobTitle(raw, en);
+    }
+    var parts = raw.split(' | ');
+    if (parts.length === 2) return en ? parts[1].trim() : parts[0].trim();
+    return raw;
+  }
+
+  function formatCardPriceV46(ad, modKey, en) {
+    var s = String((ad && ad.salary) || '').trim();
+    if (!s) return '';
+    if (modKey === 'jobs' && typeof window.jlFormatUnifiedSalary === 'function') {
+      return window.jlFormatUnifiedSalary(s, en);
+    }
+    if (/^\d[\d,]*$/.test(s)) return '₹' + s;
+    return s;
+  }
+
+  function getModLabelV46(ad, modKey, en) {
+    if (modKey === 'jobs') {
+      return ad.role === 'seeker'
+        ? (en ? 'Job Seeker' : 'ജോലി ആവശ്യം')
+        : (en ? 'Job Vacancy' : 'ജോലി ഒഴിവ്');
+    }
+    var map = {
+      property: en ? 'Property' : 'സ്ഥലം / വീട്',
+      services: en ? 'Services' : 'സർവീസ്',
+      vehicles: en ? 'Vehicles' : 'വാഹനം',
+      electronics: en ? 'Electronics' : 'മൊബൈൽ / TV'
+    };
+    return map[modKey] || (en ? 'Ad' : 'പരസ്യം');
+  }
+
+  window.renderMyAdsModalContent = function() {
+    var box = document.getElementById('myAdsContent');
+    if (!box) return;
+    var en = isEn();
+    var headingEl = document.getElementById('myAdsModalHeading');
+    if (headingEl) headingEl.textContent = en ? 'My Ads' : 'എന്റെ പരസ്യങ്ങൾ';
+
+    var mine = (typeof getMyAds === 'function' ? getMyAds() : []).slice().sort(function(a, b) {
+      return (typeof getAdActivatedMs === 'function' ? getAdActivatedMs(b) - getAdActivatedMs(a) : 0);
+    });
+
+    if (!mine.length) {
+      box.innerHTML =
+        '<div class="my-ads-empty">' +
+          '<p>' + (en ? 'You have not posted any ads yet.' : 'നിങ്ങൾ ഇതുവരെ ഒരു പരസ്യവും പോസ്റ്റ് ചെയ്തിട്ടില്ല.') + '</p>' +
+          '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+            '<button type="button" class="btn btn-employer btn-sm" onclick="closeMyAdsModal();openFormModal(\'employer\')">' + (en ? '+ Post Ad' : '+ പരസ്യം ഇടുക') + '</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    var expMsLen = (typeof AD_EXPIRY_MS === 'number') ? AD_EXPIRY_MS : (10 * 86400000);
+
+    box.innerHTML = '<div class="jl-olx-myads-list">' + mine.map(function(ad) {
+      var modKey = (typeof window.jlGetAdModule === 'function') ? window.jlGetAdModule(ad) : 'jobs';
+      var exp = (typeof getAdExpiryInfo === 'function') ? getAdExpiryInfo(ad) : { isExpired: false, remainingDays: 10 };
+      var safeId = escapeHtml(ad.id);
+      var actMs = (typeof getAdActivatedMs === 'function') ? getAdActivatedMs(ad) : Date.now();
+      var fromStr = formatShortDateEn(actMs);
+      var toStr = formatShortDateEn(actMs + expMsLen);
+      var dateBannerTxt = 'FROM: ' + fromStr + '  ·  TO: ' + toStr;
+
+      var titleDisp = formatCardTitleV46(ad, modKey, en);
+      var priceDisp = formatCardPriceV46(ad, modKey, en);
+      var catBadge = getModLabelV46(ad, modKey, en);
+      var distDisp = (en && typeof jlToEn === 'function') ? jlToEn(ad.district || '') : (ad.district || '');
+      var vilDisp = (en && typeof jlToEn === 'function') ? jlToEn(ad.village || '') : (ad.village || '');
+      var locDisp = [distDisp, vilDisp].filter(Boolean).join(' · ');
+      var chatCnt = countChatsForAd(ad.id);
+
+      var photos = (typeof window.jlGetAdPhotos === 'function') ? window.jlGetAdPhotos(ad) : (ad.photo ? [ad.photo] : []);
+      var mediaHtml = photos.length
+        ? '<div class="jl-olx-myad-banner">' +
+            '<img src="' + escapeHtml(photos[0]) + '" alt="' + escapeHtml(titleDisp) + '" loading="lazy">' +
+            '<div class="jl-olx-date-strip">' + escapeHtml(dateBannerTxt) + '</div>' +
+          '</div>'
+        : '<div class="jl-olx-myad-date-inline"><span>' + escapeHtml(dateBannerTxt) + '</span><span>' + escapeHtml(catBadge) + '</span></div>';
+
+      var statusHtml = exp.isExpired
+        ? '<span class="jl-olx-pill expired">' + (en ? 'EXPIRED' : 'കാലാവധി കഴിഞ്ഞു · EXPIRED') + '</span>'
+        : '<span class="jl-olx-pill active">● ' + (en ? ('ACTIVE · ' + exp.remainingDays + 'd left') : ('ആക്ടീവ് · ' + exp.remainingDays + ' ദിവസം ബാക്കി')) + '</span>';
+
+      var expiredCalloutHtml = exp.isExpired
+        ? '<div class="jl-olx-expired-note">' +
+            (modKey === 'jobs'
+              ? (en
+                  ? 'This ad has expired. If the job is filled, mark it as completed/delete — or click Republish to make it live again.'
+                  : 'ഈ പരസ്യത്തിന്റെ കാലാവധി കഴിഞ്ഞു. ജോലി പൂർത്തിയായെങ്കിൽ ഡിലീറ്റ് ചെയ്യാം, അല്ലെങ്കിൽ വീണ്ടും പോസ്റ്റ് (Republish) ചെയ്യാം.')
+              : (en
+                  ? 'This ad has expired. If you sold it, please mark it as sold — or click Republish to list it again.'
+                  : 'ഈ പരസ്യത്തിന്റെ കാലാവധി കഴിഞ്ഞു. ഇത് വിറ്റുപോയെങ്കിൽ "വിറ്റു / ഡിലീറ്റ്" ചെയ്യാം, അല്ലെങ്കിൽ "Republish" ചെയ്ത് വീണ്ടും കാണിക്കാം.')) +
+          '</div>'
+        : '';
+
+      var soldDelLabel = modKey === 'jobs'
+        ? (en ? 'Mark Filled / Delete' : 'പൂർത്തിയായി / ഡിലീറ്റ്')
+        : (en ? 'Mark as Sold / Delete' : 'വിറ്റു / ഡിലീറ്റ്');
+
+      var btnsHtml = exp.isExpired
+        ? '<div class="jl-olx-btn-row">' +
+            `<button type="button" class="jl-olx-btn jl-olx-btn-danger-outline" onclick="jlOpenAdDeleteSurvey('${safeId}')">🗑️ ${escapeHtml(soldDelLabel)}</button>` +
+            `<button type="button" class="jl-olx-btn jl-olx-btn-republish" onclick="reactivateMyAd('${safeId}', this)">🔄 ${en ? 'Republish' : 'വീണ്ടും പോസ്റ്റ് (Republish)'}</button>` +
+          '</div>'
+        : '<div class="jl-olx-btn-row">' +
+            `<button type="button" class="jl-olx-btn jl-olx-btn-outline" onclick="markMyAdAsFilled('${safeId}', this)">⏸️ ${en ? 'Stop Ad' : 'പരസ്യം നിർത്തുക'}</button>` +
+            `<button type="button" class="jl-olx-btn jl-olx-btn-danger-outline" onclick="jlOpenAdDeleteSurvey('${safeId}')">🗑️ ${escapeHtml(soldDelLabel)}</button>` +
+          '</div>';
+
+      return (
+        '<div class="jl-olx-myad-card' + (exp.isExpired ? ' is-expired' : '') + '">' +
+          mediaHtml +
+          '<div class="jl-olx-myad-body">' +
+            '<div class="jl-olx-status-row">' +
+              statusHtml +
+              '<span class="jl-olx-cat-badge">' + escapeHtml(catBadge) + '</span>' +
+            '</div>' +
+            expiredCalloutHtml +
+            (priceDisp ? '<div class="jl-olx-price">' + escapeHtml(priceDisp) + '</div>' : '') +
+            '<h4 class="jl-olx-title">' + escapeHtml(titleDisp) + '</h4>' +
+            (locDisp ? '<div class="jl-olx-loc"><span>📍 ' + escapeHtml(locDisp) + '</span>' + (ad.phone ? '<span>📞 ' + escapeHtml(ad.phone) + '</span>' : '') + '</div>' : '') +
+            '<div class="jl-olx-stats-strip">' +
+              '<div class="jl-olx-stat-cell"><strong>' + chatCnt + '</strong><span>' + (en ? 'Chats' : 'ചാറ്റുകൾ') + '</span></div>' +
+              '<div class="jl-olx-stat-cell"><strong>' + (exp.isExpired ? '0' : String(exp.remainingDays)) + '</strong><span>' + (en ? 'Days Left' : 'ബാക്കി ദിവസം') + '</span></div>' +
+              '<div class="jl-olx-stat-cell"><strong>' + (exp.isExpired ? (en ? 'Offline' : 'ഓഫ്‌ലൈൻ') : (en ? 'Live' : 'ലൈവ്')) + '</strong><span>' + (en ? 'Status' : 'സ്റ്റാറ്റസ്') + '</span></div>' +
+            '</div>' +
+            btnsHtml +
+          '</div>' +
+        '</div>'
+      );
+    }).join('') + '</div>';
+  };
+
+  /* =========================================================================
+     4. OLX-STYLE "MARK AS SOLD / DELETE REASON" MODAL
+        (Sold through JoliLink vs Outside JoliLink vs Not needed -> Deletes Ad!)
+     ========================================================================= */
+  var deleteSurveyState = {
+    adId: null,
+    reason: ''
+  };
+
+  window.jlSelectDeleteReason = function(reasonKey) {
+    deleteSurveyState.reason = reasonKey;
+    var modal = document.getElementById('jlAdDeleteReasonModal');
+    if (!modal) return;
+    modal.querySelectorAll('.jl-del-opt-card').forEach(function(el) {
+      el.classList.toggle('selected', el.getAttribute('data-reason') === reasonKey);
+    });
+    var btn = document.getElementById('jlDelReasonConfirmBtn');
+    if (btn) btn.disabled = !reasonKey;
+  };
+
+  window.jlCloseAdDeleteSurvey = function() {
+    deleteSurveyState.adId = null;
+    deleteSurveyState.reason = '';
+    var modal = document.getElementById('jlAdDeleteReasonModal');
+    if (modal) modal.classList.remove('show');
+  };
+
+  window.jlConfirmAdDeleteWithReason = async function() {
+    var adId = deleteSurveyState.adId;
+    var reason = deleteSurveyState.reason;
+    if (!adId || !reason) return;
+
+    var btn = document.getElementById('jlDelReasonConfirmBtn');
+    var en = isEn();
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = en ? 'Deleting...' : 'ഡിലീറ്റ് ചെയ്യുന്നു...';
+    }
+
+    var target = (typeof userAds !== 'undefined' && Array.isArray(userAds))
+      ? userAds.find(function(a) { return a.id === adId; })
+      : null;
+
+    try {
+      if (typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
+        var res = await sbClient.from('ads').delete().eq('id', adId);
+        if (res && res.error) throw res.error;
+      }
+
+      /* Record completion source locally for owner insights */
+      try {
+        var logKey = 'jolilink_ad_delete_reasons_v1';
+        var logs = JSON.parse(localStorage.getItem(logKey) || '[]');
+        if (!Array.isArray(logs)) logs = [];
+        logs.unshift({
+          adId: adId,
+          title: target ? String(target.job || '') : '',
+          module: (target && typeof window.jlGetAdModule === 'function') ? window.jlGetAdModule(target) : 'jobs',
+          reason: reason,
+          at: new Date().toISOString()
+        });
+        if (logs.length > 200) logs = logs.slice(0, 200);
+        localStorage.setItem(logKey, JSON.stringify(logs));
+      } catch (eLog) {}
+
+      if (typeof userAds !== 'undefined' && Array.isArray(userAds)) {
+        var kept = userAds.filter(function(a) { return a.id !== adId; });
+        userAds.length = 0;
+        kept.forEach(function(x) { userAds.push(x); });
+      }
+      if (typeof saveAds === 'function') saveAds();
+      if (typeof renderAds === 'function') renderAds();
+      if (typeof updateMyAdCountBadge === 'function') updateMyAdCountBadge();
+      if (typeof window.renderMyAdsModalContent === 'function') window.renderMyAdsModalContent();
+
+      window.jlCloseAdDeleteSurvey();
+
+      var toastMsg = 'Ad deleted';
+      if (reason === 'through_jolilink') {
+        toastMsg = 'Marked as completed via JoliLink & deleted';
+      } else if (reason === 'outside_jolilink') {
+        toastMsg = 'Marked as completed outside JoliLink & deleted';
+      }
+      if (typeof toast === 'function') toast(toastMsg);
+    } catch (err) {
+      console.error('Delete ad error:', err);
+      if (typeof toast === 'function') toast('Could not delete ad. Please try again.');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = en ? 'Confirm & Delete Ad' : 'സ്ഥിരീകരിച്ച് ഡിലീറ്റ് ചെയ്യുക';
+      }
+    }
+  };
+
+  window.jlOpenAdDeleteSurvey = function(adId) {
+    var target = (typeof userAds !== 'undefined' && Array.isArray(userAds))
+      ? userAds.find(function(a) { return a.id === adId; })
+      : null;
+    if (!target) return;
+
+    deleteSurveyState.adId = adId;
+    deleteSurveyState.reason = '';
+
+    var en = isEn();
+    var modKey = (typeof window.jlGetAdModule === 'function') ? window.jlGetAdModule(target) : 'jobs';
+    var isJob = modKey === 'jobs';
+    var titleDisp = formatCardTitleV46(target, modKey, en);
+    var priceDisp = formatCardPriceV46(target, modKey, en);
+    var photos = (typeof window.jlGetAdPhotos === 'function') ? window.jlGetAdPhotos(target) : (target.photo ? [target.photo] : []);
+
+    var headEl = document.getElementById('jlDelReasonHeading');
+    if (headEl) {
+      headEl.textContent = isJob
+        ? (en ? 'Mark Filled / Delete Ad' : 'പരസ്യം ഡിലീറ്റ് ചെയ്യുക')
+        : (en ? 'Mark as Sold / Delete Ad' : 'വിറ്റു / പരസ്യം ഡിലീറ്റ് ചെയ്യുക');
+    }
+
+    var body = document.getElementById('jlAdDeleteReasonBody');
+    if (!body) return;
+
+    var qTitle = isJob
+      ? (en ? 'How was this job ad completed?' : 'ഈ ജോലി / ഒഴിവ് എങ്ങനെയാണ് പൂർത്തിയായത്?')
+      : (en ? 'Where was this item sold / completed?' : 'ഇത് ജോലി ലിങ്ക് വഴിയാണോ വിറ്റത് അതോ പുറത്തുനിന്നോ?');
+
+    var qSub = en
+      ? 'Select an option below to mark your ad and remove it permanently.'
+      : 'താഴെ ഒരെണ്ണം തിരഞ്ഞെടുത്ത് പരസ്യം സ്ഥിരമായി ഡിലീറ്റ് ചെയ്യാം.';
+
+    var opt1Title = isJob
+      ? (en ? 'Completed through JoliLink' : 'ജോലി ലിങ്ക് വഴി ലഭിച്ചു / പൂർത്തിയായി')
+      : (en ? 'Sold through JoliLink' : 'ജോലി ലിങ്ക് വഴി വിറ്റു / പൂർത്തിയായി');
+    var opt1Sub = en
+      ? 'Found the match via JoliLink.com'
+      : 'JoliLink വഴി ബന്ധപ്പെട്ട ആളുമായി ഇടപാട് പൂർത്തിയായി';
+
+    var opt2Title = isJob
+      ? (en ? 'Completed outside JoliLink' : 'ജോലി ലിങ്കിന് പുറത്തുനിന്ന് ലഭിച്ചു')
+      : (en ? 'Sold outside JoliLink' : 'പുറത്തുനിന്ന് വിറ്റു / പൂർത്തിയായി');
+    var opt2Sub = en
+      ? 'Closed via another source or directly'
+      : 'മറ്റു മാർഗ്ഗങ്ങളിലൂടെ വിറ്റു / പൂർത്തിയായി';
+
+    var opt3Title = en ? 'Not needed anymore / Just delete' : 'ഇപ്പോൾ ആവശ്യമില്ല / പരസ്യം നീക്കം ചെയ്യുക';
+    var opt3Sub = en ? 'Remove this listing without marking sold' : 'പരസ്യം ഉടൻ തന്നെ ഡിലീറ്റ് ചെയ്യുക';
+
+    var thumbHtml = photos.length
+      ? '<img src="' + escapeHtml(photos[0]) + '" alt="">'
+      : (isJob ? '💼' : '🏷️');
+
+    body.innerHTML =
+      '<div class="jl-del-ad-preview">' +
+        '<div class="jl-del-ad-thumb">' + thumbHtml + '</div>' +
+        '<div class="jl-del-ad-meta">' +
+          '<strong>' + escapeHtml(titleDisp) + '</strong>' +
+          '<span>' + escapeHtml([priceDisp, target.district].filter(Boolean).join(' · ')) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="jl-del-question-head">' +
+        '<h3>' + escapeHtml(qTitle) + '</h3>' +
+        '<p>' + escapeHtml(qSub) + '</p>' +
+      '</div>' +
+      `<button type="button" class="jl-del-opt-card" data-reason="through_jolilink" onclick="jlSelectDeleteReason('through_jolilink')">` +
+        '<span class="jl-del-radio" aria-hidden="true"></span>' +
+        '<span class="jl-del-jl-badge">ജോലി</span>' +
+        '<span class="jl-del-opt-txt">' +
+          '<strong>' + escapeHtml(opt1Title) + '</strong>' +
+          '<span>' + escapeHtml(opt1Sub) + '</span>' +
+        '</span>' +
+      '</button>' +
+      '<div class="jl-del-or-div"><span>' + (en ? 'or' : 'അല്ലെങ്കിൽ') + '</span></div>' +
+      `<button type="button" class="jl-del-opt-card" data-reason="outside_jolilink" onclick="jlSelectDeleteReason('outside_jolilink')">` +
+        '<span class="jl-del-radio" aria-hidden="true"></span>' +
+        '<span class="jl-del-out-badge" aria-hidden="true">🌐</span>' +
+        '<span class="jl-del-opt-txt">' +
+          '<strong>' + escapeHtml(opt2Title) + '</strong>' +
+          '<span>' + escapeHtml(opt2Sub) + '</span>' +
+        '</span>' +
+      '</button>' +
+      `<button type="button" class="jl-del-opt-card" data-reason="not_needed" onclick="jlSelectDeleteReason('not_needed')">` +
+        '<span class="jl-del-radio" aria-hidden="true"></span>' +
+        '<span class="jl-del-out-badge" aria-hidden="true">🗑️</span>' +
+        '<span class="jl-del-opt-txt">' +
+          '<strong>' + escapeHtml(opt3Title) + '</strong>' +
+          '<span>' + escapeHtml(opt3Sub) + '</span>' +
+        '</span>' +
+      '</button>' +
+      '<button type="button" id="jlDelReasonConfirmBtn" class="jl-del-submit-btn" disabled onclick="jlConfirmAdDeleteWithReason()">' +
+        (isJob ? (en ? 'Confirm & Delete Ad' : 'സ്ഥിരീകരിച്ച് ഡിലീറ്റ് ചെയ്യുക') : (en ? 'Mark as Sold & Delete' : 'സ്ഥിരീകരിച്ച് ഡിലീറ്റ് ചെയ്യുക')) +
+      '</button>';
+
+    var modal = document.getElementById('jlAdDeleteReasonModal');
+    if (modal) modal.classList.add('show');
+  };
+
+  /* Route all owner delete clicks seamlessly to the OLX-style Delete Reason Modal */
+  window.deleteMyAdDirect = function(adId) {
+    window.jlOpenAdDeleteSurvey(adId);
+  };
+
+  /* Close #jlAdDeleteReasonModal on backdrop click */
+  var delReasonModalEl = document.getElementById('jlAdDeleteReasonModal');
+  if (delReasonModalEl) {
+    delReasonModalEl.addEventListener('click', function(ev) {
+      if (ev.target === delReasonModalEl) window.jlCloseAdDeleteSurvey();
+    });
+  }
+
+  /* Initial colorize pass */
+  colorizeAllChatAvatars();
+})();
+</script>
+
+
+<style id="jl-v47-confirm-and-nav-polish-css">
+/* =========================================================================
+   1. PREMIUM IN-APP CONFIRM DIALOG (NO "https://jolilink.com says:")
+   ========================================================================= */
+#jlConfirmDialogModal {
+  z-index: 220 !important;
+  padding: 18px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(15, 23, 42, 0.56) !important;
+}
+.jl-confirm-card {
+  width: min(360px, calc(100vw - 32px));
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 24px;
+  padding: 22px 20px 18px;
+  text-align: center;
+  box-shadow: 0 28px 64px -12px rgba(15, 23, 42, 0.36), 0 6px 18px rgba(15, 23, 42, 0.10);
+  animation: jlConfirmPop .22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+@keyframes jlConfirmPop {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.jl-confirm-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #FFF1F2 0%, #FFE4E6 100%);
+  border: 1px solid #FECDD3;
+  color: #DC2626;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -4px rgba(220, 38, 38, 0.22), inset 0 1.5px 0 #FFFFFF;
+  margin-bottom: 2px;
+}
+.jl-confirm-ico.info-mode {
+  background: linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%);
+  border-color: #BFDBFE;
+  color: #1D4ED8;
+  box-shadow: 0 6px 16px -4px rgba(29, 78, 216, 0.22), inset 0 1.5px 0 #FFFFFF;
+}
+.jl-confirm-question {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.42;
+  word-break: break-word;
+}
+.jl-confirm-subtext {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748B;
+  line-height: 1.42;
+  background: #F8FAFC;
+  border: 1px solid #EEF2F6;
+  border-radius: 11px;
+  padding: 7px 11px;
+  width: 100%;
+  word-break: break-word;
+}
+.jl-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+.jl-confirm-btn {
+  min-height: 45px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 900;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: transform .14s ease, filter .15s ease, background .15s ease;
+}
+.jl-confirm-btn:active { transform: scale(0.96); }
+.jl-confirm-btn.cancel {
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #CBD5E1;
+}
+.jl-confirm-btn.cancel:hover {
+  background: #E2E8F0;
+  color: #0F172A;
+}
+.jl-confirm-btn.ok {
+  border: 0;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+  box-shadow: 0 6px 16px -4px rgba(220, 38, 38, 0.36);
+}
+.jl-confirm-btn.ok.primary-mode {
+  background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
+  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.36);
+}
+
+/* =========================================================================
+   2. CLEAN FLUSH BOTTOM DOCK & COMPACT RESULTS BAR (FIX PULL-TO-REFRESH GAP)
+   ========================================================================= */
+.tv-results-bar {
+  flex-wrap: nowrap !important;
+  padding: 9px 12px !important;
+  gap: 8px !important;
+}
+.tv-results-count {
+  font-size: 13px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+.tv-sort-select {
+  min-height: 34px !important;
+  padding: 4px 9px !important;
+  font-size: 12px !important;
+  flex-shrink: 0 !important;
+}
+@media (max-width: 640px) {
+  .mobile-app-nav {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-top: 1px solid #E2E8F0 !important;
+    padding: 7px 6px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 -8px 26px rgba(15, 23, 42, 0.11) !important;
+  }
+  .tv-shell-container {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .site-footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .toast {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .back-to-top-pill {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+</style>
+
+<script id="jl-v47-confirm-dialog-js">
+(function() {
+  if (window.__jlV47ConfirmLoaded) return;
+  window.__jlV47ConfirmLoaded = true;
+
+  var activeResolve = null;
+
+  var TRASH_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+  var INFO_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+
+  function finishDialog(answer) {
+    var modal = document.getElementById('jlConfirmDialogModal');
+    if (modal) modal.classList.remove('show');
+    var fn = activeResolve;
+    activeResolve = null;
+    if (typeof fn === 'function') fn(Boolean(answer));
+  }
+
+  window.jlCloseConfirmDialog = function() {
+    finishDialog(false);
+  };
+
+  window.jlConfirm = function(opts) {
+    var cfg = (typeof opts === 'string') ? { message: opts } : (opts || {});
+    var en = typeof window.getJoliLang === 'function' && window.getJoliLang() === 'en';
+    var modal = document.getElementById('jlConfirmDialogModal');
+    var qEl = document.getElementById('jlConfirmQuestion');
+    var subEl = document.getElementById('jlConfirmSubtext');
+    var icoEl = document.getElementById('jlConfirmIco');
+    var cancelBtn = document.getElementById('jlConfirmCancelBtn');
+    var okBtn = document.getElementById('jlConfirmOkBtn');
+
+    if (!modal || !qEl || !cancelBtn || !okBtn) {
+      return Promise.resolve(true);
+    }
+
+    if (activeResolve) {
+      try { activeResolve(false); } catch (e) {}
+      activeResolve = null;
+    }
+
+    var isDanger = cfg.danger !== false;
+    qEl.textContent = String(cfg.message || (en ? 'Are you sure?' : 'ഉറപ്പാണോ?'));
+
+    if (subEl) {
+      var sub = String(cfg.subtext || '').trim();
+      if (sub) {
+        subEl.textContent = sub;
+        subEl.style.display = '';
+      } else {
+        subEl.textContent = '';
+        subEl.style.display = 'none';
+      }
+    }
+
+    if (icoEl) {
+      icoEl.className = 'jl-confirm-ico' + (isDanger ? '' : ' info-mode');
+      icoEl.innerHTML = isDanger ? TRASH_ICON : INFO_ICON;
+    }
+
+    cancelBtn.textContent = cfg.cancelText || (en ? 'Cancel' : 'റദ്ദാക്കുക');
+    okBtn.textContent = cfg.confirmText || (isDanger ? (en ? 'Delete' : 'ഡിലീറ്റ് ചെയ്യുക') : (en ? 'Confirm' : 'ഉറപ്പിക്കുക'));
+    okBtn.className = 'jl-confirm-btn ok' + (isDanger ? '' : ' primary-mode');
+
+    return new Promise(function(resolve) {
+      activeResolve = resolve;
+      cancelBtn.onclick = function() { finishDialog(false); };
+      okBtn.onclick = function() { finishDialog(true); };
+      modal.onclick = function(ev) {
+        if (ev.target === modal) finishDialog(false);
+      };
+      modal.classList.add('show');
+    });
+  };
+
+  /* If closed externally (e.g. hardware Back button), resolve cleanly as false */
+  if (typeof MutationObserver === 'function') {
+    var mEl = document.getElementById('jlConfirmDialogModal');
+    if (mEl) {
+      new MutationObserver(function() {
+        if (!mEl.classList.contains('show') && activeResolve) {
+          var fn = activeResolve;
+          activeResolve = null;
+          fn(false);
+        }
+      }).observe(mEl, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
 })();
 </script>
 
