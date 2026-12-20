@@ -2333,7 +2333,8 @@ function initGoogleIdentity() {
 }
 
 function triggerGoogleOneTapAutoLogin(retries = 6) {
-  if (currentUser) return;
+  var _ua = navigator.userAgent || '';
+  if (currentUser || window.JoliAndroid || _ua.indexOf('JoliLinkApp') !== -1 || /; wv\)/i.test(_ua)) return;
   try {
     if (sessionStorage.getItem('jolilink_just_logged_out') === '1') return;
   } catch {}
@@ -2496,11 +2497,15 @@ async function handleGoogleCredentialResponse(response) {
       suggestedName = localU.name;
     } else if (cloudReady && sbClient) {
       try {
-        const { data: existing } = await sbClient
-          .from('users')
-          .select('name')
-          .eq('phone10', uid)
-          .maybeSingle();
+        const lookupRes = await Promise.race([
+          sbClient
+            .from('users')
+            .select('name')
+            .eq('phone10', uid)
+            .maybeSingle(),
+          new Promise(resolve => setTimeout(() => resolve({ data: null }), 3500))
+        ]);
+        const existing = lookupRes && lookupRes.data;
         if (existing && existing.name) {
           suggestedName = existing.name;
         }
@@ -19841,9 +19846,16 @@ if ('serviceWorker' in navigator) {
   };
 
   var nativeLoginTimeout = null;
+  var nativeLoginResumeTimer = null;
+  var nativeLoginInFlight = false;
+  var nativeLoginStartedAt = 0;
+  window.__jlNativeGoogleInFlight = false;
 
   function resetNativeGoogleButtons(diagMsg) {
     clearTimeout(nativeLoginTimeout);
+    clearTimeout(nativeLoginResumeTimer);
+    nativeLoginInFlight = false;
+    window.__jlNativeGoogleInFlight = false;
     document.querySelectorAll('.jl-native-google-btn').forEach(function(b) {
       b.disabled = false;
       var sp = b.querySelector('.jl-ng-txt');
@@ -19859,6 +19871,33 @@ if ('serviceWorker' in navigator) {
       }
     });
   }
+
+  /* Auto-unlock button if Android dialog closes silently without callback (prevents Hang) */
+  function scheduleResumeUnlock() {
+    if (!nativeLoginInFlight) return;
+    if (Date.now() - nativeLoginStartedAt < 1500) return;
+    clearTimeout(nativeLoginResumeTimer);
+    nativeLoginResumeTimer = setTimeout(function() {
+      if (nativeLoginInFlight) {
+        resetNativeGoogleButtons('');
+      }
+    }, 5000);
+  }
+  window.addEventListener('focus', scheduleResumeUnlock);
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) scheduleResumeUnlock();
+  });
+
+  /* Reset stuck state when user closes Login or Profile modal */
+  ['closeGoogleAuthModal', 'closeProfileModal'].forEach(function(fnName) {
+    var origFn = window[fnName];
+    if (typeof origFn === 'function') {
+      window[fnName] = function() {
+        resetNativeGoogleButtons('');
+        return origFn.apply(this, arguments);
+      };
+    }
+  });
 
   /* Accepts either raw JWT idToken string OR JSON string/object { idToken / credential / token } */
   window.onJoliNativeGoogleLogin = function(tokenOrPayload) {
@@ -19882,9 +19921,9 @@ if ('serviceWorker' in navigator) {
     if (idToken && typeof window.handleGoogleCredentialResponse === 'function') {
       window.handleGoogleCredentialResponse({ credential: idToken });
     } else {
-      resetNativeGoogleButtons('Google token received empty. Please try again.');
+      resetNativeGoogleButtons('Google ലോഗിൻ പൂർത്തിയായില്ല. വീണ്ടും ശ്രമിക്കുക.');
       if (typeof window.toast === 'function') {
-        window.toast('Google Sign-In token missing. Please try again.');
+        window.toast('Google Sign-In failed. Please try again.');
       }
     }
   };
@@ -19892,13 +19931,13 @@ if ('serviceWorker' in navigator) {
   window.onJoliNativeGoogleError = function(errMsg) {
     var txt = String(errMsg || '').trim();
     if (!txt || txt.toLowerCase() === 'cancelled' || txt.toLowerCase() === 'canceled') {
-      resetNativeGoogleButtons('ലോഗിൻ പൂർത്തിയായില്ല (Cancelled). വീണ്ടും ശ്രമിക്കുക — തുടർച്ചയായി പരാജയപ്പെടുന്നുണ്ടെങ്കിൽ Play Console SHA-1 ചെക്ക് ചെയ്യുക.');
+      resetNativeGoogleButtons('ലോഗിൻ റദ്ദാക്കി. തുടരാൻ വീണ്ടും Continue with Google ടാപ്പ് ചെയ്യുക.');
       return;
     }
     console.warn('Native Google Sign-In error:', txt);
-    resetNativeGoogleButtons('App Google Sign-In Error: ' + txt.slice(0, 140));
+    resetNativeGoogleButtons('ലോഗിൻ പരാജയപ്പെട്ടു. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');
     if (typeof window.toast === 'function') {
-      window.toast('Google Sign-In failed: ' + txt.slice(0, 95));
+      window.toast('Google Sign-In failed. Please try again.');
     }
   };
 
@@ -19934,14 +19973,18 @@ if ('serviceWorker' in navigator) {
       var btn = box.querySelector('.jl-native-google-btn');
       if (btn) {
         btn.addEventListener('click', function() {
+          if (nativeLoginInFlight) return;
           resetNativeGoogleButtons('');
+          nativeLoginInFlight = true;
+          window.__jlNativeGoogleInFlight = true;
+          nativeLoginStartedAt = Date.now();
           btn.disabled = true;
           var sp = btn.querySelector('.jl-ng-txt');
           if (sp) sp.textContent = 'ലോഗിൻ ചെയ്യുന്നു...';
           clearTimeout(nativeLoginTimeout);
           nativeLoginTimeout = setTimeout(function() {
-            resetNativeGoogleButtons('ആപ്പിൽ നിന്ന് മറുപടി ലഭിച്ചില്ല (Timeout). വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ Play Console SHA-1 പരിശോധിക്കുക.');
-          }, 12000);
+            resetNativeGoogleButtons('ലോഗിൻ സമയം കഴിഞ്ഞു. ഒരിക്കൽ കൂടി Continue with Google ടാപ്പ് ചെയ്യുക.');
+          }, 45000);
           try {
             window.JoliAndroid.startGoogleSignIn();
           } catch (e) {
