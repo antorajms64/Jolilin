@@ -20405,10 +20405,10 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 }
 .jl-msg-del-btn {
   border: 0 !important;
-  background: transparent !important;
-  color: #94a3b8 !important;
-  padding: 2px 4px !important;
-  margin-left: 2px !important;
+  background: rgba(148, 163, 184, 0.14) !important;
+  color: #64748b !important;
+  padding: 3px 5px !important;
+  margin-left: 4px !important;
   border-radius: 6px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -20746,24 +20746,28 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
       if (n.type === 'phone_request' && n.refId && typeof phoneRequests !== 'undefined') {
         var pr = phoneRequests.find(function(r) { return r.id === n.refId; });
         if (pr && pr.status === 'pending') {
+          var prIdSafe = escapeHtml(pr.id);
           inlineActions =
             '<div class="req-actions">' +
-              '<button type="button" class="btn btn-employer btn-sm" onclick="respondPhoneRequest('' + escapeHtml(pr.id) + '', 'accepted')">✅ Accept</button>' +
-              '<button type="button" class="btn btn-danger-soft btn-sm" onclick="respondPhoneRequest('' + escapeHtml(pr.id) + '', 'rejected')">✕ Reject</button>' +
+              `<button type="button" class="btn btn-employer btn-sm" onclick="respondPhoneRequest('${prIdSafe}', 'accepted')">✅ Accept</button>` +
+              `<button type="button" class="btn btn-danger-soft btn-sm" onclick="respondPhoneRequest('${prIdSafe}', 'rejected')">✕ Reject</button>` +
             '</div>';
         }
       } else if (n.type === 'chat_request' && n.convId && typeof conversations !== 'undefined') {
         var cv = conversations.find(function(c) { return c.id === n.convId; });
         if (cv && cv.chatStatus === 'pending_request') {
+          var cvIdSafe = escapeHtml(cv.id);
           inlineActions =
             '<div class="req-actions">' +
-              '<button type="button" class="btn btn-employer btn-sm" onclick="respondChatRequest('' + escapeHtml(cv.id) + '', 'active')">✅ Accept Chat</button>' +
-              '<button type="button" class="btn btn-danger-soft btn-sm" onclick="respondChatRequest('' + escapeHtml(cv.id) + '', 'rejected')">✕ Reject</button>' +
+              `<button type="button" class="btn btn-employer btn-sm" onclick="respondChatRequest('${cvIdSafe}', 'active')">✅ Accept Chat</button>` +
+              `<button type="button" class="btn btn-danger-soft btn-sm" onclick="respondChatRequest('${cvIdSafe}', 'rejected')">✕ Reject</button>` +
             '</div>';
         }
       }
       if (!inlineActions && n.convId) {
-        inlineActions = '<button type="button" class="btn btn-ghost btn-sm" style="width:100%" onclick="openNotificationTarget('' + escapeHtml(n.id) + '', '' + escapeHtml(n.convId) + '')">💬 ' + (isEn() ? 'Open Conversation' : 'സംഭാഷണം തുറക്കുക') + '</button>';
+        var nIdSafe = escapeHtml(n.id);
+        var nConvSafe = escapeHtml(n.convId);
+        inlineActions = `<button type="button" class="btn btn-ghost btn-sm" style="width:100%" onclick="openNotificationTarget('${nIdSafe}', '${nConvSafe}')">💬 ` + (isEn() ? 'Open Conversation' : 'സംഭാഷണം തുറക്കുക') + '</button>';
       }
       return (
         '<div class="req-card unread">' +
@@ -21109,8 +21113,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v44') {
-      localStorage.setItem('jolilink_build_ver', 'v44');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v45') {
+      localStorage.setItem('jolilink_build_ver', 'v45');
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
@@ -21125,6 +21129,35 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
   } catch (e) {}
 
   /* Safety observer so chat delete buttons & menu items ALWAYS attach after any re-render */
+  function enhanceConvListRows() {
+    var box = document.getElementById('convList');
+    if (!box) return;
+    box.querySelectorAll('.conv-item').forEach(function(item) {
+      if (item.querySelector('.jl-conv-del-btn')) return;
+      var oc = item.getAttribute('onclick') || '';
+      var m = oc.match(/selectConversation\('([^']+)'\)/);
+      if (!m) return;
+      var cid = m[1];
+      var div = document.createElement('div');
+      div.className = item.className;
+      div.setAttribute('role', 'button');
+      div.setAttribute('tabindex', '0');
+      div.setAttribute('onclick', oc);
+      div.innerHTML = item.innerHTML;
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'jl-conv-del-btn';
+      delBtn.setAttribute('aria-label', isEn() ? 'Delete chat' : 'ചാറ്റ് ഡിലീറ്റ് ചെയ്യുക');
+      delBtn.setAttribute('title', isEn() ? 'Delete chat' : 'ചാറ്റ് ഡിലീറ്റ് ചെയ്യുക');
+      delBtn.innerHTML = TRASH_SVG;
+      delBtn.addEventListener('click', function(ev) {
+        window.deleteChatConversation(cid, ev);
+      });
+      div.appendChild(delBtn);
+      if (item.parentNode) item.parentNode.replaceChild(div, item);
+    });
+  }
+
   if (typeof MutationObserver === 'function') {
     var chatPaneEl = document.getElementById('chatMainPane');
     if (chatPaneEl) {
@@ -21133,6 +21166,14 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
         if (paneTimer) clearTimeout(paneTimer);
         paneTimer = setTimeout(enhanceChatMessagesAndMenu, 30);
       }).observe(chatPaneEl, { childList: true, subtree: true });
+    }
+    var convListEl = document.getElementById('convList');
+    if (convListEl) {
+      var convTimer = null;
+      new MutationObserver(function() {
+        if (convTimer) clearTimeout(convTimer);
+        convTimer = setTimeout(enhanceConvListRows, 30);
+      }).observe(convListEl, { childList: true });
     }
   }
 
