@@ -4244,7 +4244,10 @@ function closeChatModal() {
 
 function backToInboxList() {
   activeConvId = null;
-  document.getElementById('chatLayout').classList.remove('thread-open');
+  const layoutEl = document.getElementById('chatLayout');
+  if (layoutEl) layoutEl.classList.remove('thread-open');
+  const modalEl = document.getElementById('chatModal');
+  if (modalEl) modalEl.classList.remove('jl-in-thread');
   if (typeof closeChatPeerProfileModal === 'function') closeChatPeerProfileModal();
   renderConversationsList();
 }
@@ -7940,6 +7943,7 @@ setInterval(() => {
     districtSearches: { counts: {}, recent: [] },
     seoSettings: { siteUrl: 'https://jolilink.com', gscVerified: false, gscTag: '', moderationRequired: false }
   };
+  window.ADMIN_STATE = ADMIN_STATE;
 
   function getWorkerBaseUrl() {
     const u = (typeof CLOUDFLARE_CONFIG !== 'undefined' && CLOUDFLARE_CONFIG.apiUrl) ? String(CLOUDFLARE_CONFIG.apiUrl).trim().replace(/\/+$/, '') : '';
@@ -8444,6 +8448,7 @@ setInterval(() => {
     if (typeof renderAds === 'function') renderAds();
   };
 
+  window.renderAdminTabContent = renderAdminTabContent;
   window.switchAdminTab = function(tab) {
     if (!ADMIN_STATE.isAdmin) {
       toast('🔒 Unauthorized admin action blocked.');
@@ -8545,10 +8550,24 @@ setInterval(() => {
   window.jlAdminCopyText = function(txt, label = 'Copied') {
     const val = String(txt || '').trim();
     if (!val) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(val).then(() => toast(`📋 ${label}: ${val}`)).catch(() => toast(val));
-    } else {
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, val.length);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {}
       toast(`📋 ${label}: ${val}`);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(() => toast(`📋 ${label}: ${val}`)).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
     }
   };
 
@@ -8601,6 +8620,15 @@ setInterval(() => {
       `;
     }).join('');
   }
+
+  window.jlAdminGoPage = function(kind, delta) {
+    if (kind === 'users') ADMIN_STATE.usersPage = Math.max(1, (ADMIN_STATE.usersPage || 1) + delta);
+    else if (kind === 'ads') ADMIN_STATE.adsPage = Math.max(1, (ADMIN_STATE.adsPage || 1) + delta);
+    renderAdminTabContent();
+    var adm = document.getElementById('adminDashboardView');
+    if (adm && typeof adm.scrollIntoView === 'function') adm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   function renderAdminTabContent() {
     const box = document.getElementById('jlAdminContent');
@@ -8814,8 +8842,8 @@ setInterval(() => {
         <div class="jl-pager">
           <span>Showing ${slice.length} of ${filtered.length} users (Page ${ADMIN_STATE.usersPage}/${totalPages})</span>
           <div style="display:flex;gap:6px">
-            <button type="button" class="btn btn-ghost btn-sm" ${ADMIN_STATE.usersPage <= 1 ? 'disabled' : ''} onclick="ADMIN_STATE.usersPage--;renderAdminTabContent()">Prev</button>
-            <button type="button" class="btn btn-ghost btn-sm" ${ADMIN_STATE.usersPage >= totalPages ? 'disabled' : ''} onclick="ADMIN_STATE.usersPage++;renderAdminTabContent()">Next</button>
+            <button type="button" class="btn btn-ghost btn-sm" ${ADMIN_STATE.usersPage <= 1 ? 'disabled' : ''} onclick="jlAdminGoPage('users',-1)">Prev</button>
+            <button type="button" class="btn btn-ghost btn-sm" ${ADMIN_STATE.usersPage >= totalPages ? 'disabled' : ''} onclick="jlAdminGoPage('users',1)">Next</button>
           </div>
         </div>
       `;
@@ -8920,8 +8948,8 @@ setInterval(() => {
         <div class="jl-pager">
           <span>Showing ${slice.length} of ${filtered.length} ads (Page ${ADMIN_STATE.adsPage}/${totalPages})</span>
           <div style="display:flex;gap:6px">
-            <button type="button" class="btn btn-ghost btn-sm" ${ADMIN_STATE.adsPage <= 1 ? 'disabled' : ''} onclick="ADMIN_STATE.adsPage--;renderAdminTabContent()">Prev</button>
-            <button type="button" class="btn btn-ghost btn-sm" ${ADMIN_STATE.adsPage >= totalPages ? 'disabled' : ''} onclick="ADMIN_STATE.adsPage++;renderAdminTabContent()">Next</button>
+            <button type="button" class="btn btn-ghost btn-sm" ${ADMIN_STATE.adsPage <= 1 ? 'disabled' : ''} onclick="jlAdminGoPage('ads',-1)">Prev</button>
+            <button type="button" class="btn btn-ghost btn-sm" ${ADMIN_STATE.adsPage >= totalPages ? 'disabled' : ''} onclick="jlAdminGoPage('ads',1)">Next</button>
           </div>
         </div>
       `;
@@ -11778,8 +11806,8 @@ setInterval(() => {
         pagEl.innerHTML = `
           <span style="font-size:12.5px;font-weight:800;color:#334155">${isEn ? `Page ${window.tvCurrentPage} of ${totalPages}` : `പേജ് ${window.tvCurrentPage} / ${totalPages}`}</span>
           <div style="display:flex;gap:8px">
-            <button type="button" class="btn btn-ghost btn-sm" ${window.tvCurrentPage <= 1 ? 'disabled' : ''} onclick="window.tvCurrentPage--;renderAds()">${isEn ? '← Prev' : '← മുമ്പത്തേത്'}</button>
-            <button type="button" class="btn btn-ghost btn-sm" ${window.tvCurrentPage >= totalPages ? 'disabled' : ''} onclick="window.tvCurrentPage++;renderAds()">${isEn ? 'Next →' : 'അടുത്തത് →'}</button>
+            <button type="button" class="btn btn-ghost btn-sm" ${window.tvCurrentPage <= 1 ? 'disabled' : ''} onclick="window.tvCurrentPage--;renderAds();document.getElementById('adsFeed')?.scrollIntoView({behavior:'smooth',block:'start'})">${isEn ? '← Prev' : '← മുമ്പത്തേത്'}</button>
+            <button type="button" class="btn btn-ghost btn-sm" ${window.tvCurrentPage >= totalPages ? 'disabled' : ''} onclick="window.tvCurrentPage++;renderAds();document.getElementById('adsFeed')?.scrollIntoView({behavior:'smooth',block:'start'})">${isEn ? 'Next →' : 'അടുത്തത് →'}</button>
           </div>
         `;
       } else {
@@ -20177,6 +20205,181 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
         saveTmr = setTimeout(run, 180);
       }
     };
+  }
+})();
+</script>
+
+
+<style id="jl-v42-ui-and-chat-fixes-css">
+:root {
+  --jl-safe-top: env(safe-area-inset-top, 0px);
+}
+/* 1. Chat Inbox & Chat Thread Top Safe-Area Fix (prevents status bar overlap in Android edge-to-edge) */
+#chatModal .chat-modal-header {
+  padding: calc(10px + var(--jl-safe-top, env(safe-area-inset-top, 0px))) 14px 10px !important;
+  align-items: center !important;
+}
+#chatModal .olx-chat-head {
+  padding: calc(8px + var(--jl-safe-top, env(safe-area-inset-top, 0px))) 10px 8px !important;
+  min-height: calc(56px + var(--jl-safe-top, env(safe-area-inset-top, 0px))) !important;
+}
+/* 2. Full-screen Form Wizards, Lightbox & Filter Sidebar Top Safe-Area Fix */
+#formModal[data-mod="jobs"] .jl-wiz-header,
+#jlModModal .jl-wiz-header {
+  padding-top: calc(12px + var(--jl-safe-top, env(safe-area-inset-top, 0px))) !important;
+}
+#jlPhotoLightbox .jl-lb-top {
+  padding-top: calc(12px + var(--jl-safe-top, env(safe-area-inset-top, 0px))) !important;
+}
+.tv-filter-sidebar.mobile-open {
+  padding-top: calc(18px + var(--jl-safe-top, env(safe-area-inset-top, 0px))) !important;
+}
+/* 3. Notifications Modal Header: Keep title & 'Mark all read' crisp on one line */
+#notificationsModal .modal-top {
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+#notificationsModal .modal-top h2 {
+  font-size: 16px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+#notificationsModal .modal-top > div {
+  flex-shrink: 0 !important;
+  gap: 6px !important;
+}
+#notificationsModal .modal-top .btn-ghost.btn-sm {
+  white-space: nowrap !important;
+  padding: 6px 10px !important;
+  font-size: 11.5px !important;
+  line-height: 1.2 !important;
+}
+/* 4. Mobile Bottom Sheet, Chat Header & Composer Polish */
+@media (max-width: 640px) {
+  .modal-card,
+  .modal-card.compact {
+    max-height: calc(100dvh - max(32px, var(--jl-safe-top, 0px)) - 12px) !important;
+  }
+  .modal-top h2 {
+    font-size: 16px !important;
+    line-height: 1.28 !important;
+  }
+  #chatModal .chat-modal-header h2 {
+    font-size: 16.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #chatModal .chat-modal-header .btn-ghost.btn-sm {
+    white-space: nowrap !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+  #chatModal .olx-chat-head .btn-req,
+  #chatModal .olx-chat-head .btn-employer,
+  #chatModal .olx-chat-head .btn-pending {
+    padding: 6px 9px !important;
+    font-size: 11.5px !important;
+  }
+  #chatModal .olx-chat-composer {
+    gap: 6px !important;
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #chatModal .jl-resume-chat-btn {
+    padding: 0 9px !important;
+    height: 38px !important;
+    font-size: 11.5px !important;
+  }
+  #chatModal .olx-chat-composer input {
+    padding: 9px 12px !important;
+  }
+  #chatModal .olx-chat-composer input::placeholder {
+    font-size: 13px !important;
+  }
+}
+</style>
+<script id="jl-v42-ui-and-chat-fixes-js">
+(function() {
+  /* Detect real env(safe-area-inset-top); fallback cleanly if Android WebView reports 0px */
+  function syncNativeSafeTop() {
+    try {
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';
+      document.body.appendChild(probe);
+      var insetPx = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+      document.body.removeChild(probe);
+
+      var ua = navigator.userAgent || '';
+      var isNativeApp = Boolean(window.JoliAndroid) || ua.indexOf('JoliLinkApp') !== -1;
+      var isV20 = ua.indexOf('JoliLinkApp/2.0') !== -1;
+
+      if (insetPx > 0) {
+        document.documentElement.style.setProperty('--jl-safe-top', insetPx + 'px');
+      } else if (isNativeApp && !isV20) {
+        document.documentElement.style.setProperty('--jl-safe-top', '34px');
+      }
+    } catch (e) {}
+  }
+  if (document.body) syncNativeSafeTop();
+  else document.addEventListener('DOMContentLoaded', syncNativeSafeTop);
+  window.addEventListener('load', syncNativeSafeTop);
+
+  /* Keep #chatModal.jl-in-thread strictly synced with #chatLayout.thread-open */
+  function syncChatHeaderVisibility() {
+    var modal = document.getElementById('chatModal');
+    var layout = document.getElementById('chatLayout');
+    if (!modal || !layout) return;
+    modal.classList.toggle('jl-in-thread', layout.classList.contains('thread-open'));
+  }
+  var layoutEl = document.getElementById('chatLayout');
+  if (layoutEl && typeof MutationObserver === 'function') {
+    new MutationObserver(syncChatHeaderVisibility).observe(layoutEl, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+  }
+  window.addEventListener('popstate', function() {
+    setTimeout(syncChatHeaderVisibility, 30);
+  });
+
+  /* Consistent Malayalam/English label on Notifications Requests tab */
+  function syncNotifTabLabel() {
+    var tab = document.getElementById('notifTabRequests');
+    var numEl = document.getElementById('notifReqTabNum');
+    if (!tab || !numEl) return;
+    var isEn = typeof window.getJoliLang === 'function' && window.getJoliLang() === 'en';
+    var cnt = numEl.textContent || '0';
+    var label = isEn ? 'Requests' : 'അഭ്യർത്ഥനകൾ';
+    tab.innerHTML = label + ' (<span id="notifReqTabNum">' + cnt + '</span>)';
+  }
+  document.addEventListener('DOMContentLoaded', syncNotifTabLabel);
+  var origOpenNotif = window.openNotificationsModal;
+  if (typeof origOpenNotif === 'function') {
+    window.openNotificationsModal = function() {
+      var res = origOpenNotif.apply(this, arguments);
+      syncNotifTabLabel();
+      return res;
+    };
+  }
+  var origApplyLang = window.applyAppLanguage;
+  if (typeof origApplyLang === 'function') {
+    window.applyAppLanguage = function() {
+      var r = origApplyLang.apply(this, arguments);
+      syncNotifTabLabel();
+      return r;
+    };
+  }
+
+  /* Trigger Service Worker update check so latest index.html loads reliably */
+  if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.getRegistration().then(function(reg) {
+        if (reg && typeof reg.update === 'function') reg.update().catch(function(){});
+      }).catch(function(){});
+    });
   }
 })();
 </script>
