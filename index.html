@@ -20601,8 +20601,12 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
     if (typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
       ids.forEach(function(id) {
         try {
-          sbClient.from('notifications').delete().eq('id', id).catch(function() {
-            try { sbClient.from('notifications').update({ is_read: true }).eq('id', id).catch(function() {}); } catch (e2) {}
+          sbClient.from('notifications').delete().eq('id', id).then(function(res) {
+            if (res && res.error) {
+              try { sbClient.from('notifications').update({ is_read: true }).eq('id', id); } catch (e2) {}
+            }
+          }).catch(function() {
+            try { sbClient.from('notifications').update({ is_read: true }).eq('id', id); } catch (e2) {}
           });
         } catch (e) {}
       });
@@ -20679,7 +20683,12 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
     window.__jlOpenNotifSnapshot = [];
     dismissNotificationIds(allIds);
     if (me10 && typeof cloudReady !== 'undefined' && cloudReady && typeof sbClient !== 'undefined' && sbClient) {
-      try { await sbClient.from('notifications').delete().eq('recipient_phone10', me10); } catch (e) {}
+      try {
+        var delRes = await sbClient.from('notifications').delete().eq('recipient_phone10', me10);
+        if (delRes && delRes.error) {
+          await sbClient.from('notifications').update({ is_read: true }).eq('recipient_phone10', me10);
+        }
+      } catch (e) {}
     }
     window.updateAllBadges();
     window.renderNotificationsContent();
@@ -21097,6 +21106,35 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
       window.syncPrivateMessagingFromCloud(true);
     }
   }, 30000);
+
+  /* Auto-clear stale Service Worker caches once when upgrading to v44 */
+  try {
+    if (localStorage.getItem('jolilink_build_ver') !== 'v44') {
+      localStorage.setItem('jolilink_build_ver', 'v44');
+      if ('caches' in window && caches.keys) {
+        caches.keys().then(function(keys) {
+          keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
+        }).catch(function(){});
+      }
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(r) { r.update().catch(function(){}); });
+        }).catch(function(){});
+      }
+    }
+  } catch (e) {}
+
+  /* Safety observer so chat delete buttons & menu items ALWAYS attach after any re-render */
+  if (typeof MutationObserver === 'function') {
+    var chatPaneEl = document.getElementById('chatMainPane');
+    if (chatPaneEl) {
+      var paneTimer = null;
+      new MutationObserver(function() {
+        if (paneTimer) clearTimeout(paneTimer);
+        paneTimer = setTimeout(enhanceChatMessagesAndMenu, 30);
+      }).observe(chatPaneEl, { childList: true, subtree: true });
+    }
+  }
 
   pruneLocalDeletedAndDismissed();
   syncNativeBridgeSession();
