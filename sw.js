@@ -1,5 +1,5 @@
-// JoliLink Service Worker v45 (Network-First for HTML so updates appear immediately)
-const CACHE_NAME = 'jolilink-cache-v45';
+// JoliLink Service Worker v47 (Network-First for HTML so updates appear immediately)
+const CACHE_NAME = 'jolilink-cache-v47';
 const STATIC_ASSETS = [
   '/favicon.png',
   '/icon-192.png',
