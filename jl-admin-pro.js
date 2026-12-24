@@ -1,6 +1,6 @@
-/* JoliLink Pro & Anti-Hack Security Module (v2.1)
+/* JoliLink Pro & Anti-Hack Security Module (v3.0 — Anti-Hang Fixed)
    Includes: Daily Website/App Analytics, Admin Wishes Notification + Popup,
-   Top Scrolling Ticker, Security Monitor, WhatsApp Job Digest & Excel CSV Export */
+   Top Scrolling Ticker (Zero-Hang), Security Monitor, WhatsApp Job Digest & Excel CSV Export */
 (function () {
   "use strict";
 
@@ -26,7 +26,10 @@
 
   var ADMIN_KEY_STORAGE = "jl_admin_key_v1";
   var cachedTicker = null;
+  var lastTickerSig = "";
   var activeProTab = "visits";
+  var isSyncingDom = false;
+  var syncTimer = null;
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -59,7 +62,6 @@
     return Object.assign({ "X-Admin-Key": getAdminKey() }, extra || {});
   }
 
-  // Automatically attach X-Admin-Key to existing Admin Dashboard requests (e.g., site_pages updates)
   if (typeof window.fetch === "function" && !window.__jlAdminFetchPatched) {
     window.__jlAdminFetchPatched = true;
     var origFetch = window.fetch.bind(window);
@@ -136,17 +138,18 @@
     st.textContent =
       ".nav-dropdown{z-index:125 !important;}" +
       "#jlFixedTopShell{z-index:46 !important;}" +
-      "#jlTopTickerBar{width:100%;overflow:hidden;position:relative;z-index:2;display:flex;align-items:center;min-height:31px;border-bottom:1px solid rgba(255,255,255,0.16);cursor:pointer;}" +
-      ".jl-ticker-badge{flex-shrink:0;z-index:3;padding:4px 9px;font-size:10.5px;font-weight:900;background:rgba(0,0,0,0.28);color:#FFE055;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}" +
+      "#jlTopTickerBar{width:100%;overflow:hidden;position:relative;z-index:2;display:flex;align-items:center;min-height:32px;border-bottom:1px solid rgba(255,255,255,0.16);cursor:pointer;contain:layout style;}" +
+      ".jl-ticker-badge{flex-shrink:0;z-index:3;padding:5px 9px;font-size:10.5px;font-weight:900;background:rgba(0,0,0,0.28);color:#FFE055;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}" +
       ".jl-ticker-viewport{flex:1;min-width:0;overflow:hidden;white-space:nowrap;position:relative;padding:5px 0;}" +
-      ".jl-ticker-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform;animation:jlProMarquee var(--jl-tick-spd,24s) linear infinite;}" +
+      ".jl-ticker-track{display:inline-flex;align-items:center;white-space:nowrap;min-width:200%;animation:jlProMarquee var(--jl-tick-spd,24s) linear infinite;}" +
       "#jlTopTickerBar:hover .jl-ticker-track,#jlTopTickerBar:active .jl-ticker-track{animation-play-state:paused;}" +
+      ".jl-ticker-half{display:inline-flex;align-items:center;min-width:100%;flex-shrink:0;}" +
       ".jl-ticker-item{display:inline-block;padding-right:48px;font-size:12.5px;font-weight:800;line-height:1.35;}" +
       "@keyframes jlProMarquee{0%{transform:translate3d(0,0,0);}100%{transform:translate3d(-50%,0,0);}}" +
       "#jlWishPopupModal{display:none;position:fixed;inset:0;z-index:180;background:rgba(15,23,42,0.62);align-items:center;justify-content:center;padding:16px;}" +
       "#jlWishPopupModal.show{display:flex;}" +
-      ".jl-wish-card{width:min(400px,100%);background:#FFFFFF;border-radius:24px;overflow:hidden;box-shadow:0 24px 64px rgba(15,23,42,0.34);text-align:center;animation:jlWishPop .28s cubic-bezier(0.22,1,0.36,1) both;}" +
-      "@keyframes jlWishPop{from{opacity:0;transform:scale(0.9) translateY(14px);}to{opacity:1;transform:scale(1) translateY(0);}}" +
+      ".jl-wish-card{width:min(400px,100%);background:#FFFFFF;border-radius:24px;overflow:hidden;box-shadow:0 24px 64px rgba(15,23,42,0.34);text-align:center;animation:jlWishPop .26s cubic-bezier(0.22,1,0.36,1) both;}" +
+      "@keyframes jlWishPop{from{opacity:0;transform:scale(0.92) translateY(12px);}to{opacity:1;transform:scale(1) translateY(0);}}" +
       ".jl-wish-top{padding:24px 18px 18px;background:linear-gradient(135deg,#E61C64 0%,#B80D4D 100%);color:#FFFFFF;}" +
       ".jl-wish-emoji{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;background:rgba(255,255,255,0.20);border:1.5px solid rgba(255,255,255,0.38);display:grid;place-items:center;font-size:34px;}" +
       ".jl-wish-top h3{margin:0;font-size:19px;font-weight:900;line-height:1.3;color:#FFFFFF;}" +
@@ -206,52 +209,78 @@
     } catch (e) {}
   }
 
-  function renderTickerBar(ticker) {
+  // FIXED: Idempotent signature guard prevents infinite DOM mutation loop & app hang
+  function renderTickerBar(ticker, force) {
     cachedTicker = ticker || null;
-    var existing = document.getElementById("jlTopTickerBar");
     var shell = document.getElementById("jlFixedTopShell");
     if (!shell) return;
 
     var home = document.getElementById("homeView");
-    var onHome = !home || home.style.display !== "none";
-    var text = isEnglishMode()
+    var leg = document.getElementById("legalPageView");
+    var adm = document.getElementById("adminDashboardView");
+    var onHome = true;
+    if (home && home.style.display === "none") onHome = false;
+    if (leg && leg.style.display === "block") onHome = false;
+    if (adm && adm.style.display === "block") onHome = false;
+
+    var eng = isEnglishMode();
+    var text = eng
       ? (ticker && (ticker.text_en || ticker.text_ml)) || ""
       : (ticker && (ticker.text_ml || ticker.text_en)) || "";
+    var active = Boolean(ticker && ticker.enabled && text && onHome);
+    var bg = (ticker && ticker.bg_color) || "#D8125B";
+    var fg = (ticker && ticker.text_color) || "#FFFFFF";
+    var spd = Math.min(Math.max(Number(ticker && ticker.speed) || 24, 10), 60);
+    var link = safeUrl(ticker && ticker.link);
 
-    if (!ticker || !ticker.enabled || !text || !onHome) {
-      if (existing) existing.remove();
-      if (typeof window.jlSyncFixedTopShell === "function") window.jlSyncFixedTopShell();
-      return;
+    var sig = [active ? "1" : "0", eng ? "en" : "ml", text, bg, fg, spd, link].join("|");
+    var existing = document.getElementById("jlTopTickerBar");
+
+    if (!force && sig === lastTickerSig) {
+      if ((active && existing) || (!active && !existing)) return;
     }
 
-    if (!existing) {
-      existing = document.createElement("div");
-      existing.id = "jlTopTickerBar";
-      var header = shell.querySelector("header.header");
-      if (header && header.nextSibling) shell.insertBefore(existing, header.nextSibling);
-      else shell.appendChild(existing);
+    lastTickerSig = sig;
+    isSyncingDom = true;
+    try {
+      if (!active) {
+        if (existing) existing.remove();
+        if (typeof window.jlSyncFixedTopShell === "function") setTimeout(window.jlSyncFixedTopShell, 40);
+        return;
+      }
+
+      if (!existing) {
+        existing = document.createElement("div");
+        existing.id = "jlTopTickerBar";
+        var header = shell.querySelector("header.header");
+        if (header && header.nextSibling) shell.insertBefore(existing, header.nextSibling);
+        else shell.appendChild(existing);
+      }
+
+      existing.style.background = bg;
+      existing.style.color = fg;
+      existing.style.setProperty("--jl-tick-spd", spd + "s");
+      existing.onclick = function () { if (link) window.open(link, "_blank", "noopener"); };
+
+      var badgeTxt = eng ? "📢 UPDATE" : "📢 അറിയിപ്പ്";
+      var itemHtml = '<span class="jl-ticker-item">' + esc(text) + "</span>";
+      existing.innerHTML =
+        '<span class="jl-ticker-badge">' + badgeTxt + "</span>" +
+        '<div class="jl-ticker-viewport"><div class="jl-ticker-track">' +
+          '<span class="jl-ticker-half">' + itemHtml + itemHtml + "</span>" +
+          '<span class="jl-ticker-half" aria-hidden="true">' + itemHtml + itemHtml + "</span>" +
+        "</div></div>";
+
+      if (typeof window.jlSyncFixedTopShell === "function") setTimeout(window.jlSyncFixedTopShell, 40);
+    } finally {
+      setTimeout(function () { isSyncingDom = false; }, 60);
     }
-
-    var link = safeUrl(ticker.link);
-    existing.style.background = ticker.bg_color || "#D8125B";
-    existing.style.color = ticker.text_color || "#FFFFFF";
-    existing.style.setProperty("--jl-tick-spd", Math.min(Math.max(Number(ticker.speed) || 24, 10), 60) + "s");
-    existing.onclick = function () { if (link) window.open(link, "_blank", "noopener"); };
-
-    existing.innerHTML =
-      '<span class="jl-ticker-badge">' + (isEnglishMode() ? "📢 UPDATE" : "📢 അറിയിപ്പ്") + "</span>" +
-      '<div class="jl-ticker-viewport"><div class="jl-ticker-track">' +
-        '<span class="jl-ticker-item">' + esc(text) + "</span>" +
-        '<span class="jl-ticker-item" aria-hidden="true">' + esc(text) + "</span>" +
-      "</div></div>";
-
-    if (typeof window.jlSyncFixedTopShell === "function") setTimeout(window.jlSyncFixedTopShell, 30);
   }
 
   function loadTicker() {
     fetch(API_BASE + "/api/ticker")
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.ok) renderTickerBar(d.ticker); })
+      .then(function (d) { if (d && d.ok) renderTickerBar(d.ticker, true); })
       .catch(function () {});
   }
 
@@ -261,10 +290,12 @@
     if (bcId) { try { localStorage.setItem("jl_seen_wish_" + bcId, "1"); } catch (e) {} }
   }
 
-  function showWishPopup(bc) {
+  function showWishPopup(bc, retriesLeft) {
     if (!bc || !bc.id) return;
     if (document.querySelector(".modal.show")) {
-      setTimeout(function () { showWishPopup(bc); }, 4000);
+      if ((retriesLeft || 0) > 0) {
+        setTimeout(function () { showWishPopup(bc, retriesLeft - 1); }, 3500);
+      }
       return;
     }
     var modal = document.getElementById("jlWishPopupModal");
@@ -299,35 +330,43 @@
           if (Date.now() - new Date(bc.created_at).getTime() > 7 * 86400000) continue;
           var seen = false;
           try { seen = localStorage.getItem("jl_seen_wish_" + bc.id) === "1"; } catch (e) {}
-          if (!seen) { setTimeout(function () { showWishPopup(bc); }, 1800); break; }
+          if (!seen) { setTimeout(function () { showWishPopup(bc, 4); }, 1800); break; }
         }
       })
       .catch(function () {});
   }
 
-  // Sibling wrapper prevents existing Admin tab re-renders from wiping typed text
+  // FIXED: Never writes style unless visibility actually changed
   function syncAdminProCard() {
     var adm = document.getElementById("adminDashboardView");
     var wrap = document.getElementById("jlProAdminWrap");
     var isVisible = Boolean(adm && adm.style.display !== "none" && adm.offsetParent !== null);
 
     if (!adm) {
-      if (wrap) wrap.style.display = "none";
+      if (wrap && wrap.style.display !== "none") {
+        isSyncingDom = true;
+        wrap.style.display = "none";
+        setTimeout(function () { isSyncingDom = false; }, 40);
+      }
       return;
     }
 
     if (!wrap) {
+      isSyncingDom = true;
       wrap = document.createElement("section");
       wrap.id = "jlProAdminWrap";
       wrap.innerHTML = '<div id="jlProAdminCard"></div>';
       if (adm.nextSibling) adm.parentNode.insertBefore(wrap, adm.nextSibling);
       else adm.parentNode.appendChild(wrap);
+      setTimeout(function () { isSyncingDom = false; }, 40);
     }
 
-    var wasVisible = wrap.style.display === "block";
-    wrap.style.display = isVisible ? "block" : "none";
-    if (isVisible && !wasVisible) {
-      renderAdminShell();
+    var desired = isVisible ? "block" : "none";
+    if (wrap.style.display !== desired) {
+      isSyncingDom = true;
+      wrap.style.display = desired;
+      if (isVisible) renderAdminShell();
+      setTimeout(function () { isSyncingDom = false; }, 60);
     }
   }
 
@@ -599,7 +638,7 @@
         btn.disabled = false; btn.textContent = "💾 സേവ് ചെയ്ത് ലൈവ് ആക്കുക";
         if (handleAuthFail(res.status, res.data && res.data.error)) return;
         if (res.data && res.data.ok) {
-          renderTickerBar(res.data.ticker);
+          renderTickerBar(res.data.ticker, true);
           showNotice(res.data.ticker.enabled ? "✅ സ്ക്രോളിംഗ് ടെക്സ്റ്റ് ലൈവായി!" : "ഓഫ് ചെയ്തു.", "success");
         } else {
           showNotice((res.data && res.data.error) || "സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല!", "error");
@@ -726,6 +765,17 @@
     exportCsv: exportCsv
   };
 
+  function scheduleSync() {
+    if (isSyncingDom) return;
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      syncTimer = null;
+      if (isSyncingDom) return;
+      syncAdminProCard();
+      if (cachedTicker) renderTickerBar(cachedTicker, false);
+    }, 120);
+  }
+
   function boot() {
     injectStyles();
     trackVisit();
@@ -736,18 +786,30 @@
     var langBtn = document.getElementById("headerLangBtn");
     if (langBtn) {
       langBtn.addEventListener("click", function () {
-        setTimeout(function () { if (cachedTicker) renderTickerBar(cachedTicker); }, 120);
+        setTimeout(function () { if (cachedTicker) renderTickerBar(cachedTicker, false); }, 150);
       });
     }
 
+    // FIXED: Only watch #homeView, #legalPageView, #adminDashboardView style (NO subtree!) + direct children of #appShell
     if (typeof MutationObserver === "function") {
-      var obs = new MutationObserver(function () {
-        syncAdminProCard();
-        if (cachedTicker) renderTickerBar(cachedTicker);
-      });
-      obs.observe(document.getElementById("appShell") || document.body, {
-        childList: true, subtree: true, attributes: true, attributeFilter: ["style"]
-      });
+      var viewObs = new MutationObserver(scheduleSync);
+      var watchTargets = ["homeView", "legalPageView", "adminDashboardView"];
+      for (var i = 0; i < watchTargets.length; i++) {
+        var el = document.getElementById(watchTargets[i]);
+        if (el) viewObs.observe(el, { attributes: true, attributeFilter: ["style"] });
+      }
+      var shell = document.getElementById("appShell");
+      if (shell) {
+        var childObs = new MutationObserver(function () {
+          var adm = document.getElementById("adminDashboardView");
+          if (adm && !adm.__jlObsAttached) {
+            adm.__jlObsAttached = true;
+            viewObs.observe(adm, { attributes: true, attributeFilter: ["style"] });
+          }
+          scheduleSync();
+        });
+        childObs.observe(shell, { childList: true });
+      }
     }
   }
 
