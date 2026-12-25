@@ -7747,6 +7747,7 @@ setInterval(() => {
 
     <div class="jl-admin-tabs" role="tablist">
       <button type="button" class="jl-admin-tab active" id="jlTabOverview" onclick="switchAdminTab('overview')">Overview</button>
+      <button type="button" class="jl-admin-tab jl-pro-tab-highlight" id="jlTabPro" onclick="switchAdminTab('pro')">⚡ Pro Controls</button>
       <button type="button" class="jl-admin-tab" id="jlTabDistricts" onclick="switchAdminTab('districts')">District Searches</button>
       <button type="button" class="jl-admin-tab" id="jlTabUsers" onclick="switchAdminTab('users')">Users (<span id="jlTabUsersCnt">0</span>)</button>
       <button type="button" class="jl-admin-tab" id="jlTabAds" onclick="switchAdminTab('ads')">Job Ads (<span id="jlTabAdsCnt">0</span>)</button>
@@ -7756,6 +7757,7 @@ setInterval(() => {
     </div>
 
     <div id="jlAdminContent"></div>
+    <div id="jlProAdminWrap" style="display:none"><div id="jlProAdminCard"></div></div>
   </div>
 </section>
 
@@ -8464,9 +8466,11 @@ setInterval(() => {
     if (legal) legal.style.display = 'none';
     if (adm) adm.style.display = 'block';
     if (typeof window.jlSyncLocBarVisibility === 'function') window.jlSyncLocBarVisibility();
+    if (window.JLPro && typeof window.JLPro.syncAdmin === 'function') window.JLPro.syncAdmin(ADMIN_STATE.activeTab || 'overview');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await pingLivePresence(true);
     await refreshAdminDashboardData();
+    if (window.JLPro && typeof window.JLPro.syncAdmin === 'function') window.JLPro.syncAdmin(ADMIN_STATE.activeTab || 'overview');
     startAdminLivePolling();
   };
 
@@ -8488,11 +8492,14 @@ setInterval(() => {
       return;
     }
     ADMIN_STATE.activeTab = tab;
-    ['overview', 'districts', 'users', 'ads', 'reports', 'logs', 'backup'].forEach(t => {
+    ['overview', 'pro', 'districts', 'users', 'ads', 'reports', 'logs', 'backup'].forEach(t => {
       const el = document.getElementById('jlTab' + t.charAt(0).toUpperCase() + t.slice(1));
       if (el) el.classList.toggle('active', t === tab);
     });
-    renderAdminTabContent();
+    const contentEl = document.getElementById('jlAdminContent');
+    if (contentEl) contentEl.style.display = (tab === 'pro') ? 'none' : '';
+    if (tab !== 'pro') renderAdminTabContent();
+    if (window.JLPro && typeof window.JLPro.syncAdmin === 'function') window.JLPro.syncAdmin(tab);
   };
 
   window.jlAdminFilterAdsByUser = function(uid) {
@@ -8666,6 +8673,12 @@ setInterval(() => {
     const box = document.getElementById('jlAdminContent');
     if (!box) return;
     const tab = ADMIN_STATE.activeTab;
+    if (tab === 'pro') {
+      box.style.display = 'none';
+      if (window.JLPro && typeof window.JLPro.syncAdmin === 'function') window.JLPro.syncAdmin('pro');
+      return;
+    }
+    box.style.display = '';
 
     const onlineList = ADMIN_STATE.onlineSessions || [];
     const loggedInOnline = onlineList.filter(x => x.isLoggedIn);
@@ -21101,8 +21114,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v50') {
-      localStorage.setItem('jolilink_build_ver', 'v50');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v51') {
+      localStorage.setItem('jolilink_build_ver', 'v51');
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
@@ -23447,9 +23460,13 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
 .jl-wish-btn-ok{flex:1;min-width:120px;min-height:44px;border:0;border-radius:13px;background:linear-gradient(135deg,#E61C64 0%,#B80D4D 100%);color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;}
 .jl-wish-btn-link{flex:1;min-width:120px;min-height:44px;border:1.5px solid #E2E8F0;border-radius:13px;background:#F8FAFC;color:#0F172A;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
 
-/* 5. Admin Pro & Security Controls */
-#jlProAdminWrap{max-width:1320px;margin:0 auto 36px;padding:0 4%;display:none;}
-#jlProAdminCard{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;padding:18px;box-shadow:0 6px 24px rgba(15,23,42,0.06);}
+/* 5. Admin Pro & Security Controls (Embedded cleanly inside Admin Dashboard) */
+.jl-admin-tab.jl-pro-tab-highlight{color:#B80D4D;background:#FFF1F4;border:1px solid #FECDD6;}
+.jl-admin-tab.jl-pro-tab-highlight.active{background:linear-gradient(135deg,#E61C64 0%,#B80D4D 100%) !important;color:#FFFFFF !important;border-color:transparent !important;box-shadow:0 4px 12px rgba(226,28,100,0.28);}
+#jlProAdminWrap{width:100%;margin:18px 0 0;padding:18px 0 0;border-top:2px dashed #E2E8F0;display:none;}
+#jlProAdminWrap.jl-pro-solo{margin:0;padding:0;border-top:0;}
+#jlProAdminCard{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(15,23,42,0.05);}
+#jlProAdminWrap.jl-pro-solo #jlProAdminCard{border:0;box-shadow:none;padding:2px 0 0;border-radius:0;}
 .jl-pro-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #ECEEF2;margin-bottom:14px;}
 .jl-pro-head h2{margin:0;font-size:17px;font-weight:900;color:#0F172A;display:flex;align-items:center;gap:7px;}
 .jl-pro-tabs{display:flex;gap:6px;flex-wrap:wrap;background:#F4F5F7;padding:5px;border-radius:13px;border:1px solid #E5E7EB;margin-bottom:14px;}
@@ -23517,8 +23534,10 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
 }
 
 @media(max-width:640px){
-  #jlProAdminWrap{padding:0 3% calc(108px + env(safe-area-inset-bottom, 0px));}
-  #jlProAdminCard{padding:13px;border-radius:16px;}
+  #jlProAdminWrap{margin-top:14px;padding:14px 0 0;}
+  #jlProAdminWrap.jl-pro-solo{margin-top:0;padding:0;}
+  #jlProAdminCard{padding:12px;border-radius:15px;}
+  #jlProAdminWrap.jl-pro-solo #jlProAdminCard{padding:2px 0 0;}
   .jl-pro-row{grid-template-columns:1fr;}
   .jl-pro-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .jl-mod-pills-row{gap:4px;}
@@ -24073,42 +24092,60 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     );
   }
 
-  function syncAdminProCard() {
+  var lastProRenderAuth = null;
+  function refreshModuleCountPills() {
+    var wrap = document.getElementById("jlProAdminCard");
+    if (!wrap) return;
+    var row = wrap.querySelector(".jl-mod-pills-row");
+    if (!row) return;
+    var tmp = document.createElement("div");
+    tmp.innerHTML = getModuleCountsHtml();
+    if (tmp.firstElementChild) row.replaceWith(tmp.firstElementChild);
+  }
+
+  function syncAdminProCard(tabHint) {
     var adm = document.getElementById("adminDashboardView");
     var wrap = document.getElementById("jlProAdminWrap");
-    var isVisible = Boolean(adm && adm.style.display !== "none" && adm.offsetParent !== null);
-
-    if (!adm) {
-      if (wrap && wrap.style.display !== "none") {
-        isSyncingDom = true;
-        wrap.style.display = "none";
-        setTimeout(function () { isSyncingDom = false; }, 40);
-      }
-      return;
-    }
+    if (!adm) return;
 
     if (!wrap) {
-      isSyncingDom = true;
-      wrap = document.createElement("section");
+      var cardHost = adm.querySelector(".jl-admin-card") || adm;
+      wrap = document.createElement("div");
       wrap.id = "jlProAdminWrap";
       wrap.innerHTML = '<div id="jlProAdminCard"></div>';
-      if (adm.nextSibling) adm.parentNode.insertBefore(wrap, adm.nextSibling);
-      else adm.parentNode.appendChild(wrap);
-      setTimeout(function () { isSyncingDom = false; }, 40);
+      cardHost.appendChild(wrap);
     }
 
-    var desired = isVisible ? "block" : "none";
-    if (wrap.style.display !== desired) {
-      isSyncingDom = true;
-      wrap.style.display = desired;
-      if (isVisible) renderAdminShell();
-      setTimeout(function () { isSyncingDom = false; }, 60);
+    var admOpen = Boolean(adm.style.display === "block" || (adm.style.display !== "none" && adm.offsetParent !== null));
+    var curTab = tabHint;
+    if (!curTab) {
+      var proBtn = document.getElementById("jlTabPro");
+      var ovBtn = document.getElementById("jlTabOverview");
+      if (proBtn && proBtn.classList.contains("active")) curTab = "pro";
+      else if (ovBtn && ovBtn.classList.contains("active")) curTab = "overview";
+      else curTab = "other";
+    }
+
+    var shouldShow = admOpen && (curTab === "pro" || curTab === "overview");
+    wrap.classList.toggle("jl-pro-solo", curTab === "pro");
+    wrap.style.display = shouldShow ? "block" : "none";
+
+    if (shouldShow) {
+      var card = document.getElementById("jlProAdminCard");
+      var authed = Boolean(getAdminKey());
+      if (!card || !card.firstElementChild || lastProRenderAuth !== authed) {
+        lastProRenderAuth = authed;
+        renderAdminShell();
+      } else {
+        refreshModuleCountPills();
+      }
     }
   }
 
   function renderAdminShell() {
     var card = document.getElementById("jlProAdminCard");
     if (!card) return;
+    lastProRenderAuth = Boolean(getAdminKey());
 
     if (!getAdminKey()) {
       card.innerHTML =
@@ -24501,7 +24538,8 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     makeWaDigest: makeWaDigest,
     copyWaDigest: copyWaDigest,
     exportCsv: exportCsv,
-    sharePoster: shareAdPoster
+    sharePoster: shareAdPoster,
+    syncAdmin: syncAdminProCard
   };
 
   function scheduleSync() {
