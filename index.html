@@ -1393,7 +1393,7 @@ body.jl-mod-electronics{
           </button>
           <button type="button" class="jl-sw-ftab" data-mod="electronics" role="tab" aria-selected="false" onclick="jlSwitchModule('electronics')">
             <span class="jl-sw-ftab-ico" aria-hidden="true"><svg class="jl-i3d" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3.5" y="6" width="18" height="13.5" rx="3" fill="url(#g3dDark)"/><rect x="5.3" y="7.8" width="14.4" height="9.8" rx="1.5" fill="url(#g3dCyan)"/><path d="M6 8.5h13v3.5c-3.5 1.4-9.5 1.4-13 0V8.5z" fill="url(#g3dGloss)"/><path d="M9.5 21.5h6" stroke="url(#g3dSilver)" stroke-width="2.4" stroke-linecap="round"/><rect x="17.5" y="10.5" width="11" height="17" rx="3" fill="url(#g3dPurple)"/><rect x="19.1" y="12.6" width="7.8" height="11.6" rx="1.3" fill="url(#g3dGoldSoft)"/><circle cx="23" cy="25.7" r="0.9" fill="#FFFFFF"/></svg></span>
-            <span class="jl-sw-ftab-ml">മൊബൈൽ/TV</span>
+            <span class="jl-sw-ftab-ml">ഇലക്ട്രോണിക്സ്</span>
           </button>
         </div>
         <div class="jl-sw-hero-body" id="jlSwHeroBody">
@@ -20143,7 +20143,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
     right: 0 !important;
     bottom: 0 !important;
     border-radius: 20px 20px 0 0 !important;
-    padding: 7px 6px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 7px 6px calc(8px + var(--jl-safe-bottom, 0px)) !important;
     background: #FFFFFF !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -21118,8 +21118,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v53') {
-      localStorage.setItem('jolilink_build_ver', 'v53');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v57') {
+      localStorage.setItem('jolilink_build_ver', 'v57');
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
@@ -22765,7 +22765,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
       property: en ? 'Property' : 'സ്ഥലം / വീട്',
       services: en ? 'Services' : 'സർവീസ്',
       vehicles: en ? 'Vehicles' : 'വാഹനം',
-      electronics: en ? 'Electronics' : 'മൊബൈൽ / TV'
+      electronics: en ? 'Electronics' : 'ഇലക്ട്രോണിക്സ്'
     };
     return map[modKey] || (en ? 'Ad' : 'പരസ്യം');
   }
@@ -23223,7 +23223,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
     border-right: 0 !important;
     border-bottom: 0 !important;
     border-top: 1px solid #E2E8F0 !important;
-    padding: 7px 6px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 7px 6px calc(8px + var(--jl-safe-bottom, 0px)) !important;
     background: #FFFFFF !important;
     box-shadow: 0 -8px 26px rgba(15, 23, 42, 0.11) !important;
   }
@@ -23335,6 +23335,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
 
 <style id="jl-v48-final-polish-css">
+:root{--jl-safe-bottom:0px;}
 /* 1. Fix Z-Index so top-right hamburger menu NEVER hides behind fixed top shell */
 .nav-dropdown{z-index:135 !important;}
 #jlFixedTopShell{z-index:46 !important;}
@@ -23411,8 +23412,28 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     flex-shrink:0 !important;
   }
 
-  /* Bottom App Navigation: keep all 5 Malayalam labels cleanly inside screen */
-  .mobile-app-nav{padding:6px 4px calc(7px + env(safe-area-inset-bottom, 0px)) !important;gap:1px !important;}
+  /* Bottom App Navigation: flush at bottom with zero Android double safe-area gap */
+  .mobile-app-nav{
+    left:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    width:100% !important;
+    margin:0 !important;
+    height:auto !important;
+    min-height:0 !important;
+    border-radius:20px 20px 0 0 !important;
+    padding:6px 4px calc(7px + var(--jl-safe-bottom, 0px)) !important;
+    gap:1px !important;
+  }
+  .tv-shell-container{padding-bottom:calc(84px + var(--jl-safe-bottom, 0px)) !important;}
+  #homeView,.main-wrap{padding-bottom:calc(88px + var(--jl-safe-bottom, 0px)) !important;}
+  .site-footer{padding-bottom:calc(82px + var(--jl-safe-bottom, 0px)) !important;}
+  .toast{bottom:calc(74px + var(--jl-safe-bottom, 0px)) !important;}
+  .back-to-top-pill{bottom:calc(78px + var(--jl-safe-bottom, 0px)) !important;}
+  .jl-admin-section{padding-bottom:calc(90px + var(--jl-safe-bottom, 0px)) !important;}
+  #chatModal .olx-chat-composer{padding:8px 10px calc(8px + var(--jl-safe-bottom, 0px)) !important;}
+  .jl-wiz-footer{padding:10px 14px calc(10px + var(--jl-safe-bottom, 0px)) !important;}
+  .form-sticky-footer{padding-bottom:calc(14px + var(--jl-safe-bottom, 0px)) !important;}
   .mobile-app-nav .app-nav-btn{
     padding:4px 1px !important;
     font-size:clamp(7.8px, 2.3vw, 9.5px) !important;
@@ -24627,9 +24648,9 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
         for (var b = 0; b < navLbls.length; b++) clearFitStyles(navLbls[b]);
         return;
       }
-      for (var i = 0; i < tabs.length; i++) fitTightElement(tabs[i], 6.4, 5);
-      if (waLbl) fitTightElement(waLbl, 6.2, 10);
-      for (var j = 0; j < navLbls.length; j++) fitTightElement(navLbls[j], 6.8, 5);
+      for (var i = 0; i < tabs.length; i++) fitTightElement(tabs[i], 9.2, 2);
+      if (waLbl) fitTightElement(waLbl, 8.5, 6);
+      for (var j = 0; j < navLbls.length; j++) fitTightElement(navLbls[j], 8.5, 3);
     } catch (e) {}
   }
   function scheduleAutoFit() {
@@ -24637,7 +24658,43 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     fitTimer = setTimeout(autoFitMobileLabels, 110);
   }
 
+  function syncSafeBottom() {
+    try {
+      var ua = navigator.userAgent || "";
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      var isAndroid = /Android/i.test(ua);
+      var isNativeApp = Boolean(window.JoliAndroid) || /JoliLinkApp/i.test(ua) || /;\s*wv\)/i.test(ua);
+
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:fixed;bottom:0;left:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none;";
+      document.body.appendChild(probe);
+      var rawInset = parseFloat(window.getComputedStyle(probe).paddingBottom) || 0;
+      document.body.removeChild(probe);
+
+      var safeBottom = 0;
+      if (isIOS) {
+        safeBottom = Math.min(Math.max(0, rawInset), 34);
+      } else if (isAndroid) {
+        var dpr = window.devicePixelRatio || 1;
+        var sh = (window.screen && window.screen.height) || 0;
+        var vh = window.innerHeight || 0;
+        var shCss = (sh > vh * 1.45 && dpr > 1) ? (sh / dpr) : sh;
+        var sysBarsOutside = (shCss > 0 && vh > 0) ? (shCss - vh) : 999;
+        if (isNativeApp || sysBarsOutside > 20) {
+          safeBottom = 0;
+        } else if (rawInset > 0) {
+          var norm = (rawInset > 56 && dpr > 1) ? (rawInset / dpr) : rawInset;
+          safeBottom = Math.min(Math.max(0, norm), 24);
+        }
+      } else {
+        safeBottom = Math.min(Math.max(0, rawInset), 24);
+      }
+      document.documentElement.style.setProperty("--jl-safe-bottom", Math.round(safeBottom) + "px");
+    } catch (e) {}
+  }
+
   function boot() {
+    syncSafeBottom();
     trackVisit();
     loadTicker();
     checkWishesPopup();
@@ -24665,8 +24722,8 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
         return r;
       };
     }
-    window.addEventListener("resize", scheduleAutoFit, { passive: true });
-    window.addEventListener("orientationchange", scheduleAutoFit, { passive: true });
+    window.addEventListener("resize", function () { syncSafeBottom(); scheduleAutoFit(); }, { passive: true });
+    window.addEventListener("orientationchange", function () { setTimeout(syncSafeBottom, 120); scheduleAutoFit(); }, { passive: true });
 
     var langBtn = document.getElementById("headerLangBtn");
     if (langBtn) {
@@ -24702,6 +24759,282 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+
+
+<style id="jl-v55-big-tabs-css">
+@media(max-width:640px){
+  .jl-sw-folder-tabs{
+    gap:4px !important;
+    padding:4px 6px 0 !important;
+  }
+  .jl-sw-ftab{
+    padding:8px 2px 9px !important;
+    gap:6px !important;
+    border-radius:16px 16px 0 0 !important;
+  }
+  .jl-sw-ftab.active{
+    padding-bottom:12px !important;
+  }
+  .jl-sw-ftab-ico{
+    width:44px !important;
+    height:44px !important;
+    border-radius:14px !important;
+  }
+  .jl-sw-ftab-ico .jl-i3d{
+    width:29px !important;
+    height:29px !important;
+  }
+  .jl-sw-ftab-ml{
+    font-size:11.2px !important;
+    font-weight:900 !important;
+    line-height:1.18 !important;
+    letter-spacing:-0.01em !important;
+  }
+}
+@media(max-width:380px){
+  .jl-sw-ftab-ico{
+    width:40px !important;
+    height:40px !important;
+    border-radius:12px !important;
+  }
+  .jl-sw-ftab-ico .jl-i3d{
+    width:26px !important;
+    height:26px !important;
+  }
+  .jl-sw-ftab-ml{
+    font-size:10.2px !important;
+  }
+}
+</style>
+
+
+<style id="jl-v57-3d-brand-and-lang-css">
+/* Unified 3D Brand Logo Box (merges red badge + link wordmark into one 3D pill) */
+.header .brand-title{
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:0 !important;
+  padding:4px 12px 4px 5px !important;
+  border-radius:14px !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#F8FAFC 55%,#EEF2F6 100%) !important;
+  border:1.5px solid #E2E8F0 !important;
+  box-shadow:0 8px 18px -6px rgba(15,23,42,0.18),0 2px 6px rgba(15,23,42,0.08),inset 0 2px 0 #FFFFFF,inset 0 -2.5px 0 rgba(15,23,42,0.08) !important;
+  transition:transform .2s cubic-bezier(0.22,1,0.36,1),box-shadow .2s ease !important;
+}
+.header .brand-box:hover .brand-title{
+  transform:translateY(-1px) !important;
+  box-shadow:0 12px 22px -6px rgba(226,27,60,0.24),0 3px 8px rgba(15,23,42,0.10),inset 0 2px 0 #FFFFFF !important;
+}
+.header .brand-joli-box{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:4px 10px 3.5px !important;
+  border-radius:10px !important;
+  background:linear-gradient(145deg,#FF3B5C 0%,#E21B3C 55%,#B80D2B 100%) !important;
+  border:1px solid rgba(255,214,222,0.55) !important;
+  color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
+  box-shadow:0 4px 10px -2px rgba(226,27,60,0.42),inset 0 1.5px 0 rgba(255,255,255,0.35),inset 0 -1.5px 0 rgba(0,0,0,0.22) !important;
+}
+.header .brand-link-word{
+  display:inline-flex !important;
+  align-items:center !important;
+  padding:0 4px 0 8px !important;
+  margin:0 !important;
+  color:#0F172A !important;
+  -webkit-text-fill-color:#0F172A !important;
+  font-weight:900 !important;
+}
+</style>
+<script id="jl-v57-live-lang-sync-js">
+(function(){
+  if (window.__jlV57LangSync) return;
+  window.__jlV57LangSync = true;
+
+  var ML_TO_EN_EXACT = {
+    'ജോലി': 'Jobs',
+    'സ്ഥലം/വീട്': 'Property',
+    'സ്ഥലം / വീട്': 'Property',
+    'സർവീസ്': 'Services',
+    'വാഹനം': 'Vehicles',
+    'ഇലക്ട്രോണിക്സ്': 'Electronics',
+    'മൊബൈൽ/TV': 'Electronics',
+    'എല്ലാം': 'All',
+    'ഫുൾ ടൈം': 'Full Time',
+    'പാർട്ട് ടൈം': 'Part Time',
+    'വീട്ടിൽ ജോലി': 'WFH',
+    'ഡ്രൈവർ': 'Driver',
+    'ഓഫീസ്': 'Office',
+    'നഴ്സ്': 'Nurse',
+    'സെയിൽസ്': 'Sales',
+    'ഹോം': 'Home',
+    'തിരയുക': 'Search',
+    'പരസ്യം ഇടുക': 'Post Ad',
+    'ചാറ്റ്': 'Chat',
+    'എന്റെ പരസ്യം': 'My Ads',
+    'മാറ്റുക': 'Change',
+    'കേരളം': 'Kerala',
+    'എല്ലായിടത്തും': 'All Districts',
+    'ലോഗിൻ': 'Login',
+    'പുതിയത് ആദ്യം': 'Latest First',
+    'ശമ്പളം: കൂടുതൽ മുതൽ': 'Salary: High to Low',
+    'ശമ്പളം: കുറവ് മുതൽ': 'Salary: Low to High',
+    'ഫിൽട്ടർ നീക്കുക': 'Clear Filters',
+    'ജോലി അന്വേഷിക്കുന്നവർ': 'Job Seekers',
+    'ജോലിക്കാരെ ആവശ്യമുള്ളവർ': 'Hiring Staff',
+    'ജോലിക്കാരെ ആവശ്യമുണ്ട്': 'Hiring Staff',
+    'ജോലി ഒഴിവ്': 'Job Vacancy',
+    '+ ഒഴിവ് പോസ്റ്റ് ചെയ്യൂ': '+ Post Vacancy',
+    'ജോലി ആവശ്യമുണ്ട്': 'Need a Job?',
+    'പ്രൊഫൈൽ പോസ്റ്റ് ചെയ്യാം': 'Post Seeker Profile',
+    '+ നിങ്ങളുടെ തൊഴിൽ മേഖല': '+ Your Job Field',
+    'മുകളിലേക്ക്': 'Top',
+    'ജോലി ലിങ്ക്': 'Joli Link',
+    'ലിങ്ക്': 'Link'
+  };
+
+  var EN_TO_ML_EXACT = {};
+  Object.keys(ML_TO_EN_EXACT).forEach(function(k){
+    var v = ML_TO_EN_EXACT[k];
+    if (!EN_TO_ML_EXACT[v]) EN_TO_ML_EXACT[v] = k;
+  });
+  EN_TO_ML_EXACT['Joli Link'] = 'ജോലി ലിങ്ക്';
+  EN_TO_ML_EXACT['Link'] = 'ലിങ്ക്';
+
+  function syncDomLang(lang){
+    var isEn = lang === 'en';
+    document.documentElement.setAttribute('lang', isEn ? 'en' : 'ml');
+
+    // Brand box text
+    var joliBox = document.querySelector('.header .brand-joli-box');
+    var linkWord = document.querySelector('.header .brand-link-word');
+    if (joliBox) joliBox.textContent = isEn ? 'Joli' : 'ജോലി';
+    if (linkWord) linkWord.textContent = isEn ? 'Link' : 'ലിങ്ക്';
+
+    // Header lang button label (shows target language)
+    var langLbl = document.getElementById('headerLangLabel');
+    if (langLbl) langLbl.textContent = isEn ? 'മല' : 'EN';
+
+    // Folder tabs
+    var tabMap = isEn
+      ? { jobs:'Jobs', property:'Property', services:'Services', vehicles:'Vehicles', electronics:'Electronics' }
+      : { jobs:'ജോലി', property:'സ്ഥലം/വീട്', services:'സർവീസ്', vehicles:'വാഹനം', electronics:'ഇലക്ട്രോണിക്സ്' };
+    document.querySelectorAll('.jl-sw-ftab[data-mod]').forEach(function(btn){
+      var mod = btn.getAttribute('data-mod');
+      var lbl = btn.querySelector('.jl-sw-ftab-ml');
+      if (lbl && tabMap[mod]) lbl.textContent = tabMap[mod];
+    });
+
+    // Quick strip items
+    var qItems = document.querySelectorAll('#jlSwQuickStrip .jl-sw-qitem .jl-sw-qtxt');
+    var qMap = isEn
+      ? ['All','Full Time','Part Time','WFH','Driver','Office','Nurse','Sales']
+      : ['എല്ലാം','ഫുൾ ടൈം','പാർട്ട് ടൈം','വീട്ടിൽ ജോലി','ഡ്രൈവർ','ഓഫീസ്','നഴ്സ്','സെയിൽസ്'];
+    qItems.forEach(function(el, idx){ if (qMap[idx]) el.textContent = qMap[idx]; });
+
+    // Search input placeholder
+    var kw = document.getElementById('tvTopKeyword');
+    if (kw) kw.placeholder = isEn ? 'Search jobs (Driver, Nurse)...' : 'ജോലി തിരയുക...';
+
+    // WhatsApp toggle label
+    var waLbl = document.getElementById('jlSwToggleLbl');
+    if (waLbl) waLbl.textContent = isEn ? 'WA' : 'വാട്ട്സ്ആപ്പ്';
+
+    // Greeting
+    var greet = document.getElementById('jlSwGreeting');
+    if (greet) {
+      greet.innerHTML = isEn
+        ? 'Welcome, <span class="jl-sw-gold">JoliLink!</span>'
+        : 'സ്വാഗതം, <span class="jl-sw-gold">ജോലി ലിങ്കിലേക്ക്!</span>';
+    }
+
+    // Bento cards
+    var b1t = document.getElementById('jlSwB1Title');
+    var b1s = document.getElementById('jlSwB1Sub');
+    var b1c = document.getElementById('jlSwB1Cta');
+    var b2t = document.getElementById('jlSwB2Title');
+    var b2s = document.getElementById('jlSwB2Sub');
+    var b2c = document.getElementById('jlSwB2Cta');
+    if (b1t) b1t.textContent = isEn ? 'Hiring Staff' : 'ജോലിക്കാരെ ആവശ്യമുണ്ട്';
+    if (b1s) b1s.textContent = isEn ? 'Job Vacancy' : 'ജോലി ഒഴിവ്';
+    if (b1c) b1c.textContent = isEn ? '+ Post Vacancy' : '+ ഒഴിവ് പോസ്റ്റ് ചെയ്യൂ';
+    if (b2t) b2t.textContent = isEn ? 'Need a Job?' : 'ജോലി ആവശ്യമുണ്ട്';
+    if (b2s) b2s.textContent = isEn ? 'Post Seeker Profile' : 'പ്രൊഫൈൽ പോസ്റ്റ് ചെയ്യാം';
+    if (b2c) b2c.textContent = isEn ? '+ Your Job Field' : '+ നിങ്ങളുടെ തൊഴിൽ മേഖല';
+
+    // Main role tabs
+    var tSeek = document.querySelector('#tvMainTabSeeker > span:first-child');
+    var tEmp = document.querySelector('#tvMainTabEmployer > span:first-child');
+    if (tSeek) tSeek.textContent = isEn ? 'Job Seekers' : 'ജോലി അന്വേഷിക്കുന്നവർ';
+    if (tEmp) tEmp.textContent = isEn ? 'Hiring Staff' : 'ജോലിക്കാരെ ആവശ്യമുള്ളവർ';
+
+    // Bottom app nav
+    var navMap = isEn
+      ? ['Home','Search','Post Ad','Chat','My Ads']
+      : ['ഹോം','തിരയുക','പരസ്യം ഇടുക','ചാറ്റ്','എന്റെ പരസ്യം'];
+    document.querySelectorAll('#mobileAppNav .app-nav-btn > span:not(.ico):not(.app-nav-dot)').forEach(function(el, idx){
+      if (navMap[idx]) el.textContent = navMap[idx];
+    });
+
+    // Results summary suffix
+    var sumEl = document.getElementById('tvResultsSummaryText');
+    var numEl = document.getElementById('tvMatchCountNum');
+    if (sumEl && numEl) {
+      var n = numEl.textContent || '0';
+      sumEl.innerHTML = isEn
+        ? '<strong id="tvMatchCountNum">' + n + '</strong> ads available'
+        : '<strong id="tvMatchCountNum">' + n + '</strong> പരസ്യങ്ങൾ ലഭ്യമാണ്';
+    }
+
+    // Back to top
+    var btt = document.getElementById('backToTopLabel');
+    if (btt) btt.textContent = isEn ? 'Top' : 'മുകളിലേക്ക്';
+
+    // Location bar default labels if still at default
+    var locName = document.getElementById('jlSwLocName');
+    var locSub = document.getElementById('jlSwLocDomain');
+    var locChg = document.getElementById('jlSwLocChangeTxt');
+    if (locName && (locName.textContent.trim() === 'കേരളം' || locName.textContent.trim() === 'Kerala')) {
+      locName.textContent = isEn ? 'Kerala' : 'കേരളം';
+    }
+    if (locSub && (locSub.textContent.trim() === 'എല്ലായിടത്തും' || locSub.textContent.trim() === 'All Districts')) {
+      locSub.textContent = isEn ? 'All Districts' : 'എല്ലായിടത്തും';
+    }
+    if (locChg) locChg.textContent = isEn ? 'Change' : 'മാറ്റുക';
+  }
+
+  // Hook toggleQuickLanguage so it ALWAYS flips lang + rerenders everything + syncs DOM
+  var origToggle = window.toggleQuickLanguage;
+  window.toggleQuickLanguage = function(){
+    var cur = (typeof window.getJoliLang === 'function') ? window.getJoliLang() : 'ml';
+    var next = (cur === 'en') ? 'ml' : 'en';
+    try { localStorage.setItem('jolilink_lang_v1', next); } catch (e) {}
+    if (typeof window.setAppLanguage === 'function') {
+      try { window.setAppLanguage(next); } catch (e) {}
+    }
+    if (typeof origToggle === 'function' && window.getJoliLang() === cur) {
+      try { origToggle(); } catch (e) {}
+    }
+    // Force update internal currentLang if still stuck
+    if (typeof window.getJoliLang === 'function' && window.getJoliLang() !== next) {
+      window.__jlForceLang = next;
+      var origGet = window.getJoliLang;
+      window.getJoliLang = function(){ return window.__jlForceLang || origGet(); };
+    }
+    syncDomLang(next);
+    if (typeof window.renderTvMarketplace === 'function') try { window.renderTvMarketplace(); } catch (e) {}
+    if (typeof window.renderSplitFeed === 'function') try { window.renderSplitFeed(); } catch (e) {}
+    if (typeof window.updateHeaderProfileUI === 'function') try { window.updateHeaderProfileUI(); } catch (e) {}
+    if (typeof window.autoFitMobileLabels === 'function') try { window.autoFitMobileLabels(); } catch (e) {}
+  };
+
+  setTimeout(function(){
+    var cur = (typeof window.getJoliLang === 'function') ? window.getJoliLang() : 'ml';
+    syncDomLang(cur);
+  }, 250);
 })();
 </script>
 
