@@ -8461,9 +8461,11 @@ setInterval(() => {
     }
     const home = document.getElementById('homeView');
     const legal = document.getElementById('legalPageView');
+    const foot = document.getElementById('siteFooter');
     const adm = document.getElementById('adminDashboardView');
     if (home) home.style.display = 'none';
     if (legal) legal.style.display = 'none';
+    if (foot) foot.style.display = 'none';
     if (adm) adm.style.display = 'block';
     if (typeof window.jlSyncLocBarVisibility === 'function') window.jlSyncLocBarVisibility();
     if (window.JLPro && typeof window.JLPro.syncAdmin === 'function') window.JLPro.syncAdmin(ADMIN_STATE.activeTab || 'overview');
@@ -8478,8 +8480,10 @@ setInterval(() => {
     stopAdminLivePolling();
     const adm = document.getElementById('adminDashboardView');
     const home = document.getElementById('homeView');
+    const foot = document.getElementById('siteFooter');
     if (adm) adm.style.display = 'none';
     if (home) home.style.display = '';
+    if (foot) foot.style.display = '';
     if (typeof window.jlSyncLocBarVisibility === 'function') window.jlSyncLocBarVisibility();
     if (typeof renderAds === 'function') renderAds();
   };
@@ -21114,8 +21118,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v51') {
-      localStorage.setItem('jolilink_build_ver', 'v51');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v53') {
+      localStorage.setItem('jolilink_build_ver', 'v53');
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
@@ -23338,19 +23342,21 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 /* 2. Fix Mobile UI Cut-Offs on ALL Phones (Samsung, Realme, Redmi, Vivo, Oppo) */
 html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !important;}
 @media(max-width:640px){
-  /* Top 5 Tabs: clean fit inside every tab with zero overflow */
+  /* Top 5 Tabs: clean fit inside every tab with zero overflow even under OEM Large Font Zoom */
   .jl-sw-folder-tabs{gap:3.5px !important;padding:3px 6px 0 !important;}
-  .jl-sw-ftab{padding:6px 2px 7.5px !important;gap:3.5px !important;overflow:hidden !important;}
+  .jl-sw-ftab{padding:6px 2px 7.5px !important;gap:3.5px !important;overflow:hidden !important;align-items:center !important;}
   .jl-sw-ftab-ml{
-    display:block !important;
-    width:100% !important;
+    display:inline-block !important;
+    width:auto !important;
+    max-width:none !important;
     font-size:clamp(7.6px, 2.25vw, 10px) !important;
     letter-spacing:-0.025em !important;
-    padding:0 1px !important;
+    padding:0 !important;
     white-space:nowrap !important;
-    overflow:hidden !important;
+    overflow:visible !important;
     text-overflow:clip !important;
     text-align:center !important;
+    transform-origin:center center !important;
   }
 
   /* Search Row & WhatsApp Toggle Pill */
@@ -23361,20 +23367,33 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
   .jl-sw-filter-box{
     height:46px !important;
     width:auto !important;
-    min-width:62px !important;
-    max-width:84px !important;
-    padding:4px 6px !important;
+    min-width:68px !important;
+    max-width:96px !important;
+    padding:5px 7px 4px !important;
     gap:2.5px !important;
     flex-shrink:0 !important;
+    align-items:center !important;
+    justify-content:center !important;
   }
   .jl-sw-filter-lbl{
-    font-size:8.2px !important;
+    display:inline-block !important;
+    width:auto !important;
+    max-width:none !important;
+    font-size:8px !important;
     letter-spacing:-0.02em !important;
     line-height:1.15 !important;
+    margin-top:1px !important;
     white-space:nowrap !important;
-    max-width:100% !important;
-    overflow:hidden !important;
+    overflow:visible !important;
     text-overflow:clip !important;
+    transform-origin:center center !important;
+  }
+  .jl-sw-filter-cnt{
+    top:-8px !important;
+    right:-5px !important;
+    min-width:17px !important;
+    height:17px !important;
+    font-size:9.5px !important;
   }
 
   /* Results Bar & Sort Dropdown (Fixes 'പുതിയത് ആദ്യം' cut-off on Samsung & Realme!) */
@@ -23384,28 +23403,34 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
   .tv-sort-select{
     width:auto !important;
     max-width:100% !important;
-    min-width:118px !important;
+    min-width:112px !important;
     min-height:34px !important;
-    padding:5px 10px !important;
-    font-size:12px !important;
+    padding:5px 9px !important;
+    font-size:11.8px !important;
     line-height:1.25 !important;
     flex-shrink:0 !important;
   }
 
   /* Bottom App Navigation: keep all 5 Malayalam labels cleanly inside screen */
-  .mobile-app-nav{padding:6px 3px calc(7px + env(safe-area-inset-bottom, 0px)) !important;gap:1px !important;}
+  .mobile-app-nav{padding:6px 4px calc(7px + env(safe-area-inset-bottom, 0px)) !important;gap:1px !important;}
   .mobile-app-nav .app-nav-btn{
     padding:4px 1px !important;
     font-size:clamp(7.8px, 2.3vw, 9.5px) !important;
     letter-spacing:-0.02em !important;
     overflow:hidden !important;
+    align-items:center !important;
+  }
+  .mobile-app-nav .app-nav-btn.post-pill{
+    overflow:visible !important;
   }
   .mobile-app-nav .app-nav-btn > span:not(.ico):not(.app-nav-dot){
-    display:block !important;
-    max-width:100% !important;
+    display:inline-block !important;
+    width:auto !important;
+    max-width:none !important;
     white-space:nowrap !important;
-    overflow:hidden !important;
+    overflow:visible !important;
     text-overflow:clip !important;
+    transform-origin:center center !important;
   }
 }
 
@@ -23429,7 +23454,7 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
   .jl-sw-ftab{padding:5.5px 1px 7px !important;}
   .jl-sw-ftab-ico{width:26px !important;height:26px !important;}
   .jl-sw-ftab-ml{font-size:7.6px !important;letter-spacing:-0.03em !important;}
-  .jl-sw-filter-box{min-width:58px !important;padding:3px 5px !important;}
+  .jl-sw-filter-box{min-width:64px !important;max-width:92px !important;padding:5px 6px 4px !important;}
   .jl-sw-filter-lbl{font-size:7.6px !important;}
   .tv-results-count{font-size:11.5px !important;}
   .tv-sort-select{font-size:11.2px !important;padding:4px 8px !important;min-width:108px !important;}
@@ -24026,7 +24051,7 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
           '<div class="jl-poster-modal-card">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
               '<strong style="font-size:15px;color:#0F172A">📸 JoliLink Poster</strong>' +
-              '<button type="button" class="close-btn" onclick="document.getElementById('jlPosterPreviewModal').classList.remove('show')">✕</button>' +
+              '<button type="button" class="close-btn" onclick="window.JLPro.closePoster()">✕</button>' +
             '</div>' +
             '<img class="jl-poster-modal-img" src="' + dataUrl + '" alt="JoliLink Poster">' +
             '<div style="font-size:11.5px;font-weight:700;color:#64748B">' + (en ? "Tap Download or long-press the image to save & share on WhatsApp Status" : "താഴെ Download അമർത്തുക അല്ലെങ്കിൽ ഫോട്ടോയിൽ അമർത്തിപ്പിടിച്ച് Save ചെയ്ത് WhatsApp-ൽ ഷെയർ ചെയ്യുക") + '</div>' +
@@ -24539,6 +24564,10 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     copyWaDigest: copyWaDigest,
     exportCsv: exportCsv,
     sharePoster: shareAdPoster,
+    closePoster: function () {
+      var pm = document.getElementById("jlPosterPreviewModal");
+      if (pm) pm.classList.remove("show");
+    },
     syncAdmin: syncAdminProCard
   };
 
@@ -24553,33 +24582,59 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     }, 120);
   }
 
-  // Auto-fit tight mobile labels so Android OEM system font scaling (Realme/Redmi/Vivo) NEVER clips text
+  // 2-Stage Geometric Auto-Fit (font-size !important + GPU transform:scale)
+  // Beats Android WebView minimumFontSize (8px) & OEM System Font Zoom (130%-150%) on Realme/Redmi/Vivo/Oppo/Samsung
   var fitTimer = null;
-  function fitTightElement(el, minPx) {
+  function clearFitStyles(el) {
+    if (!el) return;
+    el.style.removeProperty("font-size");
+    el.style.removeProperty("transform");
+    el.style.removeProperty("transform-origin");
+  }
+  function fitTightElement(el, minPx, extraMargin) {
     if (!el || !el.offsetParent) return;
-    el.style.fontSize = "";
+    var host = el.parentElement;
+    if (!host) return;
+    clearFitStyles(el);
+    var hs = window.getComputedStyle(host);
+    var padH = (parseFloat(hs.paddingLeft) || 0) + (parseFloat(hs.paddingRight) || 0);
+    var avail = host.clientWidth - padH - (extraMargin || 4);
+    if (avail <= 16) return;
+
     var cur = parseFloat(window.getComputedStyle(el).fontSize) || 10;
     var guard = 0;
-    while (el.scrollWidth > el.clientWidth + 1 && cur > minPx && guard < 12) {
-      cur = Math.max(minPx, cur - 0.45);
-      el.style.fontSize = cur.toFixed(2) + "px";
+    while (Math.max(el.scrollWidth, el.getBoundingClientRect().width) > avail && cur > minPx && guard < 16) {
+      cur = Math.max(minPx, cur - 0.5);
+      el.style.setProperty("font-size", cur.toFixed(2) + "px", "important");
       guard++;
+    }
+
+    var renderedW = Math.max(el.scrollWidth, el.getBoundingClientRect().width);
+    if (renderedW > avail && renderedW > 0) {
+      var ratio = Math.max(0.56, avail / renderedW);
+      el.style.setProperty("transform", "scale(" + ratio.toFixed(3) + ")", "important");
+      el.style.setProperty("transform-origin", "center center", "important");
     }
   }
   function autoFitMobileLabels() {
-    if (window.innerWidth > 640) return;
     try {
       var tabs = document.querySelectorAll(".jl-sw-ftab-ml");
-      for (var i = 0; i < tabs.length; i++) fitTightElement(tabs[i], 6.8);
       var waLbl = document.getElementById("jlSwToggleLbl");
-      if (waLbl) fitTightElement(waLbl, 6.8);
       var navLbls = document.querySelectorAll(".mobile-app-nav .app-nav-btn > span:not(.ico):not(.app-nav-dot)");
-      for (var j = 0; j < navLbls.length; j++) fitTightElement(navLbls[j], 7.0);
+      if (window.innerWidth > 640) {
+        for (var a = 0; a < tabs.length; a++) clearFitStyles(tabs[a]);
+        if (waLbl) clearFitStyles(waLbl);
+        for (var b = 0; b < navLbls.length; b++) clearFitStyles(navLbls[b]);
+        return;
+      }
+      for (var i = 0; i < tabs.length; i++) fitTightElement(tabs[i], 6.4, 5);
+      if (waLbl) fitTightElement(waLbl, 6.2, 10);
+      for (var j = 0; j < navLbls.length; j++) fitTightElement(navLbls[j], 6.8, 5);
     } catch (e) {}
   }
   function scheduleAutoFit() {
     if (fitTimer) clearTimeout(fitTimer);
-    fitTimer = setTimeout(autoFitMobileLabels, 140);
+    fitTimer = setTimeout(autoFitMobileLabels, 110);
   }
 
   function boot() {
@@ -24587,9 +24642,17 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     loadTicker();
     checkWishesPopup();
     syncAdminProCard();
+    autoFitMobileLabels();
     scheduleAutoFit();
-    setTimeout(autoFitMobileLabels, 700);
-    setTimeout(autoFitMobileLabels, 1800);
+    setTimeout(autoFitMobileLabels, 450);
+    setTimeout(autoFitMobileLabels, 1200);
+    setTimeout(autoFitMobileLabels, 2400);
+    if (typeof ResizeObserver === "function") {
+      try {
+        var tabBarEl = document.getElementById("jlSwFolderTabs");
+        if (tabBarEl) new ResizeObserver(scheduleAutoFit).observe(tabBarEl);
+      } catch (e) {}
+    }
     if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
       document.fonts.ready.then(scheduleAutoFit).catch(function () {});
     }
