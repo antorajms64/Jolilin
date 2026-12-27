@@ -9977,38 +9977,75 @@ setInterval(() => {
       if (existing) existing.remove();
       return;
     }
+    const keralaDistPin = (d) => {
+      const s = String(d || '').toLowerCase();
+      if (/തിരുവനന്തപുരം|thiruvananthapuram|trivandrum/.test(s)) return '695001';
+      if (/കൊല്ലം|kollam/.test(s)) return '691001';
+      if (/പത്തനംതിട്ട|pathanamthitta/.test(s)) return '689645';
+      if (/ആലപ്പുഴ|alappuzha|alleppey/.test(s)) return '688001';
+      if (/കോട്ടയം|kottayam/.test(s)) return '686001';
+      if (/ഇടുക്കി|idukki/.test(s)) return '685603';
+      if (/എറണാകുളം|ernakulam|kochi/.test(s)) return '682011';
+      if (/തൃശ്ശൂർ|thrissur/.test(s)) return '680001';
+      if (/പാലക്കാട്|palakkad/.test(s)) return '678001';
+      if (/മലപ്പുറം|malappuram/.test(s)) return '676505';
+      if (/കോഴിക്കോട്|kozhikode|calicut/.test(s)) return '673001';
+      if (/വയനാട്|wayanad/.test(s)) return '673121';
+      if (/കണ്ണൂർ|kannur/.test(s)) return '670001';
+      if (/കാസർഗോഡ്|kasaragod|kasargod/.test(s)) return '671121';
+      return '682011';
+    };
     const items = active.map(ad => {
       const startMs = typeof getAdActivatedMs === 'function' ? getAdActivatedMs(ad) : Date.now();
       const datePosted = new Date(startMs).toISOString().slice(0, 10);
-      const validThrough = new Date(startMs + (typeof AD_EXPIRY_MS === 'number' ? AD_EXPIRY_MS : 10 * 86400000)).toISOString().slice(0, 10);
+      const expMs = (ad.expiresAtMs && ad.expiresAtMs > startMs) ? ad.expiresAtMs : (startMs + (typeof AD_EXPIRY_MS === 'number' ? AD_EXPIRY_MS : 10 * 86400000));
+      const validThrough = new Date(expMs).toISOString();
+      const locality = ad.village || ad.district || 'Kochi';
+      const distName = ad.district || 'Kerala';
+      const streetAddr = [ad.village, ad.district, 'Kerala'].filter(Boolean).join(', ') || 'Kerala, India';
+      const isDaily = /day|ദിവസ/i.test(String(ad.salary || ''));
+      const numMatch = String(ad.salary || '').replace(/,/g, '').match(/(\d+)/);
+      const numVal = numMatch ? Number(numMatch[1]) : 0;
       const obj = {
         '@context': 'https://schema.org/',
         '@type': 'JobPosting',
         title: ad.job || 'Job Opportunity',
-        description: `${ad.job || 'Job'} in ${ad.village || ''}, ${ad.district || 'Kerala'}. Shift: ${ad.shift || 'Full Time'}.`,
+        description: `${ad.job || 'Job'} in ${streetAddr}. Shift: ${ad.shift || 'Full Time'}.`,
         datePosted,
         validThrough,
-        employmentType: ad.shift === 'Part Time' ? 'PART_TIME' : 'FULL_TIME',
+        directApply: true,
+        employmentType: /part/i.test(String(ad.shift || '')) ? 'PART_TIME' : 'FULL_TIME',
         hiringOrganization: {
           '@type': 'Organization',
-          name: ad.ownerName || 'JoliLink Employer'
+          name: ad.ownerName || 'JoliLink Employer',
+          sameAs: 'https://jolilink.com/',
+          logo: 'https://jolilink.com/favicon.png'
         },
         jobLocation: {
           '@type': 'Place',
           address: {
             '@type': 'PostalAddress',
-            addressLocality: ad.village || ad.district || 'Kerala',
-            addressRegion: ad.district || 'Kerala',
+            streetAddress: streetAddr,
+            addressLocality: locality,
+            addressRegion: 'Kerala',
+            postalCode: keralaDistPin(distName),
             addressCountry: 'IN'
           }
         },
         url: buildJobSeoUrl(ad)
       };
-      if (ad.salary) {
+      if (ad.workFromHome === 'Yes') {
+        obj.jobLocationType = 'TELECOMMUTE';
+        obj.applicantLocationRequirements = {
+          '@type': 'Country',
+          name: 'India'
+        };
+      }
+      if (numVal > 0) {
         obj.baseSalary = {
           '@type': 'MonetaryAmount',
           currency: 'INR',
-          value: { '@type': 'QuantitativeValue', value: ad.salary, unitText: 'MONTH' }
+          value: { '@type': 'QuantitativeValue', value: numVal, unitText: isDaily ? 'DAY' : 'MONTH' }
         };
       }
       return obj;
@@ -14117,34 +14154,61 @@ if ('serviceWorker' in navigator) {
       return;
     }
 
+    function getKeralaPostalCode(distStr) {
+      var s = String(distStr || '').toLowerCase();
+      if (/തിരുവനന്തപുരം|thiruvananthapuram|trivandrum/.test(s)) return '695001';
+      if (/കൊല്ലം|kollam/.test(s)) return '691001';
+      if (/പത്തനംതിട്ട|pathanamthitta/.test(s)) return '689645';
+      if (/ആലപ്പുഴ|alappuzha|alleppey/.test(s)) return '688001';
+      if (/കോട്ടയം|kottayam/.test(s)) return '686001';
+      if (/ഇടുക്കി|idukki/.test(s)) return '685603';
+      if (/എറണാകുളം|ernakulam|kochi/.test(s)) return '682011';
+      if (/തൃശ്ശൂർ|thrissur/.test(s)) return '680001';
+      if (/പാലക്കാട്|palakkad/.test(s)) return '678001';
+      if (/മലപ്പുറം|malappuram/.test(s)) return '676505';
+      if (/കോഴിക്കോട്|kozhikode|calicut/.test(s)) return '673001';
+      if (/വയനാട്|wayanad/.test(s)) return '673121';
+      if (/കണ്ണൂർ|kannur/.test(s)) return '670001';
+      if (/കാസർഗോഡ്|kasaragod|kasargod/.test(s)) return '671121';
+      return '682011';
+    }
+
     var items = active.map(function(ad) {
       var startMs = typeof getAdActivatedMs === 'function' ? getAdActivatedMs(ad) : Date.now();
       var datePosted = new Date(startMs).toISOString().slice(0, 10);
-      var validThrough = new Date(startMs + (typeof AD_EXPIRY_MS === 'number' ? AD_EXPIRY_MS : 10 * 86400000)).toISOString();
+      var expMs = (ad.expiresAtMs && ad.expiresAtMs > startMs) ? ad.expiresAtMs : (startMs + (typeof AD_EXPIRY_MS === 'number' ? AD_EXPIRY_MS : 10 * 86400000));
+      var validThrough = new Date(expMs).toISOString();
       var isDaily = /day|ദിവസ/i.test(String(ad.salary || ''));
       var numMatch = String(ad.salary || '').replace(/,/g, '').match(/(\d+)/);
       var numVal = numMatch ? Number(numMatch[1]) : 0;
+      var locality = ad.village || ad.district || 'Kochi';
+      var distName = ad.district || 'Kerala';
+      var streetAddr = [ad.village, ad.district, 'Kerala'].filter(Boolean).join(', ') || 'Kerala, India';
 
       var schema = {
         '@context': 'https://schema.org/',
         '@type': 'JobPosting',
         title: ad.job || 'Private Job Vacancy in Kerala',
-        description: '<p><strong>' + (ad.job || 'Job Vacancy') + '</strong> in ' + (ad.village ? ad.village + ', ' : '') + (ad.district || 'Kerala') + '. Shift: ' + (ad.shift || 'Full Time') + '. ' + (ad.salary ? 'Salary: ' + window.jlFormatUnifiedSalary(ad.salary, true) + '. ' : '') + 'Apply directly via JoliLink.com.</p>',
+        description: '<p><strong>' + (ad.job || 'Job Vacancy') + '</strong> in ' + streetAddr + '. Shift: ' + (ad.shift || 'Full Time') + '. ' + (ad.salary ? 'Salary: ' + window.jlFormatUnifiedSalary(ad.salary, true) + '. ' : '') + 'Apply directly via JoliLink.com.</p>',
         identifier: { '@type': 'PropertyValue', name: 'JoliLink.com', value: String(ad.id || '') },
         datePosted: datePosted,
         validThrough: validThrough,
+        directApply: true,
         employmentType: /part/i.test(String(ad.shift || '')) ? 'PART_TIME' : 'FULL_TIME',
         hiringOrganization: {
           '@type': 'Organization',
           name: ad.ownerName || 'JoliLink Verified Employer',
-          sameAs: 'https://jolilink.com/'
+          sameAs: 'https://jolilink.com/',
+          logo: 'https://jolilink.com/favicon.png'
         },
         jobLocation: {
           '@type': 'Place',
           address: {
             '@type': 'PostalAddress',
-            addressLocality: ad.village || ad.district || 'Kerala',
+            streetAddress: streetAddr,
+            addressLocality: locality,
             addressRegion: 'Kerala',
+            postalCode: getKeralaPostalCode(distName),
             addressCountry: 'IN'
           }
         },
@@ -14152,6 +14216,10 @@ if ('serviceWorker' in navigator) {
       };
       if (ad.workFromHome === 'Yes') {
         schema.jobLocationType = 'TELECOMMUTE';
+        schema.applicantLocationRequirements = {
+          '@type': 'Country',
+          name: 'India'
+        };
       }
       if (numVal > 0) {
         schema.baseSalary = {
@@ -21585,8 +21653,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v63') {
-      localStorage.setItem('jolilink_build_ver', 'v63');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v64') {
+      localStorage.setItem('jolilink_build_ver', 'v64');
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
