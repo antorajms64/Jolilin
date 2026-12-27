@@ -1397,7 +1397,7 @@ body.jl-mod-electronics{
       </div>
       <p class="google-auth-reason" id="googleAuthReason">തുടരാൻ നിങ്ങളുടെ Google അക്കൗണ്ട് ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക.</p>
       <div class="google-btn-slot" id="googleModalBtnContainer"></div>
-      <p class="google-auth-note">നിങ്ങളുടെ Google അക്കൗണ്ട് സുരക്ഷിതമായി ഉപയോഗിച്ച് JoliLink-ൽ തുടരാം.</p>
+      
     </div>
 
     <!-- Step 2: Confirm or Edit Name BEFORE Completing Login (No Google Redirect Needed) -->
@@ -3520,6 +3520,10 @@ function isAdActive(ad) {
   return !getAdExpiryInfo(ad).isExpired;
 }
 
+function isSeedAdRecord(ad) {
+  return Boolean(ad && (ad.isSeedFake === true || /^seed_jl_/i.test(String(ad.id || ''))));
+}
+
 function getActiveAds() {
   if (typeof window.jlSyncSeedAdsIntoUserAds === 'function') {
     window.jlSyncSeedAdsIntoUserAds();
@@ -3527,8 +3531,8 @@ function getActiveAds() {
   return userAds
     .filter(isAdActive)
     .sort((a, b) => {
-      const af = a && a.isSeedFake ? 1 : 0;
-      const bf = b && b.isSeedFake ? 1 : 0;
+      const af = isSeedAdRecord(a) ? 1 : 0;
+      const bf = isSeedAdRecord(b) ? 1 : 0;
       if (af !== bf) return af - bf;
       return getAdActivatedMs(b) - getAdActivatedMs(a);
     });
@@ -3561,7 +3565,7 @@ function createCloudflareD1Client(baseUrl, apiKey = '') {
       if (!resp.ok || json.error) {
         return {
           data: null,
-          error: json.error || { message: `Cloudflare D1 HTTP ${resp.status}` }
+          error: json.error || { message: `Connection error (HTTP ${resp.status})` }
         };
       }
       return { data: json.data ?? null, error: null };
@@ -3723,6 +3727,7 @@ function mapCloudAdRow(row) {
 }
 
 let _lastCloudAdsSig = '';
+let _cloudAdsFirstSynced = false;
 async function fetchAdsFromCloud() {
   if (!cloudReady || !sbClient) return;
   try {
@@ -3734,8 +3739,9 @@ async function fetchAdsFromCloud() {
     if (error) throw error;
     const mapped = (data || []).map(mapCloudAdRow);
     const sig = mapped.map(a => a.id + '|' + a.createdAtIso + '|' + a.salary + '|' + a.job + '|' + (a.verified ? 1 : 0)).join('~');
-    const realExistingCnt = userAds.filter(a => a && !a.isSeedFake).length;
-    const changed = (sig !== _lastCloudAdsSig) || (mapped.length !== realExistingCnt);
+    const realExistingCnt = userAds.filter(a => a && !isSeedAdRecord(a)).length;
+    const changed = !_cloudAdsFirstSynced || (sig !== _lastCloudAdsSig) || (mapped.length !== realExistingCnt);
+    _cloudAdsFirstSynced = true;
     _lastCloudAdsSig = sig;
     userAds = mapped;
     if (typeof window.jlSyncSeedAdsIntoUserAds === 'function') {
@@ -7248,7 +7254,13 @@ async function confirmAndPublishAd(e) {
     if (typeof clearSelectedPhoto === 'function') clearSelectedPhoto();
 
     closeFormModal();
-    renderAds();
+    window.jlActiveModule = 'jobs';
+    window.tvCurrentPage = 1;
+    if (typeof switchTvRoleTab === 'function') {
+      switchTvRoleTab(newAd.role === 'seeker' ? 'seeker' : 'employer');
+    } else {
+      renderAds();
+    }
     document.getElementById('adsFeed').scrollIntoView({ behavior: 'smooth' });
     document.querySelectorAll('#adForm .q-chip-btn').forEach(b => b.classList.remove('active'));
     toast('Job ad published');
@@ -8083,7 +8095,7 @@ setInterval(() => {
     <div class="jl-admin-head">
       <div>
         <h1>JoliLink Admin Dashboard</h1>
-        <p class="modal-sub-hint" id="jlAdminSubtitle">Live Presence · District Search Analytics · Full User &amp; Ad Editor</p>
+        
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn btn-ghost btn-sm" onclick="refreshAdminDashboardData()">🔄 Refresh</button>
@@ -8335,6 +8347,10 @@ setInterval(() => {
     try { return sessionStorage.getItem('jolilink_auth_token_v1') || localStorage.getItem('jolilink_auth_token_v1') || ''; } catch { return ''; }
   }
 
+  function getUnlockedAdminKey() {
+    try { return (sessionStorage.getItem('jl_admin_key_v1') || '').trim(); } catch { return ''; }
+  }
+
   function setAuthToken(tok) {
     try {
       if (tok) {
@@ -8350,13 +8366,19 @@ setInterval(() => {
   async function apiPost(path, body, requiresAuth = true) {
     const base = getWorkerBaseUrl();
     if (!base) throw new Error('Cloudflare Worker API URL is not configured.');
+    const isAdminPath = String(path || '').startsWith('/api/admin/');
+    const admKey = getUnlockedAdminKey();
+    if (isAdminPath && !admKey) {
+      throw new Error('ADMIN_KEY_LOCKED');
+    }
     const headers = { 'Content-Type': 'application/json' };
+    if (admKey) headers['X-Admin-Key'] = admKey;
     const tok = getAuthToken();
     if (requiresAuth && tok) headers['Authorization'] = 'Bearer ' + tok;
     const res = await fetch(base + path, { method: 'POST', headers, body: JSON.stringify(body || {}) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.error) {
-      throw new Error((data.error && data.error.message) || data.message || ('HTTP ' + res.status));
+      throw new Error((data.error && data.error.message) || data.error || data.message || ('HTTP ' + res.status));
     }
     return data;
   }
@@ -8364,13 +8386,19 @@ setInterval(() => {
   async function apiGet(path, requiresAuth = true) {
     const base = getWorkerBaseUrl();
     if (!base) throw new Error('Cloudflare Worker API URL is not configured.');
+    const isAdminPath = String(path || '').startsWith('/api/admin/');
+    const admKey = getUnlockedAdminKey();
+    if (isAdminPath && !admKey) {
+      throw new Error('ADMIN_KEY_LOCKED');
+    }
     const headers = {};
+    if (admKey) headers['X-Admin-Key'] = admKey;
     const tok = getAuthToken();
     if (requiresAuth && tok) headers['Authorization'] = 'Bearer ' + tok;
     const res = await fetch(base + path, { method: 'GET', headers });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.error) {
-      throw new Error((data.error && data.error.message) || data.message || ('HTTP ' + res.status));
+      throw new Error((data.error && data.error.message) || data.error || data.message || ('HTTP ' + res.status));
     }
     return data;
   }
@@ -8457,8 +8485,16 @@ setInterval(() => {
       .slice(0, 120);
   }
 
+  let presenceCloudWriteDenied = false;
+  window.jlResetPresenceCloudFlag = function() { presenceCloudWriteDenied = false; };
+  function isAuthDeniedErr(err) {
+    const msg = String((err && (err.message || err)) || '').toLowerCase();
+    return /401|403|429|unauth|forbid|admin|denied|block|limit/.test(msg);
+  }
+
   async function writePresenceToCloud(list, nowMs) {
     if (!cloudReady || !sbClient) return false;
+    if (presenceCloudWriteDenied && !getUnlockedAdminKey()) return false;
     const payload = {
       slug: PRESENCE_SLUG,
       title: 'Live Presence Heartbeat',
@@ -8469,7 +8505,14 @@ setInterval(() => {
     };
     try {
       const up = await sbClient.from('site_pages').upsert(payload);
-      if (!up || !up.error) return true;
+      if (!up || !up.error) {
+        presenceCloudWriteDenied = false;
+        return true;
+      }
+      if (isAuthDeniedErr(up.error)) {
+        presenceCloudWriteDenied = true;
+        return false;
+      }
     } catch {}
     try {
       const upd = await sbClient.from('site_pages').update({
@@ -8479,12 +8522,25 @@ setInterval(() => {
       }).eq('slug', PRESENCE_SLUG);
       if (!upd || !upd.error) {
         const chk = await sbClient.from('site_pages').select('slug').eq('slug', PRESENCE_SLUG).maybeSingle();
-        if (chk && chk.data && chk.data.slug) return true;
+        if (chk && chk.data && chk.data.slug) {
+          presenceCloudWriteDenied = false;
+          return true;
+        }
+      } else if (isAuthDeniedErr(upd.error)) {
+        presenceCloudWriteDenied = true;
+        return false;
       }
     } catch {}
     try {
       const ins = await sbClient.from('site_pages').insert(payload);
-      if (!ins || !ins.error) return true;
+      if (!ins || !ins.error) {
+        presenceCloudWriteDenied = false;
+        return true;
+      }
+      if (isAuthDeniedErr(ins.error)) {
+        presenceCloudWriteDenied = true;
+        return false;
+      }
     } catch {}
     return false;
   }
@@ -8749,27 +8805,24 @@ setInterval(() => {
       currentUser.role = 'admin';
       const btn = document.getElementById('jlAdminMenuBtn');
       if (btn) btn.style.display = 'flex';
-      const tok = getAuthToken();
-      if (tok && (forceFresh || Date.now() - lastAdminVerifyTs >= 15000)) {
-        lastAdminVerifyTs = Date.now();
-        apiGet('/api/admin/verify', true).catch(() => {});
-      }
+      lastAdminVerifyTs = Date.now();
       lastAdminVerifyResult = true;
       return true;
     }
-    const tok = getAuthToken();
-    if (!tok) {
+    // Never fire unauthenticated /api/admin/verify requests (prevents Worker brute-force IP lock)
+    const admKey = getUnlockedAdminKey();
+    if (!admKey) {
       lastAdminVerifyResult = false;
       revokeClientAdminState();
       return false;
     }
     const now = Date.now();
-    if (!forceFresh && now - lastAdminVerifyTs < 15000) {
+    if (!forceFresh && now - lastAdminVerifyTs < 60000) {
       return lastAdminVerifyResult;
     }
     try {
-      const res = await apiGet('/api/admin/verify', true);
-      const verified = Boolean(res && res.ok && res.isAdmin === true);
+      const res = await apiPost('/api/admin/verify', {}, true);
+      const verified = Boolean(res && res.ok);
       lastAdminVerifyTs = Date.now();
       lastAdminVerifyResult = verified;
       ADMIN_STATE.isAdmin = verified;
@@ -8887,7 +8940,7 @@ setInterval(() => {
   window.openAdminDashboard = async function() {
     const verified = await verifyServerAdminSession(true);
     if (!verified) {
-      toast('🔒 Unauthorized: Server-side administrator verification failed.');
+      toast('🔒 Admin access denied.');
       return;
     }
     const home = document.getElementById('homeView');
@@ -8945,9 +8998,12 @@ setInterval(() => {
 
   window.refreshAdminDashboardData = async function() {
     const c = document.getElementById('jlAdminContent');
-    if (c) c.innerHTML = '<p style="color:#64748b;font-weight:700">Loading live presence, district analytics &amp; Cloudflare D1 records...</p>';
+    if (c) c.innerHTML = '<p style="color:#64748b;font-weight:700">ലോഡ് ചെയ്യുന്നു...</p>';
     await Promise.allSettled([pingLivePresence(true).then(() => fetchLivePresenceList()), fetchDistrictSearchStats()]);
     try {
+      if (!getUnlockedAdminKey()) {
+        throw new Error('ADMIN_KEY_LOCKED');
+      }
       const [ov, usr, ads, reps, logs, bkp] = await Promise.all([
         apiGet('/api/admin/overview', true),
         apiGet('/api/admin/users?page=1&limit=300', true),
@@ -9002,9 +9058,9 @@ setInterval(() => {
       }
       revokeClientAdminState();
       if (c) {
-        c.innerHTML = `<div class="my-ads-empty"><p style="color:#dc2626;font-weight:800">🔒 Server-side Admin Access Denied: ${escapeHtml(err.message || 'Unauthorized')}</p></div>`;
+        c.innerHTML = `<div class="my-ads-empty"><p style="color:#dc2626;font-weight:800">🔒 Admin Access Denied: ${escapeHtml(err.message || 'Unauthorized')}</p></div>`;
       }
-      toast('🔒 Server-side admin authorization failed: ' + (err.message || 'Access denied'));
+      toast('🔒 Admin authorization failed: ' + (err.message || 'Access denied'));
     }
   };
 
@@ -9495,11 +9551,11 @@ setInterval(() => {
       box.innerHTML = `
         <div class="form-grid">
           <div class="form-section-card">
-            <div class="form-sec-label">Cloudflare D1 Backup &amp; Export</div>
+            <div class="form-sec-label">Backup &amp; Export</div>
             <p class="field-helper">Export a full JSON snapshot of all users, job ads, district analytics, and reports.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-              <button type="button" class="btn btn-employer btn-sm" onclick="jlCreateD1Backup()">Create D1 Backup Snapshot</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="jlExportLocalRecordsJson()">Export Full JSON (Users + Ads + Analytics)</button>
+              <button type="button" class="btn btn-employer btn-sm" onclick="jlCreateD1Backup()">Create Backup</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="jlExportLocalRecordsJson()">Export JSON</button>
             </div>
             <div style="margin-top:10px">
               <div style="font-size:12px;font-weight:800;margin-bottom:6px">Backup History (${ADMIN_STATE.backups.length})</div>
@@ -9509,7 +9565,7 @@ setInterval(() => {
 
           <div class="form-section-card">
             <div class="form-sec-label">Google Search Console &amp; SEO Endpoints</div>
-            <p class="field-helper">Public SEO endpoints generated by Cloudflare Worker:</p>
+            <p class="field-helper">SEO Endpoints:</p>
             <div style="font-size:12px;line-height:1.7">
               <div>• Sitemap: <code>/sitemap.xml</code></div>
               <div>• Robots: <code>/robots.txt</code></div>
@@ -9634,7 +9690,7 @@ setInterval(() => {
       recordLocalAdminLog('edit_user', uid, `Updated user ${name} (${district || 'No district'}, ${storedContact})`);
       closeAdminEditUserModal();
       renderAdminTabContent();
-      toast('✅ User details updated in Cloudflare D1.');
+      toast('✅ User details updated.');
     } catch (err) {
       toast('❌ Failed to update user: ' + (err.message || 'Error'));
     } finally {
@@ -9840,7 +9896,7 @@ setInterval(() => {
       recordLocalAdminLog('edit_ad', adId, `Edited ad "${job}" (${district}, mobile: ${phone})`);
       closeAdminEditAdModal();
       renderAdminTabContent();
-      toast('✅ Job Ad updated & saved to Cloudflare D1.');
+      toast('✅ Ad updated.');
     } catch (err) {
       toast('❌ Failed to update ad: ' + (err.message || 'Error'));
     } finally {
@@ -9857,7 +9913,7 @@ setInterval(() => {
       if (isOwnerAdminUser() && cloudReady && sbClient) {
         ok = true;
       } else {
-        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        toast('🔒 Admin action failed: ' + (err.message || 'Unauthorized'));
         return;
       }
     }
@@ -9888,7 +9944,7 @@ setInterval(() => {
           return;
         }
       } else {
-        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        toast('🔒 Admin action failed: ' + (err.message || 'Unauthorized'));
         return;
       }
     }
@@ -9908,7 +9964,7 @@ setInterval(() => {
       await apiPost('/api/admin/ads/moderate', { adId, moderationStatus }, true);
     } catch (err) {
       if (!isOwnerAdminUser()) {
-        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        toast('🔒 Admin action failed: ' + (err.message || 'Unauthorized'));
         return;
       }
     }
@@ -9933,7 +9989,7 @@ setInterval(() => {
           return;
         }
       } else {
-        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        toast('🔒 Admin action failed: ' + (err.message || 'Unauthorized'));
         return;
       }
     }
@@ -9958,7 +10014,7 @@ setInterval(() => {
           return;
         }
       } else {
-        toast('🔒 Server admin check failed: ' + (err.message || 'Unauthorized'));
+        toast('🔒 Admin action failed: ' + (err.message || 'Unauthorized'));
         return;
       }
     }
@@ -9993,7 +10049,7 @@ setInterval(() => {
       ADMIN_STATE.backups.unshift(item);
       recordLocalAdminLog('d1_backup', item.id, 'Initiated Cloudflare D1 backup snapshot');
       renderAdminTabContent();
-      toast('✅ Cloudflare D1 backup snapshot completed.');
+      toast('✅ Backup completed.');
     } catch (err) {
       jlExportLocalRecordsJson();
     }
@@ -12136,6 +12192,8 @@ setInterval(() => {
     window.jlBudgetFilter = '';
     const bSel = document.getElementById('jlBudgetSelect');
     if (bSel) bSel.value = '';
+    if (typeof window.jlResetWaOnlyFilter === 'function') window.jlResetWaOnlyFilter();
+    else window.jlWaOnlyFilterOn = false;
     if (typeof window.jlResetQuickFilterChip === 'function') window.jlResetQuickFilterChip();
     if (typeof window.jlClearLocationStateSilent === 'function') window.jlClearLocationStateSilent();
     if (typeof updateSearchClearVisibility === 'function') updateSearchClearVisibility();
@@ -12143,6 +12201,7 @@ setInterval(() => {
   };
 
   let userManuallySwitchedTab = false;
+  window.jlResetManualRoleTab = function(){ userManuallySwitchedTab = false; };
 
   function syncTvRoleTabButtons(){
     const empBtn = document.getElementById('tvMainTabEmployer');
@@ -12193,11 +12252,16 @@ setInterval(() => {
     const active = typeof getActiveAds === 'function' ? getActiveAds() : [];
     const filteredAll = active.filter(matchesAllFilters);
 
+    const isSeedItem = (a) => Boolean(a && (a.isSeedFake === true || /^seed_jl_/i.test(String(a.id || ''))));
     const empMatches = filteredAll.filter(a => a.role !== 'seeker');
     const seekMatches = filteredAll.filter(a => a.role === 'seeker');
+    const realEmpCnt = empMatches.filter(a => !isSeedItem(a)).length;
+    const realSeekCnt = seekMatches.filter(a => !isSeedItem(a)).length;
 
     if (!userManuallySwitchedTab && (empMatches.length > 0 || seekMatches.length > 0)){
-      const bestRole = seekMatches.length > empMatches.length ? 'seeker' : 'employer';
+      const bestRole = (realEmpCnt > 0 || realSeekCnt > 0)
+        ? (realSeekCnt > realEmpCnt ? 'seeker' : 'employer')
+        : (seekMatches.length > empMatches.length ? 'seeker' : 'employer');
       if (window.tvActiveRoleTab !== bestRole){
         window.tvActiveRoleTab = bestRole;
       }
@@ -12211,8 +12275,8 @@ setInterval(() => {
 
     let tabList = (window.tvActiveRoleTab === 'seeker' ? seekMatches : empMatches).slice();
     tabList.sort((a, b) => {
-      const af = a && a.isSeedFake ? 1 : 0;
-      const bf = b && b.isSeedFake ? 1 : 0;
+      const af = isSeedItem(a) ? 1 : 0;
+      const bf = isSeedItem(b) ? 1 : 0;
       if (af !== bf) return af - bf;
       if (window.tvSortMode === 'salary_desc') return parseSalaryNum(b.salary) - parseSalaryNum(a.salary);
       if (window.tvSortMode === 'salary_asc') {
@@ -12324,7 +12388,7 @@ setInterval(() => {
       const dispSal = tx(ad.salary);
       const dispSalRange = tx(ad.salaryRange);
       const dispDist = tx(ad.district);
-      const dispVillage = tx(ad.village);
+      const dispVillage = tx(ad.village).replace(/\s*\((?:മുനിസിപ്പാലിറ്റി|കോർപ്പറേഷൻ|പഞ്ചായത്ത്|Municipality|Corporation|Panchayat)\)\s*/gi, '').trim();
       const dispTime = ad.createdAtIso ? formatAdTime(ad.createdAtIso) : tx(ad.createdAt);
       const dispExp = tx(expInfo.shortLabel);
       const _adPhotos = (typeof window.jlGetAdPhotos === 'function') ? window.jlGetAdPhotos(ad) : (ad.photo ? [ad.photo] : []);
@@ -12345,7 +12409,7 @@ setInterval(() => {
                <span class="jl-grid-media-tools"></span>
              </div>
              <div class="jl-grid-media-bot">
-               <span class="jl-grid-cat-tag">${escapeHtml(dispCat)}</span>
+               <span class="jl-grid-cat-tag${_photoCnt > 1 ? '' : ' full-w'}">${escapeHtml(dispCat)}</span>
                ${_photoCnt > 1 ? `<span class="jl-grid-photo-cnt">📷 1/${_photoCnt}</span>` : ''}
              </div>
            </div>`
@@ -14382,7 +14446,7 @@ if ('serviceWorker' in navigator) {
         var waBtn = document.createElement('button');
         waBtn.type = 'button';
         waBtn.className = 'jl-wa-direct-btn';
-        waBtn.innerHTML = '<svg class="jl-wa-svg" width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.347.614 4.64 1.778 6.66L2.667 29.333l6.857-1.797A13.28 13.28 0 0 0 16.004 29.333c7.364 0 13.333-5.97 13.333-13.333S23.368 2.667 16.004 2.667zm0 24.416a11.04 11.04 0 0 1-5.632-1.54l-.404-.24-4.07 1.067 1.087-3.967-.263-.418a11.02 11.02 0 0 1-1.694-5.985c0-6.104 4.967-11.07 11.076-11.07 6.104 0 11.07 4.966 11.07 11.07 0 6.108-4.966 11.083-11.07 11.083zm6.073-8.296c-.333-.167-1.97-.972-2.275-1.083-.305-.111-.528-.167-.75.167-.222.333-.86 1.083-1.055 1.305-.194.222-.389.25-.722.083-.333-.167-1.406-.518-2.678-1.652-.99-.883-1.658-1.974-1.852-2.307-.195-.333-.021-.513.146-.68.15-.149.333-.389.5-.583.167-.194.222-.333.333-.555.111-.222.056-.417-.028-.583-.083-.167-.75-1.805-1.028-2.472-.27-.65-.546-.562-.75-.572-.194-.01-.417-.012-.639-.012s-.583.083-.888.417c-.306.333-1.167 1.139-1.167 2.777s1.194 3.222 1.36 3.444c.167.222 2.35 3.588 5.694 5.032.796.344 1.417.549 1.901.703.798.254 1.525.218 2.099.132.64-.096 1.97-.805 2.248-1.583.278-.778.278-1.444.194-1.583-.083-.139-.305-.222-.638-.389z"/></svg><span>' + (en ? 'WhatsApp Contact' : 'WhatsApp വഴി ബന്ധപ്പെടുക') + '</span>';
+        waBtn.innerHTML = '<svg class="jl-wa-svg" width="15" height="15" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.004 2.667C8.64 2.667 2.67 8.636 2.67 16c0 2.347.614 4.64 1.778 6.66L2.667 29.333l6.857-1.797A13.28 13.28 0 0 0 16.004 29.333c7.364 0 13.333-5.97 13.333-13.333S23.368 2.667 16.004 2.667zm0 24.416a11.04 11.04 0 0 1-5.632-1.54l-.404-.24-4.07 1.067 1.087-3.967-.263-.418a11.02 11.02 0 0 1-1.694-5.985c0-6.104 4.967-11.07 11.076-11.07 6.104 0 11.07 4.966 11.07 11.07 0 6.108-4.966 11.083-11.07 11.083zm6.073-8.296c-.333-.167-1.97-.972-2.275-1.083-.305-.111-.528-.167-.75.167-.222.333-.86 1.083-1.055 1.305-.194.222-.389.25-.722.083-.333-.167-1.406-.518-2.678-1.652-.99-.883-1.658-1.974-1.852-2.307-.195-.333-.021-.513.146-.68.15-.149.333-.389.5-.583.167-.194.222-.333.333-.555.111-.222.056-.417-.028-.583-.083-.167-.75-1.805-1.028-2.472-.27-.65-.546-.562-.75-.572-.194-.01-.417-.012-.639-.012s-.583.083-.888.417c-.306.333-1.167 1.139-1.167 2.777s1.194 3.222 1.36 3.444c.167.222 2.35 3.588 5.694 5.032.796.344 1.417.549 1.901.703.798.254 1.525.218 2.099.132.64-.096 1.97-.805 2.248-1.583.278-.778.278-1.444.194-1.583-.083-.139-.305-.222-.638-.389z"/></svg><span>WhatsApp</span>';
         waBtn.onclick = function(ev) { openDirectWhatsappForAd(adId, ev); };
         (card.querySelector('.jl-grid-body') || card).appendChild(waBtn);
       }
@@ -15514,6 +15578,13 @@ if ('serviceWorker' in navigator) {
     populateSwiggyHeaderDistrict();
   };
 
+  window.jlResetWaOnlyFilter = function(){
+    waOnlyFilterOn = false;
+    window.jlWaOnlyFilterOn = false;
+    var btn = document.getElementById('jlSwWaToggleBtn');
+    if (btn) btn.classList.remove('active-on');
+  };
+
   window.jlToggleWaOnlyFilter = function(){
     waOnlyFilterOn = !waOnlyFilterOn;
     window.jlWaOnlyFilterOn = waOnlyFilterOn;
@@ -15775,6 +15846,7 @@ if ('serviceWorker' in navigator) {
     window.jlActiveModule = modKey;
     activeQuickFilterId = 'all';
     window.tvCurrentPage = 1;
+    if (typeof window.jlResetManualRoleTab === 'function') window.jlResetManualRoleTab();
     if (!(opts && opts.keepFilters)) {
       ['tvTopKeyword', 'filterKeyword', 'filterMainCategory', 'filterJob', 'filterSalaryRange', 'filterEducation', 'filterExperience', 'filterShift', 'filterGender', 'filterAccommodation', 'filterWorkFromHome'].forEach(function(id){
         var el = document.getElementById(id);
@@ -16111,7 +16183,7 @@ if ('serviceWorker' in navigator) {
     var district = document.getElementById('jlModDistrict').value || '';
     var village = (document.getElementById('jlModVillage').value || '').trim();
     var price = (document.getElementById('jlModPrice').value || '').trim();
-    var spec = (document.getElementById('jlModSpec').value || '').trim() || subCat || cat;
+    var spec = ((document.getElementById('jlModSpec') && document.getElementById('jlModSpec').value) || '').trim() || subCat || cat;
     var ownerName = (document.getElementById('jlModOwnerName').value || '').trim();
     var rawPhone = String(document.getElementById('jlModPhone').value || '').replace(/[^0-9]/g, '').slice(-10);
     var allowWa = Boolean(document.getElementById('jlModAllowWa') && document.getElementById('jlModAllowWa').checked);
@@ -21741,8 +21813,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v65') {
-      localStorage.setItem('jolilink_build_ver', 'v65');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v68') {
+      localStorage.setItem('jolilink_build_ver', 'v68');
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
@@ -24741,11 +24813,11 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     }
     return (
       '<div class="jl-mod-pills-row">' +
-        '<div class="jl-mod-stat-pill"><b>' + c.jobs + '</b><span>💼 ജോലി</span></div>' +
-        '<div class="jl-mod-stat-pill"><b>' + c.prop + '</b><span>🏠 സ്ഥലം</span></div>' +
-        '<div class="jl-mod-stat-pill"><b>' + c.serv + '</b><span>🔧 സർവീസ്</span></div>' +
-        '<div class="jl-mod-stat-pill"><b>' + c.veh + '</b><span>🚗 വാഹനം</span></div>' +
-        '<div class="jl-mod-stat-pill"><b>' + c.elec + '</b><span>📱 ഇലക്ട്രോണിക്സ്</span></div>' +
+        '<div class="jl-mod-stat-pill"><b>' + c.jobs + '</b><span>ജോലി</span></div>' +
+        '<div class="jl-mod-stat-pill"><b>' + c.prop + '</b><span>സ്ഥലം</span></div>' +
+        '<div class="jl-mod-stat-pill"><b>' + c.serv + '</b><span>സർവീസ്</span></div>' +
+        '<div class="jl-mod-stat-pill"><b>' + c.veh + '</b><span>വാഹനം</span></div>' +
+        '<div class="jl-mod-stat-pill"><b>' + c.elec + '</b><span>ഇലക്ട്രോ.</span></div>' +
       "</div>"
     );
   }
@@ -24811,10 +24883,12 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
         getModuleCountsHtml() +
         '<div class="jl-pro-lockbox">' +
           '<div style="font-size:30px">🛡️</div>' +
-          '<strong style="font-size:15px;color:#0F172A">Admin Security Key നൽകുക</strong>' +
-          '<div style="font-size:12.5px;color:#475569;max-width:380px;line-height:1.5">Cloudflare Worker-ൽ നിങ്ങൾ സെറ്റ് ചെയ്ത <b>ADMIN_KEY</b> നൽകിയാൽ Daily Visits, Wishes Notification, Scrolling Text, Security Status എന്നിവ തുറക്കും.</div>' +
+          '<strong style="font-size:15px;color:#0F172A">Admin Security Key</strong>' +
           '<div style="display:flex;gap:8px;width:min(360px,100%)">' +
-            '<input id="jlAdminKeyInput" type="password" placeholder="Admin Secret Key..." onkeydown="if(event.key===\'Enter\')window.JLPro.unlock()" style="flex:1;min-width:0;padding:10px 12px;border-radius:11px;border:1.5px solid #CBD5E1;font-size:14px;font-weight:700">' +
+            '<div style="position:relative;flex:1;min-width:0;display:flex;align-items:center">' +
+              '<input id="jlAdminKeyInput" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Admin Secret Key..." onkeydown="if(event.key===\'Enter\')window.JLPro.unlock()" style="width:100%;min-width:0;padding:10px 36px 10px 12px;border-radius:11px;border:1.5px solid #CBD5E1;font-size:14px;font-weight:700">' +
+              '<button type="button" aria-label="Show/Hide Key" onclick="var i=document.getElementById(\'jlAdminKeyInput\');if(i){i.type=i.type===\'password\'?\'text\':\'password\';this.textContent=i.type===\'password\'?\'👁️\':\'🙈\';}" style="position:absolute;right:6px;border:0;background:transparent;padding:4px 6px;font-size:15px;cursor:pointer;line-height:1">👁️</button>' +
+            '</div>' +
             '<button type="button" id="jlAdminUnlockBtn" class="btn btn-seeker btn-sm" onclick="window.JLPro.unlock()">Unlock</button>' +
           "</div>" +
           '<div id="jlAdminLockErr" style="font-size:12px;color:#DC2626;font-weight:700;display:none"></div>' +
@@ -24847,22 +24921,28 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     var inp = document.getElementById("jlAdminKeyInput");
     var err = document.getElementById("jlAdminLockErr");
     var btn = document.getElementById("jlAdminUnlockBtn");
-    var key = (inp && inp.value || "").trim();
+    var key = String((inp && inp.value) || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
     if (!key) {
       if (err) { err.textContent = "Admin Key നൽകുക."; err.style.display = "block"; }
       return;
     }
+    if (err) { err.textContent = ""; err.style.display = "none"; }
     btn.disabled = true; btn.textContent = "...";
     fetch(API_BASE + "/api/admin/verify", { method: "POST", headers: { "X-Admin-Key": key } })
-      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, data: d }; });
+      })
       .then(function (res) {
         btn.disabled = false; btn.textContent = "Unlock";
         if (res.data && res.data.ok) {
           setAdminKey(key);
+          if (typeof window.jlResetPresenceCloudFlag === "function") window.jlResetPresenceCloudFlag();
+          if (typeof window.jlPingLivePresence === "function") window.jlPingLivePresence(true);
           showNotice("🔓 സുരക്ഷിതമായി Unlock ചെയ്തു!", "success");
           renderAdminShell();
         } else if (err) {
-          err.textContent = (res.data && res.data.error) || "തെറ്റായ Admin Key!";
+          var msg = (res.data && res.data.error) || (res.status === 429 ? "പഴയ ശ്രമങ്ങൾ കാരണം IP 10 മിനിറ്റ് ബ്ലോക്കിലാണ്. Airplane Mode ഓൺ/ഓഫ് ചെയ്യുകയോ അല്പം കഴിഞ്ഞ് ശ്രമിക്കുകയോ ചെയ്യുക." : "തെറ്റായ Admin Key!");
+          err.textContent = msg;
           err.style.display = "block";
         }
       })
@@ -25097,7 +25177,7 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
             '<div class="jl-sec-row"><span>🔐 Admin Secret Key Lock</span>' + badge(s.admin_locked) + "</div>" +
             '<div class="jl-sec-row"><span>🌐 Strict Origin Lock (jolilink.com only)</span>' + badge(s.origin_lock) + "</div>" +
             '<div class="jl-sec-row"><span>⚡ Anti-Spam &amp; Brute-Force Rate Limit</span>' + badge(s.rate_limit) + "</div>" +
-            '<div class="jl-sec-row"><span>🛡️ Server-Side XSS Script Firewall</span>' + badge(s.xss_shield) + "</div>" +
+            '<div class="jl-sec-row"><span>🛡️ XSS Script Firewall</span>' + badge(s.xss_shield) + "</div>" +
             '<div class="jl-sec-row"><span>🚫 Bulk / Mass-Delete Protection</span>' + badge(s.bulk_delete_guard) + "</div>" +
           "</div>";
       })
@@ -25457,11 +25537,16 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     var realIds = {};
     for (var i = 0; i < userAds.length; i++) {
       var item = userAds[i];
-      if (item && !item.isSeedFake) {
+      if (item && !(item.isSeedFake === true || /^seed_jl_/i.test(String(item.id || '')))) {
         realAds.push(item);
         if (item.id) realIds[item.id] = true;
       }
     }
+    realAds.sort(function(a, b) {
+      var ta = typeof getAdActivatedMs === 'function' ? getAdActivatedMs(a) : (Number(a.activatedAt) || 0);
+      var tb = typeof getAdActivatedMs === 'function' ? getAdActivatedMs(b) : (Number(b.activatedAt) || 0);
+      return tb - ta;
+    });
 
     userAds.length = 0;
     for (var r = 0; r < realAds.length; r++) userAds.push(realAds[r]);
@@ -25878,6 +25963,57 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
 }
 @media (max-width: 380px) {
   .header .header-profile-btn .hp-label { max-width: 54px !important; }
+}
+
+/* v67 Card Polish: Zero Empty White Gap, Crisp 1-Line WhatsApp, Portrait Framing, Clean Pills */
+#splitFeed.tv-listings-stack {
+  align-items: start !important;
+}
+#splitFeed .tv-job-card.jl-grid-ad-card {
+  height: auto !important;
+}
+#splitFeed .jl-grid-actions {
+  margin-top: 6px !important;
+}
+#splitFeed .jl-grid-media img {
+  object-position: center 20% !important;
+}
+#splitFeed .jl-grid-cat-tag.full-w {
+  max-width: 100% !important;
+}
+#splitFeed .jl-grid-nophoto-top {
+  padding: 9px 8px 6px !important;
+}
+#splitFeed .jl-grid-np-row {
+  align-items: center !important;
+  gap: 4px !important;
+}
+#splitFeed .jl-grid-cat-pill {
+  max-width: calc(100% - 56px) !important;
+  font-size: 10px !important;
+  padding: 3px 7px !important;
+}
+#splitFeed .jl-grid-body .jl-wa-direct-btn {
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  gap: 6px !important;
+}
+.jl-mod-stat-pill {
+  padding: 8px 2px !important;
+}
+.jl-mod-stat-pill span {
+  font-size: 10px !important;
+  letter-spacing: -0.01em !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+@media (max-width: 420px) {
+  .jl-mod-stat-pill span { font-size: 9.2px !important; }
 }
 </style>
 
