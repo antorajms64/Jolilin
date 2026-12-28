@@ -1713,6 +1713,23 @@ body.jl-mod-electronics{
       </div>
     </section>
 
+    <!-- Home Screen Android Tester App Banner (Web visitors only; auto-hidden inside Android app) -->
+    <div id="jlAppTesterBanner" class="jl-app-tester-banner" style="display:none" role="region" aria-label="Download JoliLink Android App">
+      <div class="jl-atb-left">
+        <div class="jl-atb-play-ico" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3.6 2.6c-.3.3-.5.8-.5 1.4v16c0 .6.2 1.1.5 1.4l.1.1 9-9v-.2l-9-9-.1.3z" fill="#00D2FF"/><path d="M15.7 15.6l-3-3v-.2l3-3 .1.1 3.5 2c1 .6 1 1.5 0 2.1l-3.5 2-.1 0z" fill="#FFCE00"/><path d="M15.8 15.5L12.7 12.4 3.6 21.5c.3.4.9.4 1.6 0l10.6-6z" fill="#FF3A44"/><path d="M15.8 9.3L5.2 3.3c-.7-.4-1.3-.4-1.6 0l9.1 9.1 3.1-3.1z" fill="#00F076"/></svg>
+        </div>
+        <div class="jl-atb-txt">
+          <strong id="jlAtbTitle">ജോലി ലിങ്ക് Android App</strong>
+          <span id="jlAtbSub">2 എളുപ്പ സ്റ്റെപ്പിൽ Play Store-ൽ നിന്ന് ആപ്പ് ഡൗൺലോഡ് ചെയ്യൂ</span>
+        </div>
+      </div>
+      <div class="jl-atb-right">
+        <button type="button" id="jlAtbBtn" class="jl-atb-cta" onclick="jlOpenTesterAppModal()">ആപ്പ് എടുക്കൂ →</button>
+        <button type="button" class="jl-atb-close" aria-label="Close" onclick="jlDismissTesterBanner()">✕</button>
+      </div>
+    </div>
+
     <!-- 3. Two Main Browsing Tabs: TAB 1 Job Seekers | TAB 2 Hiring -->
     <div class="tv-main-tabs-bar" role="tablist" aria-label="Listing Category Tabs">
       <button type="button" class="tv-main-tab" id="tvMainTabSeeker" role="tab" aria-selected="false" onclick="switchTvRoleTab('seeker')">
@@ -3317,7 +3334,8 @@ function openJobDetailsModal(adId) {
     ['Gender', (ad.gender && ad.gender !== 'Any') ? tx(ad.gender) : 'Any'],
     ['Accommodation', ad.accommodation === 'Yes' ? 'Available' : 'No'],
     ['Work From Home', ad.workFromHome === 'Yes' ? 'Available' : 'On-site'],
-    ['Posted By', ad.ownerName || '—']
+    ['Posted By', ad.ownerName || '—'],
+    ['Views', String((window.JLAdViews && typeof window.JLAdViews.get === 'function') ? window.JLAdViews.get(ad.id) : 0)]
   ] : [
     ['സ്റ്റാറ്റസ്', ad.verified !== false ? '✓ പരിശോധിച്ച ജോലി' : 'സജീവം'],
     ['വിഭാഗം', roleLabel],
@@ -3333,7 +3351,8 @@ function openJobDetailsModal(adId) {
     ['ലിംഗഭേദം', (ad.gender && ad.gender !== 'Any') ? tx(ad.gender) : 'ആർക്കും'],
     ['താമസസൗകര്യം', ad.accommodation === 'Yes' ? 'ലഭ്യമാണ്' : 'ഇല്ല'],
     ['വർക്ക് ഫ്രം ഹോം', ad.workFromHome === 'Yes' ? 'ലഭ്യമാണ്' : 'ഓൺ-സൈറ്റ്'],
-    ['പേര്', ad.ownerName || '—']
+    ['പേര്', ad.ownerName || '—'],
+    ['കണ്ടവർ (Views)', String((window.JLAdViews && typeof window.JLAdViews.get === 'function') ? window.JLAdViews.get(ad.id) : 0)]
   ];
 
   const _detCover = (typeof window.jlGetAdCoverPhoto === 'function') ? window.jlGetAdCoverPhoto(ad) : (ad.photo || '');
@@ -5478,8 +5497,9 @@ function renderNotificationsContent() {
     list = list.filter(n => reqTypes.has(n.type));
   }
 
+  const isEnNotif = typeof getJoliLang === 'function' && getJoliLang() === 'en';
   if (!list.length) {
-    box.innerHTML = `<div class="my-ads-empty"><p>പുതിയ നോട്ടിഫിക്കേഷനുകൾ ഒന്നുമില്ല.</p></div>`;
+    box.innerHTML = `<div class="my-ads-empty"><p>${isEnNotif ? 'No new notifications.' : 'പുതിയ നോട്ടിഫിക്കേഷനുകൾ ഒന്നുമില്ല.'}</p></div>`;
     return;
   }
 
@@ -5589,26 +5609,30 @@ function openProfileModal() {
   const avatarHtml = currentUser.picture
     ? `<img src="${escapeHtml(currentUser.picture)}" alt="${escapeHtml(currentUser.name)}" style="width:54px;height:54px;border-radius:16px;object-fit:cover;flex-shrink:0;border:1px solid rgba(15,42,48,0.12)">`
     : `<div class="profile-avatar">${escapeHtml(initial)}</div>`;
+  const isEnProf = typeof getJoliLang === 'function' && getJoliLang() === 'en';
   const myAll = getMyAds();
   const myActiveCount = myAll.filter(isAdActive).length;
   const myExpiredCount = myAll.length - myActiveCount;
-  const mySummaryText = myExpiredCount > 0
-    ? `${myActiveCount} ആക്ടീവ് · ${myExpiredCount} കാലാവധി കഴിഞ്ഞു`
-    : `${myActiveCount} ആക്ടീവ്`;
+  const mySummaryText = isEnProf
+    ? (myExpiredCount > 0 ? `${myActiveCount} Active · ${myExpiredCount} Expired` : `${myActiveCount} Active`)
+    : (myExpiredCount > 0 ? `${myActiveCount} ആക്ടീവ് · ${myExpiredCount} കാലാവധി കഴിഞ്ഞു` : `${myActiveCount} ആക്ടീവ്`);
 
   const currentPriv = currentUser.msgPrivacy || getUserPrivacySetting(me10) || 'everyone';
   const myBlocks = blockedUsers.filter(b => b.blockerPhone10 === me10);
   const blockedListHtml = myBlocks.length
     ? myBlocks.map(b => `
         <div class="blocked-item">
-          <span>${escapeHtml(b.blockedName || 'ഉപയോക്താവ്')}</span>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="unblockUser('${escapeHtml(b.blockedPhone10)}')">Unblock</button>
+          <span>${escapeHtml(b.blockedName || (isEnProf ? 'User' : 'ഉപയോക്താവ്'))}</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="unblockUser('${escapeHtml(b.blockedPhone10)}')">${isEnProf ? 'Unblock' : 'അൺബ്ലോക്ക്'}</button>
         </div>
       `).join('')
-    : `<div style="font-size:12px;color:var(--muted)">ബ്ലോക്ക് ചെയ്ത ഉപയോക്താക്കൾ ആരുമില്ല.</div>`;
+    : `<div style="font-size:12px;color:var(--muted)">${isEnProf ? 'No blocked users.' : 'ബ്ലോക്ക് ചെയ്ത ഉപയോക്താക്കൾ ആരുമില്ല.'}</div>`;
 
-  const contactLabel = currentUser.email ? 'ഇമെയിൽ (Google)' : 'മൊബൈൽ നമ്പർ (സ്വകാര്യം)';
+  const contactLabel = isEnProf
+    ? (currentUser.email ? 'Email (Google)' : 'Mobile Number (Private)')
+    : (currentUser.email ? 'ഇമെയിൽ (Google)' : 'മൊബൈൽ നമ്പർ (സ്വകാര്യം)');
   const contactVal = currentUser.email || currentUser.phone || '—';
+  const distDispProf = (isEnProf && typeof jlToEn === 'function') ? jlToEn(currentUser.district || '') : (currentUser.district || '');
 
   document.getElementById('profileContent').innerHTML = `
     <div class="profile-hero">
@@ -5621,41 +5645,41 @@ function openProfileModal() {
     <div class="profile-rows">
       <div class="profile-row" style="flex-direction:column;align-items:stretch;gap:6px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <span>പേര്</span>
+          <span>${isEnProf ? 'Name' : 'പേര്'}</span>
           <div style="display:flex;align-items:center;gap:8px">
             <strong>${escapeHtml(currentUser.name)}</strong>
-            <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11.5px" onclick="toggleProfileNameEditor()">✏️ മാറ്റുക</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11.5px" onclick="toggleProfileNameEditor()">✏️ ${isEnProf ? 'Edit' : 'മാറ്റുക'}</button>
           </div>
         </div>
         <div class="profile-name-edit-row" id="profileNameEditRow">
-          <input id="profileNameEditInput" type="text" maxlength="60" value="${escapeHtml(currentUser.name)}" placeholder="പുതിയ പേര്">
-          <button type="button" class="btn btn-seeker btn-sm" onclick="saveEditedProfileName()">സേവ്</button>
+          <input id="profileNameEditInput" type="text" maxlength="60" value="${escapeHtml(currentUser.name)}" placeholder="${isEnProf ? 'New name' : 'പുതിയ പേര്'}">
+          <button type="button" class="btn btn-seeker btn-sm" onclick="saveEditedProfileName()">${isEnProf ? 'Save' : 'സേവ്'}</button>
         </div>
       </div>
       <div class="profile-row"><span>${contactLabel}</span><strong>${escapeHtml(contactVal)}</strong></div>
-      ${currentUser.district ? `<div class="profile-row"><span>ജില്ല</span><strong>${escapeHtml(currentUser.district)}</strong></div>` : ''}
-      <div class="profile-row"><span>My Ad</span><strong>${mySummaryText}</strong></div>
+      ${distDispProf ? `<div class="profile-row"><span>${isEnProf ? 'District' : 'ജില്ല'}</span><strong>${escapeHtml(distDispProf)}</strong></div>` : ''}
+      <div class="profile-row"><span>${isEnProf ? 'My Ads' : 'എന്റെ പരസ്യങ്ങൾ'}</span><strong>${mySummaryText}</strong></div>
     </div>
 
     <div class="privacy-box">
-      <h4>മെസ്സേജ് &amp; പ്രൈവസി കൺട്രോൾ</h4>
+      <h4>${isEnProf ? 'Message &amp; Privacy Control' : 'മെസ്സേജ് &amp; പ്രൈവസി കൺട്രോൾ'}</h4>
       <div class="fg">
-        <label for="privacyMsgSelect">ആർക്കൊക്കെ നിങ്ങൾക്ക് മെസ്സേജ് അയക്കാം?</label>
+        <label for="privacyMsgSelect">${isEnProf ? 'Who can send you messages?' : 'ആർക്കൊക്കെ നിങ്ങൾക്ക് മെസ്സേജ് അയക്കാം?'}</label>
         <select id="privacyMsgSelect" onchange="updateMessagePrivacy(this.value)">
-          <option value="everyone" ${currentPriv === 'everyone' ? 'selected' : ''}>എല്ലാവർക്കും (Direct Chat)</option>
-          <option value="request_only" ${currentPriv === 'request_only' ? 'selected' : ''}>Chat Request അംഗീകരിച്ചവർക്ക് മാത്രം</option>
-          <option value="none" ${currentPriv === 'none' ? 'selected' : ''}>ആരും വേണ്ട (പുതിയ ചാറ്റുകൾ നിർത്തുക)</option>
+          <option value="everyone" ${currentPriv === 'everyone' ? 'selected' : ''}>${isEnProf ? 'Everyone (Direct Chat)' : 'എല്ലാവർക്കും (Direct Chat)'}</option>
+          <option value="request_only" ${currentPriv === 'request_only' ? 'selected' : ''}>${isEnProf ? 'Only after accepting Chat Request' : 'Chat Request അംഗീകരിച്ചവർക്ക് മാത്രം'}</option>
+          <option value="none" ${currentPriv === 'none' ? 'selected' : ''}>${isEnProf ? 'No one (Pause new chats)' : 'ആരും വേണ്ട (പുതിയ ചാറ്റുകൾ നിർത്തുക)'}</option>
         </select>
       </div>
       <div style="margin-top:4px">
-        <div style="font-size:12px;font-weight:800;color:#2b2d34;margin-bottom:6px">ബ്ലോക്ക് ചെയ്തവർ (${myBlocks.length})</div>
+        <div style="font-size:12px;font-weight:800;color:#2b2d34;margin-bottom:6px">${isEnProf ? 'Blocked Users' : 'ബ്ലോക്ക് ചെയ്തവർ'} (${myBlocks.length})</div>
         <div style="display:flex;flex-direction:column;gap:6px">${blockedListHtml}</div>
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <button type="button" class="btn btn-seeker btn-sm" onclick="closeProfileModal();openChatInbox()">പ്രൈവറ്റ് ചാറ്റ്</button>
-      <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleLogout()">ലോഗൗട്ട്</button>
+      <button type="button" class="btn btn-seeker btn-sm" onclick="closeProfileModal();openChatInbox()">${isEnProf ? 'Private Chat' : 'പ്രൈവറ്റ് ചാറ്റ്'}</button>
+      <button type="button" class="btn btn-danger-soft btn-sm" onclick="handleLogout()">${isEnProf ? 'Logout' : 'ലോഗൗട്ട്'}</button>
     </div>
   `;
 
@@ -7430,230 +7454,379 @@ let activeSitePageSlug = '';
 const DEFAULT_SITE_PAGES = {
   privacy: {
     slug: 'privacy',
-    badge: 'Privacy Policy · സ്വകാര്യതാ നയം',
-    title: 'Privacy Policy | സ്വകാര്യതാ നയം',
-    subtitle: 'How JoliLink protects your personal details, phone number privacy, and private conversations.',
-    html: `
+    badgeEn: 'Privacy Policy',
+    badgeMl: 'സ്വകാര്യതാ നയം',
+    titleEn: 'Privacy Policy',
+    titleMl: 'സ്വകാര്യതാ നയം',
+    subtitleEn: 'How JoliLink protects your personal details, phone number privacy, and private conversations.',
+    subtitleMl: 'നിങ്ങളുടെ വ്യക്തിഗത വിവരങ്ങളും ഫോൺ നമ്പർ സ്വകാര്യതയും ചാറ്റുകളും JoliLink എങ്ങനെ സംരക്ഷിക്കുന്നു.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>1. User Personal Information | ഉപയോക്താക്കളുടെ വ്യക്തിഗത വിവരങ്ങൾ</h3>
-        <p>When you register on JoliLink.com, we collect only the basic details needed to operate the platform: your name, mobile number (verified via OTP), home district, password hash, security question/answer hash, and any job or work-seeker listing details you choose to publish.</p>
-        <p class="ml-note">JoliLink.com-ൽ രജിസ്റ്റർ ചെയ്യുമ്പോൾ നിങ്ങളുടെ പേര്, OTP വഴി പരിശോധിച്ച മൊബൈൽ നമ്പർ, ജില്ല, സുരക്ഷാ ചോദ്യം, നിങ്ങൾ പോസ്റ്റ് ചെയ്യുന്ന ജോലി പരസ്യ വിവരങ്ങൾ എന്നിവ മാത്രമാണ് ശേഖരിക്കുന്നത്.</p>
+        <h3>1. Information We Collect</h3>
+        <p>When you sign in to JoliLink.com with your Google account, we collect only the basic details needed to run the service: your display name, email address, chosen district, and the listing details or photos you choose to publish.</p>
       </div>
       <div class="legal-block">
-        <h3>2. Phone Number Privacy | മൊബൈൽ നമ്പർ സ്വകാര്യത</h3>
-        <p>Your mobile number is private by default. JoliLink never displays your phone number publicly on job listings, worker profiles, or search results.</p>
-        <p class="ml-note">നിങ്ങളുടെ മൊബൈൽ നമ്പർ സ്വകാര്യമായി സൂക്ഷിക്കുന്നു. ജോലി പരസ്യങ്ങളിലോ പ്രൊഫൈലുകളിലോ സെർച്ച് റിസൾട്ടുകളിലോ നിങ്ങളുടെ ഫോൺ നമ്പർ പൊതുവായി പ്രദർശിപ്പിക്കില്ല.</p>
+        <h3>2. Phone Number Privacy</h3>
+        <p>Your mobile number is private by default. JoliLink does not display your phone number publicly on listings or search results unless you explicitly enable optional direct WhatsApp contact on a listing.</p>
       </div>
       <div class="legal-block">
-        <h3>3. Private Chat & Message Data | പ്രൈവറ്റ് ചാറ്റ് വിവരങ്ങൾ</h3>
-        <p>Communication between job seekers and employers happens inside JoliLink's two-way private messaging system. Only the two authorized participants in a conversation can access that chat thread. Users can also control who can message them, block users, or report abuse at any time.</p>
-        <p class="ml-note">തൊഴിലന്വേഷകരും തൊഴിൽ ദാതാക്കളും തമ്മിലുള്ള ആശയവിനിമയം JoliLink-ന്റെ പ്രൈവറ്റ് ചാറ്റ് വഴിയാണ് നടക്കുന്നത്. ബന്ധപ്പെട്ട രണ്ട് ഉപയോക്താക്കൾക്ക് മാത്രമേ ആ സംഭാഷണം കാണാൻ സാധിക്കൂ. ആവശ്യമെങ്കിൽ ഉപയോക്താക്കളെ ബ്ലോക്ക് ചെയ്യാനും റിപ്പോർട്ട് ചെയ്യാനും സാധിക്കും.</p>
+        <h3>3. Private Chat &amp; Messaging</h3>
+        <p>Communication between users happens inside JoliLink's private in-app chat. Only the two participants in a conversation can access that chat thread. You can control who can message you, block users, or report abuse anytime.</p>
       </div>
       <div class="legal-block">
-        <h3>4. Phone Number Sharing Only With Consent | സമ്മതത്തോടെ മാത്രം നമ്പർ കൈമാറ്റം</h3>
-        <p>A user's phone number is revealed to another user only after a formal "Request Phone Number" is sent inside the chat and the receiving user explicitly clicks "Accept". You may revoke previously granted phone number access at any time using "Revoke Access".</p>
-        <p class="ml-note">ചാറ്റിനുള്ളിൽ "Request Phone Number" അയക്കുകയും മറുവശത്തുള്ള വ്യക്തി "Accept" അമർത്തി സമ്മതം നൽകുകയും ചെയ്താൽ മാത്രമേ ഫോൺ നമ്പർ കാണാൻ സാധിക്കൂ. നൽകിയ അനുമതി എപ്പോൾ വേണമെങ്കിലും "Revoke Access" വഴി പിൻവലിക്കാം.</p>
+        <h3>4. Consent-Based Contact Sharing</h3>
+        <p>Inside private chat, your phone number is shared only if another user sends a "Request Phone Number" and you explicitly tap "Accept". You may revoke shared access anytime using "Revoke Access".</p>
       </div>
       <div class="legal-block">
-        <h3>5. Data Storage & Security | ഡാറ്റ സംഭരണവും സുരക്ഷയും</h3>
-        <p>Passwords and security answers are stored using cryptographic SHA-256 hashing rather than plain text. Depending on site configuration, data is stored in browser storage and/or the administrator's configured cloud database (Cloudflare D1). While we apply technical safeguards, no internet transmission can be guaranteed completely immune from risk.</p>
-        <p class="ml-note">പാസ്സ്‌വേർഡുകളും സുരക്ഷാ ഉത്തരങ്ങളും SHA-256 എൻക്രിപ്ഷൻ ഹാഷ് രൂപത്തിലാണ് സൂക്ഷിക്കുന്നത്. ഡാറ്റ സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സാങ്കേതിക മുൻകരുതലുകൾ സ്വീകരിച്ചിട്ടുണ്ട്.</p>
+        <h3>5. Data Protection &amp; Security</h3>
+        <p>Authentication is handled securely through Google Sign-In, and platform data is protected with industry-standard security controls and encrypted connections. While we take strong precautions to protect user data, no online service can guarantee absolute immunity from risk.</p>
       </div>
       <div class="legal-block">
-        <h3>6. Cookies & Analytics | കുക്കികളും അനലിറ്റിക്സും</h3>
-        <p>JoliLink uses essential local storage/cookies to maintain your login session, OTP verification state, and search filter preferences. Optional analytics preferences can be managed anytime on our <a href="#page/cookie" onclick="openSitePage('cookie');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">Cookie Policy</a> page.</p>
-        <p class="ml-note">ലോഗിൻ സെഷൻ നിലനിർത്താനും നിങ്ങളുടെ തിരഞ്ഞെടുപ്പുകൾ ഓർത്തുവയ്ക്കാനും ആവശ്യമായ കുക്കികൾ/ലോക്കൽ സ്റ്റോറേജ് ഉപയോഗിക്കുന്നു. കുക്കി ക്രമീകരണങ്ങൾ Cookie Policy പേജിൽ മാറ്റാവുന്നതാണ്.</p>
+        <h3>6. Cookies &amp; Preferences</h3>
+        <p>JoliLink uses essential cookies and device preferences to keep you signed in and remember your selected language and location filters. You can manage optional preferences anytime on our <a href="#page/cookie" onclick="openSitePage('cookie');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">Cookie Policy</a> page.</p>
       </div>
       <div class="legal-block">
-        <h3>7. Account Deletion & Data Deletion Requests | അക്കൗണ്ട് & ഡാറ്റ നീക്കം ചെയ്യൽ</h3>
-        <p>You can delete your active or expired job ads anytime from "My Ad" or directly on your listing card. To request complete deletion of your account and associated records, visit the <a href="#page/deletion" onclick="openSitePage('deletion');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">Account Deletion Policy</a> page or contact the administrator at <strong>{{CONTACT_EMAIL}}</strong>.</p>
-        <p class="ml-note">നിങ്ങളുടെ പരസ്യങ്ങൾ "My Ad" വഴി എപ്പോൾ വേണമെങ്കിലും ഡിലീറ്റ് ചെയ്യാം. അക്കൗണ്ടും അനുബന്ധ വിവരങ്ങളും പൂർണ്ണമായി നീക്കം ചെയ്യാൻ Account Deletion Policy പേജ് വഴിയോ <strong>{{CONTACT_EMAIL}}</strong> എന്ന ഇമെയിൽ വഴിയോ അപേക്ഷിക്കാം.</p>
+        <h3>7. Account &amp; Data Deletion</h3>
+        <p>You can remove your listings anytime from "My Ads". To permanently delete your account and associated data, visit Settings, open the <a href="#page/deletion" onclick="openSitePage('deletion');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">Account Deletion Policy</a> page, or email <strong>{{CONTACT_EMAIL}}</strong>.</p>
       </div>
       <div class="legal-block">
-        <h3>8. Data Sharing With Third Parties | മൂന്നാം കക്ഷികളുമായുള്ള വിവര കൈമാറ്റം</h3>
-        <p>JoliLink does not sell, rent, or trade your personal information or phone number to marketers or third-party brokers. Data is processed only through essential technical infrastructure providers configured by the site administrator to operate the service or when required by applicable law.</p>
-        <p class="ml-note">നിങ്ങളുടെ വ്യക്തിഗത വിവരങ്ങളോ ഫോൺ നമ്പറോ പരസ്യ കമ്പനികൾക്കോ മൂന്നാം കക്ഷികൾക്കോ വിൽക്കുകയോ വാടകയ്ക്ക് നൽകുകയോ ചെയ്യുന്നില്ല.</p>
+        <h3>8. Third-Party Sharing</h3>
+        <p>JoliLink never sells, rents, or trades your personal details or phone number to marketers or third-party brokers. Information is processed only as required to operate the platform or comply with applicable law.</p>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>1. ശേഖരിക്കുന്ന വിവരങ്ങൾ</h3>
+        <p>Google അക്കൗണ്ട് വഴി JoliLink.com-ൽ ലോഗിൻ ചെയ്യുമ്പോൾ പ്ലാറ്റ്‌ഫോം പ്രവർത്തിപ്പിക്കാൻ ആവശ്യമായ നിങ്ങളുടെ പേര്, ഇമെയിൽ, തിരഞ്ഞെടുത്ത ജില്ല, നിങ്ങൾ പോസ്റ്റ് ചെയ്യുന്ന പരസ്യ വിവരങ്ങളും ഫോട്ടോകളും മാത്രമാണ് ശേഖരിക്കുന്നത്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>2. മൊബൈൽ നമ്പർ സ്വകാര്യത</h3>
+        <p>നിങ്ങളുടെ മൊബൈൽ നമ്പർ സ്വകാര്യമായി സൂക്ഷിക്കുന്നു. പരസ്യം ഇടുന്ന സമയത്ത് നിങ്ങൾ സ്വയം നേരിട്ടുള്ള WhatsApp ഓപ്ഷൻ തിരഞ്ഞെടുത്താൽ അല്ലാതെ, പരസ്യങ്ങളിലോ സെർച്ച് റിസൾട്ടുകളിലോ നിങ്ങളുടെ ഫോൺ നമ്പർ പൊതുവായി കാണിക്കില്ല.</p>
+      </div>
+      <div class="legal-block">
+        <h3>3. പ്രൈവറ്റ് ചാറ്റ് സുരക്ഷ</h3>
+        <p>ഉപയോക്താക്കൾ തമ്മിലുള്ള സംഭാഷണം JoliLink-ന്റെ പ്രൈവറ്റ് ചാറ്റ് വഴിയാണ് നടക്കുന്നത്. ബന്ധപ്പെട്ട രണ്ട് പേർക്ക് മാത്രമേ ആ ചാറ്റ് കാണാൻ സാധിക്കൂ. ആവശ്യമെങ്കിൽ ആരെയും ബ്ലോക്ക് ചെയ്യാനും റിപ്പോർട്ട് ചെയ്യാനും സൗകര്യമുണ്ട്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>4. സമ്മതത്തോടെ മാത്രം നമ്പർ കൈമാറ്റം</h3>
+        <p>ചാറ്റിനുള്ളിൽ ഫോൺ നമ്പർ ആവശ്യപ്പെട്ട് റിക്വസ്റ്റ് അയക്കുകയും, മറുവശത്തുള്ള വ്യക്തി അംഗീകരിക്കുകയും ചെയ്താൽ മാത്രമേ നമ്പർ കാണാൻ സാധിക്കൂ. നൽകിയ അനുമതി എപ്പോൾ വേണമെങ്കിലും പിൻവലിക്കാവുന്നതാണ്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>5. ഡാറ്റ സംരക്ഷണവും സുരക്ഷയും</h3>
+        <p>Google Sign-In വഴിയുള്ള സുരക്ഷിത ലോഗിനും എൻക്രിപ്റ്റ് ചെയ്ത കണക്ഷനുകളുമാണ് JoliLink ഉപയോഗിക്കുന്നത്. ഉപയോക്താക്കളുടെ വിവരങ്ങൾ സുരക്ഷിതമായി സൂക്ഷിക്കാൻ എല്ലാ സാങ്കേതിക മുൻകരുതലുകളും സ്വീകരിച്ചിട്ടുണ്ട്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>6. കുക്കികളും മുൻഗണനകളും</h3>
+        <p>ലോഗിൻ സെഷൻ നിലനിർത്താനും നിങ്ങളുടെ ഭാഷയും ലൊക്കേഷൻ തിരഞ്ഞെടുപ്പുകളും ഓർത്തുവയ്ക്കാനും ആവശ്യമായ കുക്കികൾ ഉപയോഗിക്കുന്നു. കുക്കി ക്രമീകരണങ്ങൾ <a href="#page/cookie" onclick="openSitePage('cookie');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">കുക്കി നയം</a> പേജിൽ മാറ്റാവുന്നതാണ്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>7. അക്കൗണ്ടും വിവരങ്ങളും നീക്കം ചെയ്യൽ</h3>
+        <p>നിങ്ങളുടെ പരസ്യങ്ങൾ "എന്റെ പരസ്യങ്ങൾ" വഴി എപ്പോൾ വേണമെങ്കിലും ഡിലീറ്റ് ചെയ്യാം. അക്കൗണ്ടും അനുബന്ധ വിവരങ്ങളും പൂർണ്ണമായി നീക്കം ചെയ്യാൻ സെറ്റിംഗ്സ് വഴിയോ <a href="#page/deletion" onclick="openSitePage('deletion');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">അക്കൗണ്ട് നീക്കം ചെയ്യൽ</a> പേജ് വഴിയോ <strong>{{CONTACT_EMAIL}}</strong> എന്ന ഇമെയിൽ വഴിയോ അപേക്ഷിക്കാം.</p>
+      </div>
+      <div class="legal-block">
+        <h3>8. മൂന്നാം കക്ഷികളുമായുള്ള വിവര കൈമാറ്റം</h3>
+        <p>നിങ്ങളുടെ വ്യക്തിഗത വിവരങ്ങളോ ഫോൺ നമ്പറോ പരസ്യ കമ്പനികൾക്കോ മൂന്നാം കക്ഷികൾക്കോ വിൽക്കുകയോ വാടകയ്ക്ക് നൽകുകയോ ചെയ്യുന്നില്ല.</p>
       </div>
     `
   },
   terms: {
     slug: 'terms',
-    badge: 'Terms & Conditions · നിബന്ധനകളും വ്യവസ്ഥകളും',
-    title: 'Terms & Conditions | നിബന്ധനകളും വ്യവസ്ഥകളും',
-    subtitle: 'Rules, posting standards, and user responsibilities for using JoliLink.com.',
-    html: `
+    badgeEn: 'Terms & Conditions',
+    badgeMl: 'നിബന്ധനകളും വ്യവസ്ഥകളും',
+    titleEn: 'Terms & Conditions',
+    titleMl: 'നിബന്ധനകളും വ്യവസ്ഥകളും',
+    subtitleEn: 'Rules, posting standards, and user responsibilities for using JoliLink.com.',
+    subtitleMl: 'JoliLink.com ഉപയോഗിക്കുന്നതിനുള്ള നിയമങ്ങളും പരസ്യ മാർഗ്ഗനിർദ്ദേശങ്ങളും.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>1. Rules for Job Seekers | തൊഴിൽ തേടുന്നവർക്കുള്ള നിയമങ്ങൾ</h3>
+        <h3>1. Rules for Seekers &amp; Buyers</h3>
         <ul>
-          <li>Provide truthful information regarding your job role, skills, location, and availability.</li>
-          <li>Communicate respectfully with employers in private chat and request phone numbers only for genuine job discussions.</li>
-          <li>Do not use the platform to send unsolicited promotions, offensive language, or repeated requests.</li>
+          <li>Provide accurate details about your skills, requirements, and location.</li>
+          <li>Communicate respectfully in private chat and request contact numbers only for genuine discussions.</li>
+          <li>Do not send spam, promotional broadcasts, or offensive messages.</li>
         </ul>
-        <p class="ml-note">തൊഴിൽ തേടുന്നവർ തങ്ങളുടെ ജോലി വിഭാഗം, സ്ഥലം, യോഗ്യത എന്നിവയെക്കുറിച്ച് സത്യസന്ധമായ വിവരങ്ങൾ മാത്രം നൽകുക. മാന്യമായ രീതിയിൽ മാത്രം ആശയവിനിമയം നടത്തുക.</p>
       </div>
       <div class="legal-block">
-        <h3>2. Rules for Employers | തൊഴിലാളികളെ ആവശ്യമുള്ളവർക്കുള്ള നിയമങ്ങൾ</h3>
+        <h3>2. Rules for Employers, Sellers &amp; Service Providers</h3>
         <ul>
-          <li>Post only genuine, lawful job vacancies with clear shift type (Full Time / Part Time), location, and realistic pay details.</li>
-          <li>Never demand registration fees, security deposits, or upfront money from job seekers.</li>
-          <li>Respect candidate privacy and share or request contact numbers only through JoliLink's consent system.</li>
+          <li>Post only genuine, lawful jobs, properties, services, vehicles, or electronics with accurate pricing and location details.</li>
+          <li>Never demand registration fees, advance payments, or deposits from job seekers.</li>
+          <li>Respect user privacy and exchange phone numbers only with consent.</li>
         </ul>
-        <p class="ml-note">യഥാർത്ഥ ജോലി ഒഴിവുകൾ മാത്രം പോസ്റ്റ് ചെയ്യുക. തൊഴിലന്വേഷകരിൽ നിന്ന് യാതൊരു കാരണവശാലും രജിസ്ട്രേഷൻ ഫീസോ പണമോ ആവശ്യപ്പെടരുത്.</p>
       </div>
       <div class="legal-block">
-        <h3>3. Job Posting Guidelines | ജോലി പരസ്യ മാർഗ്ഗനിർദ്ദേശങ്ങൾ</h3>
-        <p>Each listing must select the accurate Kerala District, Panchayat/Municipality, and Job Category. Listings remain active on the home feed for 10 days and automatically expire unless renewed by the poster from "My Ad".</p>
-        <p class="ml-note">ഓരോ പരസ്യത്തിലും കൃത്യമായ ജില്ല, പഞ്ചായത്ത്/മുനിസിപ്പാലിറ്റി, ജോലി വിഭാഗം എന്നിവ തിരഞ്ഞെടുക്കണം. പരസ്യങ്ങൾ 10 ദിവസത്തേക്ക് ഹോം സ്ക്രീനിൽ ഉണ്ടായിരിക്കും; ആവശ്യമെങ്കിൽ "My Ad" വഴി പുതുക്കാം.</p>
+        <h3>3. Listing Guidelines</h3>
+        <p>Select the accurate Kerala district, local area, and category for each ad. Listings stay active for 10 days and can be stopped, renewed, or deleted anytime from "My Ads".</p>
       </div>
       <div class="legal-block">
-        <h3>4. Fake Job Advertisements Prohibited | വ്യാജ പരസ്യങ്ങൾ നിരോധിച്ചിരിക്കുന്നു</h3>
-        <p>Publishing fake job offers, misleading salary claims, pyramid/MLM schemes, illegal work, or impersonating another individual or business is strictly prohibited and will result in immediate removal.</p>
-        <p class="ml-note">വ്യാജ ജോലി വാഗ്ദാനങ്ങൾ, തെറ്റിദ്ധരിപ്പിക്കുന്ന ശമ്പള വിവരങ്ങൾ, നിയമവിരുദ്ധ ജോലികൾ എന്നിവ കർശനമായി നിരോധിച്ചിരിക്കുന്നു.</p>
+        <h3>4. Prohibited Content</h3>
+        <p>Fake job offers, misleading prices, illegal items, MLM/pyramid schemes, impersonation, or spam are strictly prohibited and will be removed immediately.</p>
       </div>
       <div class="legal-block">
-        <h3>5. Misuse & Spam Prohibited | ദുരുപയോഗവും സ്പാമും നിരോധിച്ചിരിക്കുന്നു</h3>
-        <p>Automated messaging, flooding chats, repeatedly sending phone number requests after rejection, or harvesting user data is prohibited. Built-in rate limits and cooldown protections enforce fair usage.</p>
-        <p class="ml-note">സ്പാം മെസ്സേജുകൾ അയക്കുന്നതും നിരസിച്ച ശേഷവും ആവർത്തിച്ച് ഫോൺ നമ്പർ ചോദിക്കുന്നതും നിരോധിച്ചിരിക്കുന്നു.</p>
+        <h3>5. Account Safety &amp; Enforcement</h3>
+        <p>JoliLink reserves the right to remove listings, restrict messaging, or suspend accounts that violate these Terms or receive verified abuse or scam reports.</p>
       </div>
       <div class="legal-block">
-        <h3>6. Account Suspension Rules | അക്കൗണ്ട് സസ്‌പെൻഷൻ നിയമങ്ങൾ</h3>
-        <p>JoliLink reserves the right to remove listings, restrict messaging, or suspend accounts that violate these Terms, receive verified user abuse/scam reports, or compromise platform safety.</p>
-        <p class="ml-note">നിബന്ധനകൾ ലംഘിക്കുകയോ തട്ടിപ്പ്/ശല്യം സംബന്ധിച്ച് പരാതികൾ ലഭിക്കുകയോ ചെയ്താൽ പരസ്യങ്ങൾ നീക്കം ചെയ്യാനും അക്കൗണ്ട് സസ്‌പെൻഡ് ചെയ്യാനും JoliLink-ന് അധികാരമുണ്ടായിരിക്കും.</p>
+        <h3>6. User Responsibility</h3>
+        <p>Users are responsible for independently verifying the identity, terms, workplace conditions, or product quality of any other user before entering an agreement or transaction.</p>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>1. തൊഴിലന്വേഷകർക്കും വാങ്ങുന്നവർക്കുമുള്ള നിയമങ്ങൾ</h3>
+        <ul>
+          <li>നിങ്ങളുടെ തൊഴിൽ മേഖല, യോഗ്യത, സ്ഥലം, ആവശ്യങ്ങൾ എന്നിവയെക്കുറിച്ച് സത്യസന്ധമായ വിവരങ്ങൾ മാത്രം നൽകുക.</li>
+          <li>പ്രൈവറ്റ് ചാറ്റിൽ മാന്യമായി മാത്രം സംസാരിക്കുകയും യഥാർത്ഥ ആവശ്യങ്ങൾക്ക് മാത്രം ഫോൺ നമ്പർ ചോദിക്കുകയും ചെയ്യുക.</li>
+          <li>സ്പാം മെസ്സേജുകളോ അനുചിതമായ ഭാഷയോ ഉപയോഗിക്കരുത്.</li>
+        </ul>
       </div>
       <div class="legal-block">
-        <h3>7. User Responsibilities | ഉപയോക്താക്കളുടെ ഉത്തരവാദിത്തങ്ങൾ</h3>
-        <p>You are responsible for keeping your account password and security answer confidential, and for independently verifying the identity, workplace conditions, and terms of any employer or job seeker before entering any work arrangement.</p>
-        <p class="ml-note">നിങ്ങളുടെ പാസ്സ്‌വേർഡും സുരക്ഷാ ഉത്തരവും രഹസ്യമായി സൂക്ഷിക്കേണ്ടതും, ജോലിയിൽ പ്രവേശിക്കുന്നതിനോ നിയമിക്കുന്നതിനോ മുമ്പ് മറുവശത്തുള്ള വ്യക്തിയുടെ/സ്ഥാപനത്തിന്റെ ആധികാരികത സ്വയം ഉറപ്പുവരുത്തേണ്ടതും ഉപയോക്താവിന്റെ ഉത്തരവാദിത്തമാണ്.</p>
+        <h3>2. തൊഴിൽ ദാതാക്കൾക്കും വിൽപ്പനക്കാർക്കുമുള്ള നിയമങ്ങൾ</h3>
+        <ul>
+          <li>യഥാർത്ഥവും നിയമവിധേയവുമായ ജോലി ഒഴിവുകൾ, സ്ഥലം/വീട്, സർവീസുകൾ, വാഹനങ്ങൾ, ഇലക്ട്രോണിക്സ് പരസ്യങ്ങൾ മാത്രം പോസ്റ്റ് ചെയ്യുക.</li>
+          <li>തൊഴിലന്വേഷകരിൽ നിന്ന് യാതൊരു കാരണവശാലും രജിസ്ട്രേഷൻ ഫീസോ മുൻകൂർ പണമോ ആവശ്യപ്പെടരുത്.</li>
+          <li>മറ്റുള്ളവരുടെ സ്വകാര്യതയെ മാനിക്കുകയും സമ്മതത്തോടെ മാത്രം നമ്പർ കൈമാറുകയും ചെയ്യുക.</li>
+        </ul>
+      </div>
+      <div class="legal-block">
+        <h3>3. പരസ്യ മാർഗ്ഗനിർദ്ദേശങ്ങൾ</h3>
+        <p>ഓരോ പരസ്യത്തിലും കൃത്യമായ ജില്ല, സ്ഥലം, വിഭാഗം എന്നിവ തിരഞ്ഞെടുക്കണം. പരസ്യങ്ങൾ 10 ദിവസത്തേക്ക് ലൈവായിരിക്കും; ആവശ്യമെങ്കിൽ "എന്റെ പരസ്യങ്ങൾ" വഴി എപ്പോൾ വേണമെങ്കിലും നിർത്തുകയോ പുതുക്കുകയോ ഡിലീറ്റ് ചെയ്യുകയോ ചെയ്യാം.</p>
+      </div>
+      <div class="legal-block">
+        <h3>4. നിരോധിച്ച പരസ്യങ്ങൾ</h3>
+        <p>വ്യാജ ജോലി വാഗ്ദാനങ്ങൾ, തെറ്റിദ്ധരിപ്പിക്കുന്ന വിലകൾ, നിയമവിരുദ്ധ ഉൽപ്പന്നങ്ങൾ, തട്ടിപ്പുകൾ, സ്പാം എന്നിവ കർശനമായി നിരോധിച്ചിരിക്കുന്നു.</p>
+      </div>
+      <div class="legal-block">
+        <h3>5. അക്കൗണ്ട് നടപടികൾ</h3>
+        <p>നിബന്ധനകൾ ലംഘിക്കുകയോ തട്ടിപ്പ്/ശല്യം സംബന്ധിച്ച് പരാതികൾ ലഭിക്കുകയോ ചെയ്താൽ പരസ്യങ്ങൾ നീക്കം ചെയ്യാനും അക്കൗണ്ട് സസ്‌പെൻഡ് ചെയ്യാനും JoliLink-ന് അധികാരമുണ്ടായിരിക്കും.</p>
+      </div>
+      <div class="legal-block">
+        <h3>6. ഉപയോക്താവിന്റെ ഉത്തരവാദിത്തം</h3>
+        <p>ജോലിയിൽ പ്രവേശിക്കുന്നതിനോ വാങ്ങൽ/വിൽപ്പന നടത്തുന്നതിനോ മുമ്പ് മറുവശത്തുള്ള വ്യക്തിയുടെയും സ്ഥാപനത്തിന്റെയും ആധികാരികത സ്വയം പരിശോധിച്ച് ഉറപ്പുവരുത്തേണ്ടത് ഉപയോക്താവിന്റെ ഉത്തരവാദിത്തമാണ്.</p>
       </div>
     `
   },
   copyright: {
     slug: 'copyright',
-    badge: 'Copyright Policy · പകർപ്പവകാശ നയം',
-    title: 'Copyright Policy | പകർപ്പവകാശ നയം',
-    subtitle: 'Protection of JoliLink brand identity, design, code, and original content.',
-    html: `
+    badgeEn: 'Copyright Policy',
+    badgeMl: 'പകർപ്പവകാശ നയം',
+    titleEn: 'Copyright Policy',
+    titleMl: 'പകർപ്പവകാശ നയം',
+    subtitleEn: 'Protection of JoliLink brand identity, design, and original content.',
+    subtitleMl: 'JoliLink ബ്രാൻഡ്, ഡിസൈൻ, ഉള്ളടക്കം എന്നിവയുടെ പകർപ്പവകാശ സംരക്ഷണം.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>1. JoliLink Brand Ownership | JoliLink ബ്രാൻഡ് ഉടമസ്ഥാവകാശം</h3>
-        <p>The name <strong>JoliLink</strong>, <strong>ജോലി ലിങ്ക്</strong>, the domain <strong>JoliLink.com</strong>, the custom "ജോലി" emblem, and associated branding elements belong exclusively to the JoliLink platform owner.</p>
-        <p class="ml-note"><strong>JoliLink</strong>, <strong>ജോലി ലിങ്ക്</strong> എന്ന പേരുകളും <strong>JoliLink.com</strong> എന്ന ഡൊമെയ്‌നും ലോഗോയും JoliLink പ്ലാറ്റ്‌ഫോം ഉടമയുടെ മാത്രം ഉടമസ്ഥതയിലുള്ളതാണ്.</p>
+        <h3>1. Brand Ownership</h3>
+        <p>The name <strong>JoliLink</strong>, the domain <strong>JoliLink.com</strong>, brand logos, and visual identity elements belong exclusively to the JoliLink platform owner.</p>
       </div>
       <div class="legal-block">
-        <h3>2. Website Design & Original Content Protection | വെബ്സൈറ്റ് ഡിസൈൻ & ഉള്ളടക്ക സംരക്ഷണം</h3>
-        <p>All original user interface layouts, styling, bilingual Malayalam-English text, interactive chat workflows, and software structure on JoliLink.com are protected under applicable copyright and intellectual property laws.</p>
-        <p class="ml-note">വെബ്സൈറ്റിന്റെ ഡിസൈൻ, കോഡ്, ലേഔട്ട്, മലയാളം-ഇംഗ്ലീഷ് ഉള്ളടക്കങ്ങൾ എന്നിവ പകർപ്പവകാശ നിയമങ്ങളാൽ സംരക്ഷിക്കപ്പെട്ടിരിക്കുന്നു.</p>
+        <h3>2. Design &amp; Content Protection</h3>
+        <p>All original layouts, styling, user interface design, and platform content on JoliLink.com are protected under applicable copyright and intellectual property laws.</p>
       </div>
       <div class="legal-block">
-        <h3>3. Unauthorized Copying & Reproduction Restrictions | അനധികൃത പകർപ്പവകാശ നിയന്ത്രണങ്ങൾ</h3>
-        <p>You may not copy, clone, scrape, mirror, republish, sell, or redistribute JoliLink's source code, visual design, brand assets, or user listings on any other website or mobile application without prior written permission from the administrator.</p>
-        <p class="ml-note">അഡ്മിനിസ്ട്രേറ്ററുടെ മുൻകൂർ രേഖാമൂലമുള്ള അനുമതിയില്ലാതെ വെബ്സൈറ്റിന്റെ കോഡോ ഡിസൈനോ പരസ്യ വിവരങ്ങളോ പകർത്താനോ മറ്റ് വെബ്സൈറ്റുകളിലോ ആപ്പുകളിലോ പുനഃപ്രസിദ്ധീകരിക്കാനോ പാടില്ല.</p>
+        <h3>3. Restrictions on Copying</h3>
+        <p>You may not copy, clone, scrape, mirror, republish, or redistribute JoliLink's design, brand assets, or listings on any other website or mobile app without prior written permission.</p>
       </div>
       <div class="legal-block">
-        <h3>4. Copyright Infringement Reporting Procedure | പകർപ്പവകാശ ലംഘനം റിപ്പോർട്ട് ചെയ്യുന്ന വിധം</h3>
-        <p>If you believe any content or uploaded image on JoliLink infringes your copyright, please notify us via <a href="#page/report" onclick="openSitePage('report');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">Report a Problem</a> or email <strong>{{CONTACT_EMAIL}}</strong> with: (a) your name and contact details, (b) identification of the copyrighted work, (c) the specific listing or page where the material appears, and (d) a good-faith statement that the use is unauthorized.</p>
-        <p class="ml-note">JoliLink-ലെ ഏതെങ്കിലും ഉള്ളടക്കമോ ഫോട്ടോയോ നിങ്ങളുടെ പകർപ്പവകാശം ലംഘിക്കുന്നതായി ശ്രദ്ധയിൽപ്പെട്ടാൽ, തെളിവുകൾ സഹിതം <strong>{{CONTACT_EMAIL}}</strong> എന്ന ഇമെയിലിലോ Report a Problem പേജ് വഴിയോ അറിയിക്കുക.</p>
+        <h3>4. Reporting Copyright Infringement</h3>
+        <p>If you believe any content or image on JoliLink infringes your copyright, please contact us via <a href="#page/report" onclick="openSitePage('report');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">Report a Problem</a> or email <strong>{{CONTACT_EMAIL}}</strong> with supporting details.</p>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>1. ബ്രാൻഡ് ഉടമസ്ഥാവകാശം</h3>
+        <p><strong>JoliLink</strong>, <strong>ജോലി ലിങ്ക്</strong> എന്ന പേരുകളും <strong>JoliLink.com</strong> എന്ന ഡൊമെയ്‌നും ലോഗോയും JoliLink പ്ലാറ്റ്‌ഫോം ഉടമയുടെ മാത്രം ഉടമസ്ഥതയിലുള്ളതാണ്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>2. ഡിസൈനും ഉള്ളടക്ക സംരക്ഷണവും</h3>
+        <p>വെബ്സൈറ്റിന്റെയും ആപ്പിന്റെയും ഡിസൈൻ, ലേഔട്ട്, ഉള്ളടക്കങ്ങൾ എന്നിവ പകർപ്പവകാശ നിയമങ്ങളാൽ സംരക്ഷിക്കപ്പെട്ടിരിക്കുന്നു.</p>
+      </div>
+      <div class="legal-block">
+        <h3>3. അനധികൃത പകർപ്പവകാശ നിയന്ത്രണം</h3>
+        <p>മുൻകൂർ രേഖാമൂലമുള്ള അനുമതിയില്ലാതെ JoliLink-ന്റെ ഡിസൈനോ ബ്രാൻഡ് ചിഹ്നങ്ങളോ പരസ്യ വിവരങ്ങളോ മറ്റ് വെബ്സൈറ്റുകളിലോ ആപ്പുകളിലോ പകർത്താനോ പുനഃപ്രസിദ്ധീകരിക്കാനോ പാടില്ല.</p>
+      </div>
+      <div class="legal-block">
+        <h3>4. പകർപ്പവകാശ ലംഘനം റിപ്പോർട്ട് ചെയ്യാൻ</h3>
+        <p>JoliLink-ലെ ഏതെങ്കിലും ഉള്ളടക്കമോ ഫോട്ടോയോ നിങ്ങളുടെ പകർപ്പവകാശം ലംഘിക്കുന്നതായി ശ്രദ്ധയിൽപ്പെട്ടാൽ തെളിവുകൾ സഹിതം <a href="#page/report" onclick="openSitePage('report');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക</a> പേജ് വഴിയോ <strong>{{CONTACT_EMAIL}}</strong> എന്ന ഇമെയിലിലോ അറിയിക്കുക.</p>
       </div>
     `
   },
   disclaimer: {
     slug: 'disclaimer',
-    badge: 'Disclaimer · നിരാകരണം',
-    title: 'Disclaimer | നിരാകരണം',
-    subtitle: 'Important limitations of liability and user verification notice.',
-    html: `
+    badgeEn: 'Disclaimer',
+    badgeMl: 'നിരാകരണം',
+    titleEn: 'Disclaimer',
+    titleMl: 'നിരാകരണം',
+    subtitleEn: 'Important limitations of liability and user verification notice.',
+    subtitleMl: 'ഉത്തരവാദിത്ത പരിമിതികളും ഉപയോക്തൃ ജാഗ്രതാ നിർദ്ദേശങ്ങളും.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>1. Platform Connecting Employers & Job Seekers | തൊഴിൽ ദാതാക്കളെയും അന്വേഷകരെയും ബന്ധിപ്പിക്കുന്ന വേദി</h3>
-        <p>JoliLink.com acts solely as an online classifieds and private communication platform connecting job seekers and employers across Kerala. JoliLink is not a recruitment agency, staffing contractor, or party to any employment agreement between users.</p>
-        <p class="ml-note">കേരളത്തിലെ തൊഴിൽ തേടുന്നവരെയും തൊഴിലാളികളെ ആവശ്യമുള്ളവരെയും തമ്മിൽ ബന്ധിപ്പിക്കുന്ന ഒരു ഓൺലൈൻ വേദി മാത്രമാണ് JoliLink.com. JoliLink ഒരു റിക്രൂട്ട്‌മെന്റ് ഏജൻസിയല്ല.</p>
+        <h3>1. Classifieds &amp; Connection Platform</h3>
+        <p>JoliLink.com acts solely as an online local listings and private messaging platform across Kerala. JoliLink is not a recruitment agency, broker, or party to any agreement or transaction between users.</p>
       </div>
       <div class="legal-block">
-        <h3>2. No Guarantee of Employment | തൊഴിൽ ഉറപ്പ് നൽകുന്നില്ല</h3>
-        <p>JoliLink does not guarantee job placement, interviews, candidate availability, salary payments, or continuous service availability. All hiring and employment decisions are made independently between the employer and the job seeker.</p>
-        <p class="ml-note">JoliLink വഴി പരസ്യം നൽകുന്നതുകൊണ്ടോ ചാറ്റ് ചെയ്യുന്നതുകൊണ്ടോ ജോലി ലഭിക്കുമെന്നോ തൊഴിലാളിയെ ലഭിക്കുമെന്നോ യാതൊരു ഉറപ്പും നൽകുന്നില്ല.</p>
+        <h3>2. No Guarantee of Outcomes</h3>
+        <p>JoliLink does not guarantee job placement, candidate availability, salary payments, or product/service outcomes. All decisions are made independently between users.</p>
       </div>
       <div class="legal-block">
-        <h3>3. Users Must Verify Employers & Job Opportunities | ഉപയോക്താക്കൾ സ്വയം പരിശോധിച്ച് ഉറപ്പുവരുത്തണം</h3>
-        <p>Users are strongly advised to independently verify the identity, background, qualifications, workplace safety, legal permissions, and terms of employment of any employer or job seeker before sharing personal documents, attending interviews, or starting work.</p>
-        <p class="ml-note">ഏതൊരു ജോലിയിൽ പ്രവേശിക്കുന്നതിനോ ഒരാളെ ജോലിക്ക് നിയമിക്കുന്നതിനോ മുമ്പായി അവരുടെ തിരിച്ചറിയൽ രേഖകളും സ്ഥാപനത്തിന്റെ വിശ്വാസ്യതയും ജോലി സാഹചര്യങ്ങളും ഉപയോക്താക്കൾ സ്വന്തം ഉത്തരവാദിത്തത്തിൽ പരിശോധിച്ച് ഉറപ്പുവരുത്തേണ്ടതാണ്.</p>
+        <h3>3. Independent User Verification</h3>
+        <p>Users are strongly advised to independently verify the identity, documents, workplace safety, property ownership, or item condition before sharing sensitive documents, making payments, or starting work.</p>
       </div>
       <div class="legal-block">
-        <h3>4. Report Fraudulent Job Listings | വ്യാജ പരസ്യങ്ങൾ റിപ്പോർട്ട് ചെയ്യുക</h3>
-        <p>Never pay advance fees, processing charges, or deposits to anyone promising a job. If you encounter a fraudulent listing or suspicious behavior, please report it immediately using the in-chat <strong>Report User</strong> option or our <a href="#page/report" onclick="openSitePage('report');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">Report a Problem</a> page.</p>
-        <p class="ml-note">ജോലി വാഗ്ദാനം ചെയ്ത് ആരെങ്കിലും മുൻകൂർ പണമോ ഫീസോ ആവശ്യപ്പെട്ടാൽ നൽകരുത്. വ്യാജ പരസ്യങ്ങളോ സംശയാസ്പദമായ പെരുമാറ്റമോ ശ്രദ്ധയിൽപ്പെട്ടാൽ ഉടൻ തന്നെ Report User അല്ലെങ്കിൽ Report a Problem പേജ് വഴി റിപ്പോർട്ട് ചെയ്യുക.</p>
+        <h3>4. Fraud Alert</h3>
+        <p>Never pay advance fees or deposits for a job offer. Report any suspicious listing immediately using the <strong>Report</strong> option or our <a href="#page/report" onclick="openSitePage('report');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">Report a Problem</a> page.</p>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>1. പരസ്യങ്ങളും ആശയവിനിമയ വേദിയും</h3>
+        <p>കേരളത്തിലെ തൊഴിൽ, സ്ഥലം, സർവീസ്, വാഹനം, ഇലക്ട്രോണിക്സ് പരസ്യങ്ങൾ ബന്ധിപ്പിക്കുന്ന ഒരു ഓൺലൈൻ വേദി മാത്രമാണ് JoliLink.com. JoliLink ഒരു റിക്രൂട്ട്‌മെന്റ് ഏജൻസിയോ ബ്രോക്കറോ അല്ല.</p>
+      </div>
+      <div class="legal-block">
+        <h3>2. ഉറപ്പ് നൽകുന്നില്ല</h3>
+        <p>പരസ്യം നൽകുന്നതുകൊണ്ടോ ചാറ്റ് ചെയ്യുന്നതുകൊണ്ടോ ജോലി ലഭിക്കുമെന്നോ കച്ചവടം നടക്കുമെന്നോ JoliLink യാതൊരു ഉറപ്പും നൽകുന്നില്ല. എല്ലാ തീരുമാനങ്ങളും ഉപയോക്താക്കൾ സ്വന്തം നിലയിലാണ് എടുക്കുന്നത്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>3. സ്വയം പരിശോധിച്ച് ഉറപ്പുവരുത്തുക</h3>
+        <p>ഏതൊരു ജോലിയിൽ പ്രവേശിക്കുന്നതിനോ ഇടപാടുകൾ നടത്തുന്നതിനോ മുമ്പായി മറുവശത്തുള്ള വ്യക്തിയുടെ തിരിച്ചറിയൽ രേഖകളും സ്ഥാപനത്തിന്റെ വിശ്വാസ്യതയും സ്വയം പരിശോധിച്ച് ഉറപ്പുവരുത്തേണ്ടതാണ്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>4. തട്ടിപ്പുകൾക്കെതിരെ ജാഗ്രത</h3>
+        <p>ജോലി വാഗ്ദാനം ചെയ്ത് ആരെങ്കിലും മുൻകൂർ പണമോ ഫീസോ ആവശ്യപ്പെട്ടാൽ നൽകരുത്. വ്യാജ പരസ്യങ്ങൾ ശ്രദ്ധയിൽപ്പെട്ടാൽ ഉടൻ <a href="#page/report" onclick="openSitePage('report');return false;" style="color:#cb202d;text-decoration:underline;font-weight:700">പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക</a> പേജ് വഴി അറിയിക്കുക.</p>
       </div>
     `
   },
   cookie: {
     slug: 'cookie',
-    badge: 'Cookie Policy · കുക്കി നയം',
-    title: 'Cookie Policy | കുക്കി നയം',
-    subtitle: 'How JoliLink uses browser storage & cookies, plus your privacy preference controls.',
-    html: `
+    badgeEn: 'Cookie Policy',
+    badgeMl: 'കുക്കി നയം',
+    titleEn: 'Cookie Policy',
+    titleMl: 'കുക്കി നയം',
+    subtitleEn: 'How JoliLink uses cookies and your privacy preference controls.',
+    subtitleMl: 'JoliLink കുക്കികൾ ഉപയോഗിക്കുന്ന വിധവും നിങ്ങളുടെ സ്വകാര്യതാ നിയന്ത്രണങ്ങളും.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>1. What Are Cookies & Local Storage? | എന്താണ് കുക്കികളും ലോക്കൽ സ്റ്റോറേജും?</h3>
-        <p>Cookies and browser local storage are small data files saved on your device by your web browser. They help JoliLink keep you signed in securely, remember your selected district/job preferences, and keep the app fast on mobile networks.</p>
-        <p class="ml-note">നിങ്ങളുടെ ബ്രൗസറിൽ സേവ് ചെയ്യപ്പെടുന്ന ചെറിയ ഡാറ്റാ ഫയലുകളാണ് കുക്കികളും ലോക്കൽ സ്റ്റോറേജും. നിങ്ങളുടെ ലോഗിൻ സെഷൻ നിലനിർത്താനും സെർച്ച് സൗകര്യങ്ങൾ വേഗത്തിലാക്കാനും ഇവ സഹായിക്കുന്നു.</p>
+        <h3>1. What Are Cookies?</h3>
+        <p>Cookies and device preferences are small data files saved by your browser to keep you signed in securely, remember your selected language and district, and make pages load faster.</p>
       </div>
       <div class="legal-block">
-        <h3>2. Analytics & User Preferences | അനലിറ്റിക്സും ഉപയോക്തൃ മുൻഗണനകളും</h3>
+        <h3>2. How We Use Them</h3>
         <ul>
-          <li><strong>Essential Session & Security Storage:</strong> Required for login authentication, OTP verification, private chat access control, and cookie preference storage.</li>
-          <li><strong>User Preferences:</strong> Remembers your chosen district, filter choices, and message privacy settings for a smoother experience.</li>
-          <li><strong>Analytics (Optional):</strong> Helps the administrator understand overall page usage and improve speed and reliability without exposing your private messages or phone number.</li>
+          <li><strong>Essential Session Storage:</strong> Required for secure login sessions and private chat access control.</li>
+          <li><strong>User Preferences:</strong> Remembers your chosen language, district, and privacy settings.</li>
+          <li><strong>Analytics (Optional):</strong> Helps improve platform speed and reliability without exposing private messages or phone numbers.</li>
         </ul>
-        <p class="ml-note">ലോഗിൻ സുരക്ഷയ്ക്ക് അത്യന്താപേക്ഷിതമായ കുക്കികൾക്ക് പുറമെ, നിങ്ങളുടെ ഇഷ്ടാനുസരണം തിരഞ്ഞെടുക്കാവുന്ന പ്രിഫറൻസ് & അനലിറ്റിക്സ് നിയന്ത്രണങ്ങൾ താഴെ നൽകിയിരിക്കുന്നു.</p>
       </div>
       <div class="legal-block">
-        <h3>3. Manage Your Cookie Preferences | നിങ്ങളുടെ കുക്കി മുൻഗണനകൾ നിയന്ത്രിക്കുക</h3>
-        <p>Choose which optional storage categories you allow on this browser:</p>
+        <h3>3. Manage Your Preferences</h3>
+        <p>Choose which optional preference categories you allow on this device:</p>
+        <div class="cookie-controls" id="cookieControlsBox"></div>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>1. എന്താണ് കുക്കികൾ?</h3>
+        <p>നിങ്ങളുടെ ലോഗിൻ സെഷൻ സുരക്ഷിതമായി നിലനിർത്താനും, തിരഞ്ഞെടുത്ത ഭാഷയും ജില്ലയും ഓർത്തുവയ്ക്കാനും, പേജുകൾ വേഗത്തിൽ തുറക്കാനും ബ്രൗസറിൽ സൂക്ഷിക്കുന്ന ചെറിയ വിവരങ്ങളാണ് കുക്കികൾ.</p>
+      </div>
+      <div class="legal-block">
+        <h3>2. ഇവ എന്തിന് ഉപയോഗിക്കുന്നു?</h3>
+        <ul>
+          <li><strong>അത്യാവശ്യ സെഷൻ സുരക്ഷ:</strong> സുരക്ഷിതമായ ലോഗിനും പ്രൈവറ്റ് ചാറ്റ് സംരക്ഷണത്തിനും ആവശ്യമാണ്.</li>
+          <li><strong>ഉപയോക്തൃ മുൻഗണനകൾ:</strong> നിങ്ങളുടെ ഭാഷ, ജില്ല, പ്രൈവസി സെറ്റിംഗ്സ് എന്നിവ ഓർത്തുവയ്ക്കുന്നു.</li>
+          <li><strong>അനലിറ്റിക്സ് (Optional):</strong> സ്വകാര്യ വിവരങ്ങൾ പങ്കുവയ്ക്കാതെ തന്നെ ആപ്പിന്റെ വേഗതയും സേവനവും മെച്ചപ്പെടുത്താൻ സഹായിക്കുന്നു.</li>
+        </ul>
+      </div>
+      <div class="legal-block">
+        <h3>3. നിങ്ങളുടെ മുൻഗണനകൾ നിയന്ത്രിക്കുക</h3>
+        <p>ഈ ഉപകരണത്തിൽ അനുവദിക്കേണ്ട ഓപ്ഷനുകൾ താഴെ തിരഞ്ഞെടുക്കാം:</p>
         <div class="cookie-controls" id="cookieControlsBox"></div>
       </div>
     `
   },
   about: {
     slug: 'about',
-    badge: 'About Us · ഞങ്ങളെക്കുറിച്ച്',
-    title: 'About JoliLink | ജോലി ലിങ്കിനെക്കുറിച്ച്',
-    subtitle: 'Connecting local talent and opportunities across every district, municipality, and panchayat in Kerala.',
-    html: `
+    badgeEn: 'About Us',
+    badgeMl: 'ഞങ്ങളെക്കുറിച്ച്',
+    titleEn: 'About JoliLink',
+    titleMl: 'ജോലി ലിങ്കിനെക്കുറിച്ച്',
+    subtitleEn: 'Connecting local jobs, properties, services, vehicles, and electronics across Kerala.',
+    subtitleMl: 'കേരളത്തിലെ 14 ജില്ലകളിലെയും ജോലി, സ്ഥലം, സർവീസ്, വാഹനം, ഇലക്ട്രോണിക്സ് വേദി.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>Our Mission | ഞങ്ങളുടെ ലക്ഷ്യം</h3>
-        <p><strong>JoliLink (ജോലി ലിങ്ക് · JoliLink.com)</strong> is built to make local hiring and job searching across Kerala simple, fast, and respectful of user privacy. Whether an employer needs trusted staff nearby or a job seeker is looking for Full Time or Part Time work in their own panchayat or municipality, JoliLink brings both sides together on one clean platform.</p>
-        <p class="ml-note">കേരളത്തിലെ 14 ജില്ലകളിലെയും മുനിസിപ്പാലിറ്റികളിലെയും ഗ്രാമപഞ്ചായത്തുകളിലെയും തൊഴിൽ തേടുന്നവരെയും തൊഴിലാളികളെ ആവശ്യമുള്ളവരെയും ഒരേ കുടക്കീഴിൽ ബന്ധിപ്പിക്കുക എന്നതാണ് <strong>ജോലി ലിങ്ക് (JoliLink.com)</strong>-ന്റെ ലക്ഷ്യം.</p>
+        <h3>Our Mission</h3>
+        <p><strong>JoliLink (JoliLink.com)</strong> makes finding local jobs, properties, services, vehicles, and electronics across all 14 districts of Kerala simple, fast, and free. Whether you are hiring staff, looking for work, or posting a local classified ad in your panchayat or municipality, JoliLink connects people directly.</p>
       </div>
       <div class="legal-block">
-        <h3>Privacy-First Communication | സ്വകാര്യതയ്ക്ക് മുൻഗണന</h3>
-        <p>Unlike traditional classifieds that expose personal mobile numbers to spam callers, JoliLink keeps every user's phone number hidden by default. Employers and job seekers connect through our built-in two-way private chat, and phone numbers are shared only when explicitly requested and accepted by the user.</p>
-        <p class="ml-note">പരസ്യങ്ങളിൽ ഫോൺ നമ്പർ പരസ്യമായി നൽകി അനാവശ്യ കോളുകൾ ഉണ്ടാകുന്ന സാഹചര്യം ഒഴിവാക്കാൻ, JoliLink-ൽ ഫോൺ നമ്പറുകൾ പൂർണ്ണമായും സ്വകാര്യമായി സൂക്ഷിക്കുന്നു. ഇൻ-ആപ്പ് പ്രൈവറ്റ് ചാറ്റ് വഴി സംസാരിച്ച ശേഷം സമ്മതത്തോടെ മാത്രമേ നമ്പർ കൈമാറുകയുള്ളൂ.</p>
+        <h3>Privacy-First Communication</h3>
+        <p>Unlike traditional classifieds that expose personal mobile numbers to spam callers, JoliLink keeps phone numbers hidden by default. Users connect through built-in private chat, and phone numbers are shared only with consent or when explicitly opted in.</p>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>ഞങ്ങളുടെ ലക്ഷ്യം</h3>
+        <p>കേരളത്തിലെ 14 ജില്ലകളിലെയും മുനിസിപ്പാലിറ്റികളിലെയും ഗ്രാമപഞ്ചായത്തുകളിലെയും ജോലി ഒഴിവുകൾ, സ്ഥലം/വീട്, ലോക്കൽ സർവീസുകൾ, വാഹനങ്ങൾ, ഇലക്ട്രോണിക്സ് എന്നിവ സൗജന്യമായും എളുപ്പത്തിലും ബന്ധിപ്പിക്കുക എന്നതാണ് <strong>ജോലി ലിങ്ക് (JoliLink.com)</strong>-ന്റെ ലക്ഷ്യം.</p>
+      </div>
+      <div class="legal-block">
+        <h3>സ്വകാര്യതയ്ക്ക് മുൻഗണന</h3>
+        <p>പരസ്യങ്ങളിൽ ഫോൺ നമ്പർ പരസ്യമായി നൽകി അനാവശ്യ കോളുകൾ ഉണ്ടാകുന്ന സാഹചര്യം ഒഴിവാക്കാൻ, JoliLink-ൽ ഫോൺ നമ്പറുകൾ സ്വകാര്യമായി സൂക്ഷിക്കുന്നു. ഇൻ-ആപ്പ് പ്രൈവറ്റ് ചാറ്റ് വഴി സംസാരിച്ച ശേഷം സമ്മതത്തോടെ മാത്രമേ നമ്പർ കൈമാറുകയുള്ളൂ.</p>
       </div>
     `
   },
   contact: {
     slug: 'contact',
-    badge: 'Contact Us · ബന്ധപ്പെടുക',
-    title: 'Contact Us | ഞങ്ങളെ ബന്ധപ്പെടുക',
-    subtitle: 'Reach out to the JoliLink administrator for support, policy questions, or feedback.',
-    html: `
+    badgeEn: 'Contact Us',
+    badgeMl: 'ബന്ധപ്പെടുക',
+    titleEn: 'Contact Us',
+    titleMl: 'ഞങ്ങളെ ബന്ധപ്പെടുക',
+    subtitleEn: 'Reach out to JoliLink support for help, policy questions, or feedback.',
+    subtitleMl: 'സംശയങ്ങൾക്കും നിർദ്ദേശങ്ങൾക്കും സഹായങ്ങൾക്കുമായി ഞങ്ങളെ ബന്ധപ്പെടുക.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>Administrator Contact Email | അഡ്മിനിസ്ട്രേറ്റർ ഇമെയിൽ</h3>
-        <p>For general inquiries, legal notices, copyright requests, or account support, please contact the site administrator at:</p>
+        <h3>Support Email</h3>
+        <p>For general inquiries, copyright notices, or account assistance, please write to us at:</p>
         <p style="font-size:16px;font-weight:900;color:#cb202d">📧 {{CONTACT_EMAIL}}</p>
-        <p class="ml-note">സംശയങ്ങൾക്കും നിർദ്ദേശങ്ങൾക്കും അക്കൗണ്ട് സഹായങ്ങൾക്കും മുകളിൽ നൽകിയിട്ടുള്ള ഇമെയിൽ വിലാസത്തിൽ ബന്ധപ്പെടാവുന്നതാണ്. (അഡ്മിൻ ഡാഷ്‌ബോർഡ് വഴി ഇമെയിൽ വിലാസം ക്രമീകരിക്കാം.)</p>
       </div>
       <div class="legal-block">
-        <h3>Quick Message to Administrator | അഡ്മിന് നേരിട്ട് സന്ദേശം അയക്കുക</h3>
+        <h3>Send Us a Message</h3>
         <form onsubmit="submitQuickSupportForm(event, 'Contact Inquiry')" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
           <div class="form-grid">
             <div class="fg">
-              <label for="contactSenderName">നിങ്ങളുടെ പേര് (Name)</label>
+              <label for="contactSenderName">Your Name</label>
+              <input id="contactSenderName" type="text" required placeholder="Enter your name">
+            </div>
+            <div class="fg">
+              <label for="contactSenderEmail">Email or Phone</label>
+              <input id="contactSenderEmail" type="text" required placeholder="Enter your email or contact">
+            </div>
+            <div class="fg full">
+              <label for="contactMessageText">Message</label>
+              <input id="contactMessageText" type="text" required placeholder="Write your message here">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-seeker btn-sm" style="align-self:flex-start;padding:10px 18px">📩 Send Message</button>
+        </form>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>സപ്പോർട്ട് ഇമെയിൽ</h3>
+        <p>സംശയങ്ങൾക്കും നിർദ്ദേശങ്ങൾക്കും അക്കൗണ്ട് സഹായങ്ങൾക്കും താഴെ നൽകിയിട്ടുള്ള ഇമെയിൽ വിലാസത്തിൽ ബന്ധപ്പെടാവുന്നതാണ്:</p>
+        <p style="font-size:16px;font-weight:900;color:#cb202d">📧 {{CONTACT_EMAIL}}</p>
+      </div>
+      <div class="legal-block">
+        <h3>നേരിട്ട് സന്ദേശം അയക്കുക</h3>
+        <form onsubmit="submitQuickSupportForm(event, 'Contact Inquiry')" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+          <div class="form-grid">
+            <div class="fg">
+              <label for="contactSenderName">നിങ്ങളുടെ പേര്</label>
               <input id="contactSenderName" type="text" required placeholder="പേര് നൽകുക">
             </div>
             <div class="fg">
-              <label for="contactSenderEmail">നിങ്ങളുടെ ഇമെയിൽ / കോൺടാക്റ്റ് (Email / Contact)</label>
-              <input id="contactSenderEmail" type="text" required placeholder="ഇമെയിൽ അല്ലെങ്കിൽ പേര്">
+              <label for="contactSenderEmail">ഇമെയിൽ / ഫോൺ</label>
+              <input id="contactSenderEmail" type="text" required placeholder="ഇമെയിൽ അല്ലെങ്കിൽ ഫോൺ നമ്പർ">
             </div>
             <div class="fg full">
-              <label for="contactMessageText">സന്ദേശം (Message)</label>
+              <label for="contactMessageText">സന്ദേശം</label>
               <input id="contactMessageText" type="text" required placeholder="നിങ്ങളുടെ സന്ദേശം ഇവിടെ എഴുതുക">
             </div>
           </div>
@@ -7664,56 +7837,116 @@ const DEFAULT_SITE_PAGES = {
   },
   support: {
     slug: 'support',
-    badge: 'Help & Support · സഹായവും പിന്തുണയും',
-    title: 'Help & Support | സഹായവും പിന്തുണയും',
-    subtitle: 'Step-by-step guide to using JoliLink safely and effectively.',
-    html: `
+    badgeEn: 'Help & Support',
+    badgeMl: 'സഹായവും പിന്തുണയും',
+    titleEn: 'Help & Support',
+    titleMl: 'സഹായവും പിന്തുണയും',
+    subtitleEn: 'Quick guide to using JoliLink safely and effectively.',
+    subtitleMl: 'JoliLink സുരക്ഷിതമായും എളുപ്പത്തിലും ഉപയോഗിക്കാനുള്ള മാർഗ്ഗനിർദ്ദേശങ്ങൾ.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>1. How to Register & Verify OTP | എങ്ങനെ രജിസ്റ്റർ ചെയ്യാം?</h3>
-        <p>Enter your name, 10-digit mobile number, password, district, and a security question. Click <strong>"OTP അയക്കുക"</strong>, enter the 6-digit OTP code to verify, and complete registration.</p>
-        <p class="ml-note">പേര്, 10 അക്ക മൊബൈൽ നമ്പർ, പാസ്സ്‌വേർഡ്, ജില്ല, സുരക്ഷാ ചോദ്യം എന്നിവ നൽകിയ ശേഷം "OTP അയക്കുക" അമർത്തി 6 അക്ക OTP വെരിഫൈ ചെയ്ത് രജിസ്റ്റർ ചെയ്യുക.</p>
+        <h3>1. Sign In with Google</h3>
+        <p>Tap <strong>Login</strong> in the top bar and sign in securely with your Google account. You can confirm or update your display name anytime from your Profile.</p>
       </div>
       <div class="legal-block">
-        <h3>2. How to Post, Renew, or Delete an Ad | പരസ്യം ഇടുന്നതും പുതുക്കുന്നതും</h3>
-        <p>Tap <strong>"ജോലിക്കാരെ ആവശ്യമുള്ളവർ"</strong> (Employers) or <strong>"ജോലി ആവശ്യമുള്ളവർ"</strong> (Job Seekers), choose your District, Panchayat/Municipality, Shift, Salary, and Job, and confirm. Ads stay live for 10 days and can be renewed or deleted anytime from <strong>📋 My Ad</strong> in the top-right menu.</p>
-        <p class="ml-note">ഹോം സ്ക്രീനിലെ അനുയോജ്യമായ ബോക്സിൽ ക്ലിക്ക് ചെയ്ത് വിവരങ്ങൾ നൽകി Ad പോസ്റ്റ് ചെയ്യാം. 10 ദിവസത്തിന് ശേഷം <strong>📋 My Ad</strong> വഴി വീണ്ടും ആക്ടീവ് ചെയ്യാനോ ഡിലീറ്റ് ചെയ്യാനോ സാധിക്കും.</p>
+        <h3>2. Post, Renew, or Delete an Ad</h3>
+        <p>Choose your category (Jobs, Property, Services, Vehicles, or Electronics), tap the post card, fill in the details and location, and publish for free. Ads remain live for 10 days and can be stopped, renewed, or deleted anytime from <strong>My Ads</strong>.</p>
       </div>
       <div class="legal-block">
-        <h3>3. Private Chat & Phone Number Request | പ്രൈവറ്റ് ചാറ്റും ഫോൺ നമ്പർ റിക്വസ്റ്റും</h3>
-        <p>Click <strong>"💬 ചാറ്റ് ചെയ്യുക"</strong> on any Ad to open a private conversation. Inside the chat, tap <strong>"📞 Request Phone Number"</strong> if you wish to exchange phone numbers. The number is shared only if the other person taps <strong>Accept</strong>, and access can be revoked anytime via <strong>Revoke Access</strong>.</p>
-        <p class="ml-note">ഏതൊരു Ad-ലും "ചാറ്റ് ചെയ്യുക" അമർത്തി നേരിട്ട് സംസാരിക്കാം. ഫോൺ നമ്പർ ആവശ്യമാണെങ്കിൽ ചാറ്റിനുള്ളിലെ "Request Phone Number" അമർത്തുക; മറുവശത്തുള്ള വ്യക്തി Accept ചെയ്താൽ നമ്പർ കാണാം.</p>
+        <h3>3. Private Chat &amp; Contact Privacy</h3>
+        <p>Tap <strong>Chat</strong> on any listing to start a private conversation. Inside the chat, tap <strong>Request Phone Number</strong> if you want to exchange numbers. Your number is shared only if you tap <strong>Accept</strong>, and you can revoke access anytime.</p>
+      </div>
+      <div class="legal-block">
+        <h3>4. Become a Beta Tester (Android App)</h3>
+        <p>Try the official JoliLink Android app on Google Play. Tap below to open Google Play's <strong>Become a tester</strong> page and install directly from Play Store.</p>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" onclick="jlOpenTesterAppModal()" class="btn btn-employer btn-sm">▶ Become a Tester &amp; Get App</button>
+        </div>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>1. എങ്ങനെ ലോഗിൻ ചെയ്യാം?</h3>
+        <p>മുകളിലുള്ള <strong>ലോഗിൻ</strong> ബട്ടൺ അമർത്തി നിങ്ങളുടെ Google അക്കൗണ്ട് ഉപയോഗിച്ച് ഒറ്റ ക്ലിക്കിൽ സുരക്ഷിതമായി ലോഗിൻ ചെയ്യാം. നിങ്ങളുടെ പേര് ആവശ്യമെങ്കിൽ പ്രൊഫൈലിൽ നിന്ന് മാറ്റാവുന്നതാണ്.</p>
+      </div>
+      <div class="legal-block">
+        <h3>2. പരസ്യം ഇടുന്നതും പുതുക്കുന്നതും</h3>
+        <p>ഹോം സ്ക്രീനിൽ നിന്ന് അനുയോജ്യമായ വിഭാഗം (ജോലി, സ്ഥലം/വീട്, സർവീസ്, വാഹനം, ഇലക്ട്രോണിക്സ്) തിരഞ്ഞെടുത്ത് വിവരങ്ങൾ നൽകി സൗജന്യമായി പരസ്യം പോസ്റ്റ് ചെയ്യാം. പരസ്യങ്ങൾ 10 ദിവസം ലൈവായിരിക്കും; <strong>എന്റെ പരസ്യങ്ങൾ</strong> വഴി എപ്പോൾ വേണമെങ്കിലും നിർത്തുകയോ പുതുക്കുകയോ ഡിലീറ്റ് ചെയ്യുകയോ ചെയ്യാം.</p>
+      </div>
+      <div class="legal-block">
+        <h3>3. പ്രൈവറ്റ് ചാറ്റും ഫോൺ നമ്പർ സ്വകാര്യതയും</h3>
+        <p>ഏതൊരു പരസ്യത്തിലും <strong>ചാറ്റ്</strong> അമർത്തി നേരിട്ട് സംസാരിക്കാം. ഫോൺ നമ്പർ ആവശ്യമാണെങ്കിൽ ചാറ്റിനുള്ളിലെ <strong>ഫോൺ നമ്പർ ചോദിക്കുക</strong> ബട്ടൺ ഉപയോഗിക്കാം. മറുവശത്തുള്ള വ്യക്തി സമ്മതം നൽകിയാൽ മാത്രമേ നമ്പർ കാണാൻ സാധിക്കൂ.</p>
+      </div>
+      <div class="legal-block">
+        <h3>4. ബീറ്റാ ടെസ്റ്റർ ആകൂ (Android App)</h3>
+        <p>JoliLink ആൻഡ്രോയിഡ് ആപ്പ് പ്ലേ സ്റ്റോർ വഴി ഡൗൺലോഡ് ചെയ്യാൻ താഴെയുള്ള ബട്ടൺ അമർത്തി <strong>Become a tester</strong> പേജ് തുറക്കുക.</p>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" onclick="jlOpenTesterAppModal()" class="btn btn-employer btn-sm">▶ ആപ്പ് ഡൗൺലോഡ് (2 സ്റ്റെപ്പ്)</button>
+        </div>
       </div>
     `
   },
   report: {
     slug: 'report',
-    badge: 'Report a Problem · പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക',
-    title: 'Report a Problem | പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക',
-    subtitle: 'Report fake job listings, spam, abuse, or technical issues to the JoliLink administrator.',
-    html: `
+    badgeEn: 'Report a Problem',
+    badgeMl: 'പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക',
+    titleEn: 'Report a Problem',
+    titleMl: 'പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക',
+    subtitleEn: 'Report fake listings, spam, abuse, or technical issues to our team.',
+    subtitleMl: 'വ്യാജ പരസ്യങ്ങൾ, സ്പാം, ശല്യം അല്ലെങ്കിൽ സാങ്കേതിക പ്രശ്നങ്ങൾ അറിയിക്കുക.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>Report Fraudulent Listings, Abuse, or Technical Bugs | പരാതികൾ അറിയിക്കുക</h3>
-        <p>Help keep JoliLink safe for Kerala. Use the form below to report any fake job listing, advance-fee scam, harassment, copyright concern, or technical bug. You can also contact <strong>{{CONTACT_EMAIL}}</strong> directly.</p>
-        <p class="ml-note">വ്യാജ ജോലി പരസ്യങ്ങൾ, പണം ആവശ്യപ്പെടുന്ന തട്ടിപ്പുകൾ, ശല്യം, അല്ലെങ്കിൽ സാങ്കേതിക പ്രശ്നങ്ങൾ എന്നിവ താഴെ നൽകിയിട്ടുള്ള ഫോം വഴി റിപ്പോർട്ട് ചെയ്യുക.</p>
+        <h3>Report Fraud, Abuse, or Technical Issues</h3>
+        <p>Help keep JoliLink safe. Use the form below to report any fake listing, advance-fee scam, harassment, copyright concern, or app issue. You can also email <strong>{{CONTACT_EMAIL}}</strong> directly.</p>
         <form onsubmit="submitQuickSupportForm(event, 'Problem Report')" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
           <div class="form-grid">
             <div class="fg">
-              <label for="problemCategory">പ്രശ്നത്തിന്റെ വിഭാഗം (Category)</label>
+              <label for="problemCategory">Category</label>
               <select id="problemCategory" required>
-                <option value="">വിഭാഗം തിരഞ്ഞെടുക്കുക</option>
-                <option value="Fake Job / Advance Fee Scam">വ്യാജ ജോലി / പണം തട്ടിപ്പ് (Fake Job / Scam)</option>
-                <option value="Spam / Harassment in Chat">ചാറ്റിലെ ശല്യം / സ്പാം (Spam / Harassment)</option>
-                <option value="Technical Bug / App Issue">സാങ്കേതിക പ്രശ്നം (Technical Bug)</option>
-                <option value="Copyright Infringement">പകർപ്പവകാശ ലംഘനം (Copyright Issue)</option>
-                <option value="Other">മറ്റുള്ളവ (Other)</option>
+                <option value="">Select category</option>
+                <option value="Fake Job / Advance Fee Scam">Fake Listing / Advance Fee Scam</option>
+                <option value="Spam / Harassment in Chat">Spam / Harassment in Chat</option>
+                <option value="Technical Bug / App Issue">Technical Bug / App Issue</option>
+                <option value="Copyright Infringement">Copyright Issue</option>
+                <option value="Other">Other</option>
               </select>
             </div>
             <div class="fg">
-              <label for="problemRef">ബന്ധപ്പെട്ട Ad / ഉപയോക്താവിന്റെ പേര് (Optional)</label>
-              <input id="problemRef" type="text" placeholder="ഉദാ: ഡ്രൈവർ Ad / പേര്">
+              <label for="problemRef">Ad Title or User Name (Optional)</label>
+              <input id="problemRef" type="text" placeholder="e.g. Driver ad / User name">
             </div>
             <div class="fg full">
-              <label for="problemDesc">വിശദവിവരങ്ങൾ (Description)</label>
+              <label for="problemDesc">Description</label>
+              <input id="problemDesc" type="text" required placeholder="Describe the issue briefly">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-danger btn-sm" style="align-self:flex-start;padding:10px 18px">🚩 Submit Report</button>
+        </form>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>പരാതികളും സാങ്കേതിക പ്രശ്നങ്ങളും അറിയിക്കുക</h3>
+        <p>വ്യാജ പരസ്യങ്ങൾ, പണം ആവശ്യപ്പെടുന്ന തട്ടിപ്പുകൾ, ചാറ്റിലെ ശല്യം അല്ലെങ്കിൽ സാങ്കേതിക പ്രശ്നങ്ങൾ എന്നിവ താഴെ നൽകിയിട്ടുള്ള ഫോം വഴി റിപ്പോർട്ട് ചെയ്യുക. <strong>{{CONTACT_EMAIL}}</strong> എന്ന ഇമെയിലിലും അറിയിക്കാം.</p>
+        <form onsubmit="submitQuickSupportForm(event, 'Problem Report')" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+          <div class="form-grid">
+            <div class="fg">
+              <label for="problemCategory">പ്രശ്നത്തിന്റെ വിഭാഗം</label>
+              <select id="problemCategory" required>
+                <option value="">വിഭാഗം തിരഞ്ഞെടുക്കുക</option>
+                <option value="Fake Job / Advance Fee Scam">വ്യാജ പരസ്യം / പണം തട്ടിപ്പ്</option>
+                <option value="Spam / Harassment in Chat">ചാറ്റിലെ ശല്യം / സ്പാം</option>
+                <option value="Technical Bug / App Issue">സാങ്കേതിക പ്രശ്നം</option>
+                <option value="Copyright Infringement">പകർപ്പവകാശ ലംഘനം</option>
+                <option value="Other">മറ്റുള്ളവ</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label for="problemRef">ബന്ധപ്പെട്ട പരസ്യം / പേര് (Optional)</label>
+              <input id="problemRef" type="text" placeholder="ഉദാ: ഡ്രൈവർ പരസ്യം / പേര്">
+            </div>
+            <div class="fg full">
+              <label for="problemDesc">വിശദവിവരങ്ങൾ</label>
               <input id="problemDesc" type="text" required placeholder="പ്രശ്നം വിശദമായി എഴുതുക">
             </div>
           </div>
@@ -7724,24 +7957,41 @@ const DEFAULT_SITE_PAGES = {
   },
   deletion: {
     slug: 'deletion',
-    badge: 'Account Deletion Policy · അക്കൗണ്ട് നീക്കം ചെയ്യൽ നയം',
-    title: 'Account Deletion Policy | അക്കൗണ്ട് നീക്കം ചെയ്യൽ നയം',
-    subtitle: 'How to delete your listings, revoke shared phone numbers, and permanently delete your account.',
-    html: `
+    badgeEn: 'Account Deletion Policy',
+    badgeMl: 'അക്കൗണ്ട് നീക്കം ചെയ്യൽ',
+    titleEn: 'Account Deletion Policy',
+    titleMl: 'അക്കൗണ്ട് നീക്കം ചെയ്യൽ നയം',
+    subtitleEn: 'How to delete your listings, revoke shared phone numbers, and permanently delete your account.',
+    subtitleMl: 'പരസ്യങ്ങൾ നീക്കം ചെയ്യുന്നതും അക്കൗണ്ട് പൂർണ്ണമായി ഡിലീറ്റ് ചെയ്യുന്നതും.',
+    htmlEn: `
       <div class="legal-block">
-        <h3>1. Instant Self-Service Ad & Access Removal | പരസ്യങ്ങളും നമ്പർ അനുമതിയും ഉടൻ നീക്കം ചെയ്യാം</h3>
+        <h3>1. Instant Ad &amp; Access Removal</h3>
         <ul>
-          <li>You can delete any job or seeker Ad you posted at any time from <strong>📋 My Ad</strong> or by tapping <strong>🗑️ ഡിലീറ്റ്</strong> on your card.</li>
-          <li>You can immediately revoke any previously approved phone number visibility from inside the chat thread using <strong>🔒 Revoke Access</strong>.</li>
+          <li>You can delete any listing you posted at any time from <strong>My Ads</strong>.</li>
+          <li>You can immediately revoke any previously shared phone number inside the chat thread using <strong>Revoke Access</strong>.</li>
         </ul>
-        <p class="ml-note">നിങ്ങൾ പോസ്റ്റ് ചെയ്ത പരസ്യങ്ങൾ "My Ad" വഴിയും, നൽകിയ ഫോൺ നമ്പർ അനുമതി ചാറ്റിലെ "Revoke Access" വഴിയും എപ്പോൾ വേണമെങ്കിലും ഉടൻ നീക്കം ചെയ്യാം.</p>
       </div>
       <div class="legal-block">
-        <h3>2. Permanent Account & Data Deletion | അക്കൗണ്ടും വിവരങ്ങളും പൂർണ്ണമായി നീക്കം ചെയ്യൽ</h3>
-        <p>When you request permanent account deletion, your profile record, active ads, and phone visibility permissions are queued for permanent removal from active platform databases, and your local device session is cleared immediately. You may also email <strong>{{CONTACT_EMAIL}}</strong> from your registered details for manual confirmation.</p>
-        <p class="ml-note">അക്കൗണ്ട് പൂർണ്ണമായി ഡിലീറ്റ് ചെയ്യാൻ അപേക്ഷിച്ചാൽ നിങ്ങളുടെ പ്രൊഫൈൽ, പരസ്യങ്ങൾ, കോൺടാക്റ്റ് അനുമതികൾ എന്നിവ നീക്കം ചെയ്യപ്പെടും.</p>
+        <h3>2. Permanent Account &amp; Data Deletion</h3>
+        <p>When you request permanent account deletion, your profile, active listings, and contact permissions are permanently removed and your session is signed out immediately. You can also email <strong>{{CONTACT_EMAIL}}</strong> for manual assistance.</p>
         <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
           <button type="button" class="btn btn-danger btn-sm" onclick="requestAccountDeletionAction()">🗑️ Request Permanent Account Deletion</button>
+        </div>
+      </div>
+    `,
+    htmlMl: `
+      <div class="legal-block">
+        <h3>1. പരസ്യങ്ങളും നമ്പർ അനുമതിയും ഉടൻ നീക്കം ചെയ്യാം</h3>
+        <ul>
+          <li>നിങ്ങൾ പോസ്റ്റ് ചെയ്ത പരസ്യങ്ങൾ <strong>എന്റെ പരസ്യങ്ങൾ</strong> വഴി എപ്പോൾ വേണമെങ്കിലും ഡിലീറ്റ് ചെയ്യാം.</li>
+          <li>നൽകിയ ഫോൺ നമ്പർ അനുമതി ചാറ്റിനുള്ളിൽ നിന്ന് എപ്പോൾ വേണമെങ്കിലും ഉടൻ പിൻവലിക്കാം.</li>
+        </ul>
+      </div>
+      <div class="legal-block">
+        <h3>2. അക്കൗണ്ടും വിവരങ്ങളും പൂർണ്ണമായി നീക്കം ചെയ്യൽ</h3>
+        <p>അക്കൗണ്ട് പൂർണ്ണമായി ഡിലീറ്റ് ചെയ്യാൻ അപേക്ഷിച്ചാൽ നിങ്ങളുടെ പ്രൊഫൈൽ, പരസ്യങ്ങൾ, കോൺടാക്റ്റ് അനുമതികൾ എന്നിവ പൂർണ്ണമായി നീക്കം ചെയ്യപ്പെടും. സഹായത്തിന് <strong>{{CONTACT_EMAIL}}</strong> എന്ന ഇമെയിലിലും ബന്ധപ്പെടാം.</p>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-danger btn-sm" onclick="requestAccountDeletionAction()">🗑️ അക്കൗണ്ട് പൂർണ്ണമായി ഡിലീറ്റ് ചെയ്യുക</button>
         </div>
       </div>
     `
@@ -7749,17 +7999,21 @@ const DEFAULT_SITE_PAGES = {
 };
 
 const SITE_PAGE_ORDER = [
-  { slug: 'privacy', label: 'Privacy Policy' },
-  { slug: 'terms', label: 'Terms & Conditions' },
-  { slug: 'copyright', label: 'Copyright Policy' },
-  { slug: 'disclaimer', label: 'Disclaimer' },
-  { slug: 'cookie', label: 'Cookie Policy' },
-  { slug: 'about', label: 'About Us' },
-  { slug: 'contact', label: 'Contact Us' },
-  { slug: 'support', label: 'Help & Support' },
-  { slug: 'report', label: 'Report a Problem' },
-  { slug: 'deletion', label: 'Account Deletion Policy' }
+  { slug: 'privacy', labelEn: 'Privacy Policy', labelMl: 'സ്വകാര്യതാ നയം' },
+  { slug: 'terms', labelEn: 'Terms & Conditions', labelMl: 'നിബന്ധനകൾ' },
+  { slug: 'copyright', labelEn: 'Copyright Policy', labelMl: 'പകർപ്പവകാശം' },
+  { slug: 'disclaimer', labelEn: 'Disclaimer', labelMl: 'നിരാകരണം' },
+  { slug: 'cookie', labelEn: 'Cookie Policy', labelMl: 'കുക്കി നയം' },
+  { slug: 'about', labelEn: 'About Us', labelMl: 'ഞങ്ങളെക്കുറിച്ച്' },
+  { slug: 'contact', labelEn: 'Contact Us', labelMl: 'ബന്ധപ്പെടുക' },
+  { slug: 'support', labelEn: 'Help & Support', labelMl: 'സഹായം' },
+  { slug: 'report', labelEn: 'Report a Problem', labelMl: 'പരാതി അറിയിക്കുക' },
+  { slug: 'deletion', labelEn: 'Account Deletion', labelMl: 'അക്കൗണ്ട് ഡിലീറ്റ്' }
 ];
+
+function isSiteEnLang() {
+  return typeof getJoliLang === 'function' && getJoliLang() === 'en';
+}
 
 function loadSiteCmsStorage() {
   try {
@@ -7802,14 +8056,14 @@ function saveCookiePrefsStorage() {
 
 function getEffectivePageData(slug) {
   const base = DEFAULT_SITE_PAGES[slug] || DEFAULT_SITE_PAGES.privacy;
-  const custom = siteCustomPages[slug] || {};
+  const en = isSiteEnLang();
   const emailVal = escapeHtml(siteSettings.contactEmail || 'jolilink.com@gmail.com');
-  const rawHtml = (custom.html !== undefined && custom.html !== '') ? custom.html : base.html;
+  const rawHtml = en ? base.htmlEn : base.htmlMl;
   return {
     slug: base.slug,
-    badge: custom.badge || base.badge,
-    title: custom.title || base.title,
-    subtitle: custom.subtitle || base.subtitle,
+    badge: en ? base.badgeEn : base.badgeMl,
+    title: en ? base.titleEn : base.titleMl,
+    subtitle: en ? base.subtitleEn : base.subtitleMl,
     html: rawHtml.replace(/\{\{CONTACT_EMAIL\}\}/g, emailVal),
     rawHtml
   };
@@ -7831,9 +8085,10 @@ function updateFooterChrome() {
 }
 
 function buildRenderedLegalPageHtml(slug) {
+  const en = isSiteEnLang();
   const page = getEffectivePageData(slug);
   const quickPills = SITE_PAGE_ORDER.map(p =>
-    `<button type="button" class="legal-pill-link ${p.slug === slug ? 'active' : ''}" onclick="openSitePage('${p.slug}')">${escapeHtml(p.label)}</button>`
+    `<button type="button" class="legal-pill-link ${p.slug === slug ? 'active' : ''}" onclick="openSitePage('${p.slug}')">${escapeHtml(en ? p.labelEn : p.labelMl)}</button>`
   ).join('');
 
   return `
@@ -7853,11 +8108,11 @@ function openSitePage(slug, pushHash = true) {
   closeAllSdds();
   activeSitePageSlug = slug;
 
-  // Legal & info pages open directly for all visitors
-
   const homeView = document.getElementById('homeView');
   const legalView = document.getElementById('legalPageView');
   const container = document.getElementById('legalPageContainer');
+  const backBtn = document.querySelector('.legal-back-btn');
+  if (backBtn) backBtn.textContent = isSiteEnLang() ? '← Back to Home' : '← ഹോം പേജിലേക്ക് മടങ്ങുക';
 
   if (homeView) homeView.style.display = 'none';
   if (legalView) legalView.style.display = 'block';
@@ -7868,6 +8123,18 @@ function openSitePage(slug, pushHash = true) {
   if (typeof window.jlSyncLocBarVisibility === 'function') window.jlSyncLocBarVisibility();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+window.refreshOpenSitePageLanguage = function() {
+  if (!activeSitePageSlug) return;
+  const legalView = document.getElementById('legalPageView');
+  const container = document.getElementById('legalPageContainer');
+  const backBtn = document.querySelector('.legal-back-btn');
+  if (backBtn) backBtn.textContent = isSiteEnLang() ? '← Back to Home' : '← ഹോം പേജിലേക്ക് മടങ്ങുക';
+  if (legalView && legalView.style.display === 'block' && container) {
+    container.innerHTML = buildRenderedLegalPageHtml(activeSitePageSlug);
+    if (activeSitePageSlug === 'cookie') renderCookiePreferenceControls();
+  }
+};
 
 function closeSitePage(pushHash = true) {
   activeSitePageSlug = '';
@@ -7889,11 +8156,12 @@ function closeGuestLegalModal() {
 function renderCookiePreferenceControls() {
   const box = document.getElementById('cookieControlsBox');
   if (!box) return;
+  const en = isSiteEnLang();
   box.innerHTML = `
     <div class="cookie-row">
       <div>
-        <strong>🔒 Essential Cookies & Session Storage (Always Active)</strong>
-        <span>Required for login security, OTP verification, and private chat access control.</span>
+        <strong>🔒 ${en ? 'Essential Session Security (Always Active)' : 'അത്യാവശ്യ സെഷൻ സുരക്ഷ (എപ്പോഴും സജീവം)'}</strong>
+        <span>${en ? 'Required for secure sign-in and private chat access control.' : 'സുരക്ഷിത ലോഗിനും പ്രൈവറ്റ് ചാറ്റ് സംരക്ഷണത്തിനും ആവശ്യമാണ്.'}</span>
       </div>
       <label class="cookie-switch">
         <input type="checkbox" checked disabled>
@@ -7902,8 +8170,8 @@ function renderCookiePreferenceControls() {
     </div>
     <div class="cookie-row">
       <div>
-        <strong>⚙️ User Preferences Storage</strong>
-        <span>Remembers your district, search filters, and privacy settings.</span>
+        <strong>⚙️ ${en ? 'User Preferences' : 'ഉപയോക്തൃ മുൻഗണനകൾ'}</strong>
+        <span>${en ? 'Remembers your language, district, and privacy settings.' : 'നിങ്ങളുടെ ഭാഷ, ജില്ല, പ്രൈവസി സെറ്റിംഗ്സ് എന്നിവ ഓർത്തുവയ്ക്കുന്നു.'}</span>
       </div>
       <label class="cookie-switch">
         <input type="checkbox" id="cookiePrefToggle" ${cookiePrefs.preferences ? 'checked' : ''}>
@@ -7912,8 +8180,8 @@ function renderCookiePreferenceControls() {
     </div>
     <div class="cookie-row">
       <div>
-        <strong>📊 Performance & Usage Analytics</strong>
-        <span>Helps improve page load speed and reliability across Kerala networks.</span>
+        <strong>📊 ${en ? 'Performance Analytics' : 'പെർഫോമൻസ് അനലിറ്റിക്സ്'}</strong>
+        <span>${en ? 'Helps improve loading speed and app reliability.' : 'ആപ്പിന്റെ വേഗതയും സേവനവും മെച്ചപ്പെടുത്താൻ സഹായിക്കുന്നു.'}</span>
       </div>
       <label class="cookie-switch">
         <input type="checkbox" id="cookieAnalyticsToggle" ${cookiePrefs.analytics ? 'checked' : ''}>
@@ -7921,10 +8189,10 @@ function renderCookiePreferenceControls() {
       </label>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-      <button type="button" class="btn btn-employer btn-sm" onclick="saveCookiePreferencesFromUi(false)">💾 Save Preferences</button>
-      <button type="button" class="btn btn-seeker btn-sm" onclick="saveCookiePreferencesFromUi(true)">✅ Accept All</button>
+      <button type="button" class="btn btn-employer btn-sm" onclick="saveCookiePreferencesFromUi(false)">💾 ${en ? 'Save Preferences' : 'സേവ് ചെയ്യുക'}</button>
+      <button type="button" class="btn btn-seeker btn-sm" onclick="saveCookiePreferencesFromUi(true)">✅ ${en ? 'Accept All' : 'എല്ലാം അംഗീകരിക്കുക'}</button>
     </div>
-    ${cookiePrefs.updatedAt ? `<div style="font-size:11.5px;color:#e23744;font-weight:700">✓ Last saved: ${escapeHtml(cookiePrefs.updatedAt)}</div>` : ''}
+    ${cookiePrefs.updatedAt ? `<div style="font-size:11.5px;color:#e23744;font-weight:700">✓ ${en ? 'Last saved' : 'അവസാനം സേവ് ചെയ്തത്'}: ${escapeHtml(cookiePrefs.updatedAt)}</div>` : ''}
   `;
 }
 
@@ -10747,6 +11015,28 @@ setInterval(() => {
     }
     if (document.getElementById('profileModal')?.classList.contains('show') && typeof openProfileModal === 'function') {
       openProfileModal();
+    }
+    if (typeof window.refreshOpenSitePageLanguage === 'function') {
+      window.refreshOpenSitePageLanguage();
+    }
+    // Sync Notifications modal buttons/tabs + Report modal labels
+    var notifMarkBtn = document.querySelector('#notificationsModal .modal-top .btn-ghost');
+    if (notifMarkBtn) notifMarkBtn.textContent = isEn ? 'Mark all read' : 'എല്ലാം വായിച്ചു';
+    var nAllTab = document.getElementById('notifTabAll');
+    if (nAllTab) {
+      var nAllCnt = document.getElementById('notifAllTabNum')?.textContent || '0';
+      nAllTab.innerHTML = (isEn ? 'All' : 'എല്ലാം') + ' (<span id="notifAllTabNum">' + nAllCnt + '</span>)';
+    }
+    var nReqTab = document.getElementById('notifTabRequests');
+    if (nReqTab) {
+      var nReqCnt = document.getElementById('notifReqTabNum')?.textContent || '0';
+      nReqTab.innerHTML = (isEn ? 'Requests' : 'റിക്വസ്റ്റുകൾ') + ' (<span id="notifReqTabNum">' + nReqCnt + '</span>)';
+    }
+    if (document.getElementById('notificationsModal')?.classList.contains('show') && typeof renderNotificationsContent === 'function') {
+      renderNotificationsContent();
+    }
+    if (typeof window.jlSyncTesterBannerLang === 'function') {
+      window.jlSyncTesterBannerLang();
     }
   };
 
@@ -21813,8 +22103,9 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v68') {
-      localStorage.setItem('jolilink_build_ver', 'v68');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v70') {
+      localStorage.setItem('jolilink_build_ver', 'v70');
+      try { localStorage.removeItem('jolilink_site_pages_v1'); } catch (e) {}
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) { caches.delete(k).catch(function(){}); });
@@ -22263,12 +22554,12 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 }
 .jl-olx-stats-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
   background: #F8FAFC;
   border: 1px solid #EEF2F6;
   border-radius: 12px;
-  padding: 9px 6px;
+  padding: 9px 5px;
   text-align: center;
 }
 .jl-olx-stat-cell strong {
@@ -23498,13 +23789,18 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
       var toStr = formatShortDateEn(actMs + expMsLen);
       var dateBannerTxt = 'FROM: ' + fromStr + '  ·  TO: ' + toStr;
 
-      var titleDisp = formatCardTitleV46(ad, modKey, en);
+      var titleRaw = formatCardTitleV46(ad, modKey, en);
+      var titleDisp = en
+        ? (typeof jlToEn === 'function' ? jlToEn(titleRaw) : titleRaw)
+        : (typeof jlToMl === 'function' ? jlToMl(titleRaw) : titleRaw);
       var priceDisp = formatCardPriceV46(ad, modKey, en);
       var catBadge = getModLabelV46(ad, modKey, en);
       var distDisp = (en && typeof jlToEn === 'function') ? jlToEn(ad.district || '') : (ad.district || '');
-      var vilDisp = (en && typeof jlToEn === 'function') ? jlToEn(ad.village || '') : (ad.village || '');
+      var vilRaw = (en && typeof jlToEn === 'function') ? jlToEn(ad.village || '') : (ad.village || '');
+      var vilDisp = String(vilRaw || '').replace(/\s*\((?:മുനിസിപ്പാലിറ്റി|കോർപ്പറേഷൻ|പഞ്ചായത്ത്|Municipality|Corporation|Panchayat)\)\s*/gi, '').trim();
       var locDisp = [distDisp, vilDisp].filter(Boolean).join(' · ');
       var chatCnt = countChatsForAd(ad.id);
+      var viewCnt = (window.JLAdViews && typeof window.JLAdViews.get === 'function') ? window.JLAdViews.get(ad.id) : 0;
 
       var photos = (typeof window.jlGetAdPhotos === 'function') ? window.jlGetAdPhotos(ad) : (ad.photo ? [ad.photo] : []);
       var mediaHtml = photos.length
@@ -23557,6 +23853,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
             '<h4 class="jl-olx-title">' + escapeHtml(titleDisp) + '</h4>' +
             (locDisp ? '<div class="jl-olx-loc"><span>📍 ' + escapeHtml(locDisp) + '</span>' + (ad.phone ? '<span>📞 ' + escapeHtml(ad.phone) + '</span>' : '') + '</div>' : '') +
             '<div class="jl-olx-stats-strip">' +
+              '<div class="jl-olx-stat-cell"><strong data-jl-ad-views="' + safeId + '">' + viewCnt + '</strong><span>' + (en ? 'Views' : 'കണ്ടവർ') + '</span></div>' +
               '<div class="jl-olx-stat-cell"><strong>' + chatCnt + '</strong><span>' + (en ? 'Chats' : 'ചാറ്റുകൾ') + '</span></div>' +
               '<div class="jl-olx-stat-cell"><strong>' + (exp.isExpired ? '0' : String(exp.remainingDays)) + '</strong><span>' + (en ? 'Days Left' : 'ബാക്കി ദിവസം') + '</span></div>' +
               '<div class="jl-olx-stat-cell"><strong>' + (exp.isExpired ? (en ? 'Offline' : 'ഓഫ്‌ലൈൻ') : (en ? 'Live' : 'ലൈവ്')) + '</strong><span>' + (en ? 'Status' : 'സ്റ്റാറ്റസ്') + '</span></div>' +
@@ -26016,6 +26313,581 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
   .jl-mod-stat-pill span { font-size: 9.2px !important; }
 }
 </style>
+
+
+<style id="jl-v69-views-and-tester-css">
+.jl-app-tester-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.36);
+  color: #FFFFFF;
+}
+.jl-atb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.jl-atb-play-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.jl-atb-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.jl-atb-txt strong {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jl-atb-txt span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #CBD5E1;
+  line-height: 1.3;
+}
+.jl-atb-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.jl-atb-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+  color: #FFFFFF !important;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  text-decoration: none !important;
+  box-shadow: 0 5px 14px -3px rgba(22, 163, 74, 0.45);
+}
+.jl-atb-cta:active { transform: scale(0.96); }
+.jl-atb-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #CBD5E1;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+@media (max-width: 480px) {
+  .jl-app-tester-banner { padding: 9px 10px; gap: 8px; border-radius: 16px; }
+  .jl-atb-play-ico { width: 35px; height: 35px; border-radius: 10px; }
+  .jl-atb-txt strong { font-size: 12.5px; }
+  .jl-atb-txt span { font-size: 10.2px; }
+  .jl-atb-cta { padding: 7px 10px; font-size: 11.2px; }
+}
+.jl-olx-stats-strip .jl-olx-stat-cell span {
+  font-size: 9.8px !important;
+  white-space: nowrap;
+}
+</style>
+
+<script id="jl-v69-views-and-tester-js">
+(function() {
+  if (window.__jlV69Loaded) return;
+  window.__jlV69Loaded = true;
+
+  /* -------------------------------------------------------------------------
+     1. AD VIEW COUNTER ENGINE (Tracks & Syncs Real Ad Views)
+     ------------------------------------------------------------------------- */
+  var VIEWS_LS_KEY = 'jolilink_ad_views_v1';
+  var VIEWS_SESS_KEY = 'jolilink_viewed_ads_sess_v1';
+  var VIEWS_CLOUD_SLUG = '__ad_views_v1';
+  var viewsMap = {};
+  var cloudWriteBlocked = false;
+  var saveTimer = null;
+
+  function loadViewsLocal() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(VIEWS_LS_KEY) || '{}');
+      if (raw && typeof raw === 'object') viewsMap = raw;
+    } catch (e) {}
+  }
+
+  function saveViewsLocal() {
+    try { localStorage.setItem(VIEWS_LS_KEY, JSON.stringify(viewsMap)); } catch (e) {}
+  }
+
+  function getSessionViewedSet() {
+    try {
+      var arr = JSON.parse(sessionStorage.getItem(VIEWS_SESS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function markSessionViewed(adId) {
+    try {
+      var arr = getSessionViewedSet();
+      if (arr.indexOf(adId) === -1) {
+        arr.push(adId);
+        if (arr.length > 300) arr = arr.slice(-300);
+        sessionStorage.setItem(VIEWS_SESS_KEY, JSON.stringify(arr));
+      }
+    } catch (e) {}
+  }
+
+  async function syncViewsFromCloud() {
+    if (typeof cloudReady === 'undefined' || !cloudReady || typeof sbClient === 'undefined' || !sbClient) return viewsMap;
+    try {
+      var res = await sbClient.from('site_pages').select('html').eq('slug', VIEWS_CLOUD_SLUG).maybeSingle();
+      if (res && res.data && res.data.html) {
+        var parsed = JSON.parse(res.data.html);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(function(k) {
+            var cv = Number(parsed[k] || 0);
+            var lv = Number(viewsMap[k] || 0);
+            if (cv > lv) viewsMap[k] = cv;
+          });
+          saveViewsLocal();
+          updateVisibleViewBadges();
+        }
+      }
+    } catch (e) {}
+    return viewsMap;
+  }
+
+  function updateVisibleViewBadges() {
+    document.querySelectorAll('[data-jl-ad-views]').forEach(function(el) {
+      var id = el.getAttribute('data-jl-ad-views');
+      if (id) el.textContent = String(Number(viewsMap[id] || 0));
+    });
+  }
+
+  async function flushViewsToCloud() {
+    if (cloudWriteBlocked) return;
+    if (typeof cloudReady === 'undefined' || !cloudReady || typeof sbClient === 'undefined' || !sbClient) return;
+    try {
+      var res = await sbClient.from('site_pages').select('html').eq('slug', VIEWS_CLOUD_SLUG).maybeSingle();
+      var merged = Object.assign({}, viewsMap);
+      if (res && res.data && res.data.html) {
+        try {
+          var remote = JSON.parse(res.data.html);
+          if (remote && typeof remote === 'object') {
+            Object.keys(remote).forEach(function(k) {
+              merged[k] = Math.max(Number(remote[k] || 0), Number(merged[k] || 0));
+            });
+          }
+        } catch (e) {}
+      }
+      // Trim to most recent 400 keys so JSON stays tiny
+      var keys = Object.keys(merged);
+      if (keys.length > 400) {
+        var trimmed = {};
+        keys.slice(-400).forEach(function(k) { trimmed[k] = merged[k]; });
+        merged = trimmed;
+      }
+      viewsMap = merged;
+      saveViewsLocal();
+      var up = await sbClient.from('site_pages').upsert({
+        slug: VIEWS_CLOUD_SLUG,
+        title: 'Ad Views Counter',
+        badge: 'system',
+        subtitle: String(Object.keys(merged).length) + ' ads tracked',
+        html: JSON.stringify(merged),
+        updated_at: new Date().toISOString()
+      });
+      if (up && up.error) {
+        var em = String(up.error.message || up.error || '').toLowerCase();
+        if (/401|403|429|unauth|forbid|admin|denied/.test(em)) cloudWriteBlocked = true;
+      }
+    } catch (e) {}
+  }
+
+  function recordAdView(adId) {
+    if (!adId || /^seed_jl_/i.test(String(adId))) return;
+    var ad = (typeof userAds !== 'undefined' && Array.isArray(userAds))
+      ? userAds.find(function(a) { return a && a.id === adId; })
+      : null;
+    // Do not count ad owner viewing their own ad
+    if (ad && typeof getMyPhone10 === 'function') {
+      var me10 = getMyPhone10();
+      var owner10 = ad.ownerPhone10 || (typeof lastTenDigits === 'function' ? lastTenDigits(ad.phone) : '');
+      if (me10 && owner10 && me10 === owner10) return;
+    }
+    var viewed = getSessionViewedSet();
+    if (viewed.indexOf(adId) !== -1) return;
+    markSessionViewed(adId);
+    viewsMap[adId] = (Number(viewsMap[adId] || 0)) + 1;
+    saveViewsLocal();
+    updateVisibleViewBadges();
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushViewsToCloud, 1200);
+  }
+
+  loadViewsLocal();
+
+  window.JLAdViews = {
+    get: function(adId) { return Number(viewsMap[adId] || 0); },
+    record: recordAdView,
+    sync: syncViewsFromCloud
+  };
+
+  // Hook openJobDetailsModal & openMyAdsModal cleanly
+  function hookViewTracking() {
+    if (typeof window.openJobDetailsModal === 'function' && !window.__jlV69ViewsHooked) {
+      window.__jlV69ViewsHooked = true;
+      var origDet = window.openJobDetailsModal;
+      window.openJobDetailsModal = function(adId) {
+        recordAdView(adId);
+        return origDet.apply(this, arguments);
+      };
+    }
+    if (typeof window.openMyAdsModal === 'function' && !window.__jlV69MyAdsHooked) {
+      window.__jlV69MyAdsHooked = true;
+      var origMyAds = window.openMyAdsModal;
+      window.openMyAdsModal = function() {
+        var r = origMyAds.apply(this, arguments);
+        syncViewsFromCloud();
+        return r;
+      };
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     2. HOME SCREEN ANDROID TESTER APP BANNER (Hidden inside Android App)
+     ------------------------------------------------------------------------- */
+  var BANNER_DISMISS_KEY = 'jolilink_tester_banner_dismissed_v1';
+
+  function isRunningInsideApp() {
+    var ua = navigator.userAgent || '';
+    var isStandalone = Boolean(
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true
+    );
+    return Boolean(window.JoliAndroid || /JoliLinkApp|; wv\)/i.test(ua) || isStandalone);
+  }
+
+  window.jlSyncTesterBannerLang = function() {
+    var en = typeof getJoliLang === 'function' && getJoliLang() === 'en';
+    var t = document.getElementById('jlAtbTitle');
+    var s = document.getElementById('jlAtbSub');
+    var b = document.getElementById('jlAtbBtn');
+    if (t) t.textContent = en ? 'JoliLink Android App' : 'ജോലി ലിങ്ക് Android App';
+    if (s) s.textContent = en ? 'Install from Google Play in 2 quick steps' : '2 എളുപ്പ സ്റ്റെപ്പിൽ Play Store-ൽ നിന്ന് ആപ്പ് ഡൗൺലോഡ് ചെയ്യൂ';
+    if (b) b.textContent = en ? 'Get App →' : 'ആപ്പ് എടുക്കൂ →';
+    if (typeof window.jlSyncTesterModalLang === 'function') window.jlSyncTesterModalLang();
+  };
+
+  window.jlDismissTesterBanner = function() {
+    var el = document.getElementById('jlAppTesterBanner');
+    if (el) el.style.display = 'none';
+    try { sessionStorage.setItem(BANNER_DISMISS_KEY, '1'); } catch (e) {}
+  };
+
+  function initTesterBanner() {
+    var el = document.getElementById('jlAppTesterBanner');
+    if (!el) return;
+    if (isRunningInsideApp()) {
+      el.style.display = 'none';
+      return;
+    }
+    try {
+      if (sessionStorage.getItem(BANNER_DISMISS_KEY) === '1') {
+        el.style.display = 'none';
+        return;
+      }
+    } catch (e) {}
+    window.jlSyncTesterBannerLang();
+    el.style.display = 'flex';
+  }
+
+  function bootV69() {
+    hookViewTracking();
+    initTesterBanner();
+    setTimeout(syncViewsFromCloud, 1500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(bootV69, 120); });
+  } else {
+    setTimeout(bootV69, 120);
+  }
+})();
+</script>
+
+
+<!-- 2-Step Android Tester App Install Popup Modal (v70) -->
+<div class="modal" id="jlTesterAppModal" role="dialog" aria-modal="true" aria-labelledby="jlTesterModalHeading">
+  <div class="modal-card compact jl-tam-card">
+    <div class="modal-top">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <span class="jl-tam-play-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3.6 2.6c-.3.3-.5.8-.5 1.4v16c0 .6.2 1.1.5 1.4l.1.1 9-9v-.2l-9-9-.1.3z" fill="#00D2FF"/><path d="M15.7 15.6l-3-3v-.2l3-3 .1.1 3.5 2c1 .6 1 1.5 0 2.1l-3.5 2-.1 0z" fill="#FFCE00"/><path d="M15.8 15.5L12.7 12.4 3.6 21.5c.3.4.9.4 1.6 0l10.6-6z" fill="#FF3A44"/><path d="M15.8 9.3L5.2 3.3c-.7-.4-1.3-.4-1.6 0l9.1 9.1 3.1-3.1z" fill="#00F076"/></svg>
+        </span>
+        <div style="min-width:0">
+          <h2 id="jlTesterModalHeading" style="margin:0;font-size:17px">ജോലി ലിങ്ക് Android App</h2>
+          <p id="jlTesterModalSub" class="modal-sub-hint" style="margin:2px 0 0">Play Store-ൽ നിന്ന് ആപ്പ് എടുക്കാൻ ഈ 2 സ്റ്റെപ്പ് ചെയ്യുക</p>
+        </div>
+      </div>
+      <button type="button" class="close-btn" aria-label="Close" onclick="jlCloseTesterAppModal()">✕</button>
+    </div>
+
+    <div class="jl-tam-steps">
+      <!-- Step 1: Join Google Group -->
+      <div class="jl-tam-step-card" id="jlTamStep1Card">
+        <div class="jl-tam-step-head">
+          <span class="jl-tam-num" id="jlTamNum1">1</span>
+          <div class="jl-tam-step-info">
+            <strong id="jlTamS1Title">സ്റ്റെപ്പ് 1: ടെസ്റ്റർ ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യുക</strong>
+            <span id="jlTamS1Desc">താഴെയുള്ള ബട്ടൺ അമർത്തി തുറക്കുന്ന പേജിൽ <b>Join group</b> ക്ലിക്ക് ചെയ്യുക, തുടർന്ന് തിരികെ വരൂ.</span>
+          </div>
+        </div>
+        <a id="jlTamStep1Btn" class="jl-tam-btn jl-tam-btn-blue" href="https://groups.google.com/g/jolilink-testers" target="_blank" rel="noopener noreferrer" onclick="jlMarkTesterStep1Done()">
+          👥 Step 1 · Join Group →
+        </a>
+      </div>
+
+      <!-- Step 2: Become a Tester -> Play Store -->
+      <div class="jl-tam-step-card" id="jlTamStep2Card">
+        <div class="jl-tam-step-head">
+          <span class="jl-tam-num jl-tam-num-green" id="jlTamNum2">2</span>
+          <div class="jl-tam-step-info">
+            <strong id="jlTamS2Title">സ്റ്റെപ്പ് 2: Play Store-ൽ നിന്ന് ഡൗൺലോഡ്</strong>
+            <span id="jlTamS2Desc"><b>Become a tester</b> അമർത്തിയ ശേഷം <b>download it on Google Play</b> ക്ലിക്ക് ചെയ്ത് ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക.</span>
+          </div>
+        </div>
+        <a id="jlTamStep2Btn" class="jl-tam-btn jl-tam-btn-green" href="https://play.google.com/apps/testing/com.jolilink.twa" target="_blank" rel="noopener noreferrer">
+          ▶ Step 2 · Become a Tester (Play Store) →
+        </a>
+      </div>
+
+      <div class="jl-tam-note" id="jlTamNote">
+        ℹ️ രണ്ട് സ്റ്റെപ്പിലും ഒരേ Gmail അക്കൗണ്ട് തന്നെ ഉപയോഗിക്കുക.
+      </div>
+    </div>
+  </div>
+</div>
+
+<style id="jl-v70-tester-popup-css">
+#jlTesterAppModal.show { z-index: 135 !important; }
+.jl-tam-card { width: min(460px, 100%) !important; }
+.jl-tam-play-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #0F172A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.30);
+}
+.jl-tam-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jl-tam-step-card {
+  background: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.jl-tam-step-card.is-done {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+}
+.jl-tam-step-card.is-next {
+  background: #FFFFFF;
+  border-color: #22C55E;
+  box-shadow: 0 8px 22px -8px rgba(22, 163, 74, 0.30);
+}
+.jl-tam-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.jl-tam-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.jl-tam-num.jl-tam-num-green {
+  background: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+}
+.jl-tam-step-card.is-done .jl-tam-num {
+  background: #16A34A;
+}
+.jl-tam-step-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.jl-tam-step-info strong {
+  font-size: 14px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.3;
+}
+.jl-tam-step-info span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.45;
+}
+.jl-tam-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  color: #FFFFFF !important;
+  font-size: 13.5px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none !important;
+  text-align: center;
+  transition: transform .16s ease, filter .16s ease;
+}
+.jl-tam-btn:active { transform: scale(0.98); }
+.jl-tam-btn-blue {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.36);
+}
+.jl-tam-btn-green {
+  background: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+  box-shadow: 0 6px 16px -4px rgba(22, 163, 74, 0.38);
+}
+.jl-tam-note {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  color: #9A3412;
+  font-size: 11.8px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.jl-atb-cta { border: 0; cursor: pointer; }
+</style>
+
+<script id="jl-v70-tester-popup-js">
+(function() {
+  if (window.__jlV70Loaded) return;
+  window.__jlV70Loaded = true;
+
+  var STEP1_KEY = 'jolilink_tester_step1_done_v1';
+
+  function isStep1Marked() {
+    try { return localStorage.getItem(STEP1_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function renderStepVisualState() {
+    var done = isStep1Marked();
+    var c1 = document.getElementById('jlTamStep1Card');
+    var c2 = document.getElementById('jlTamStep2Card');
+    var n1 = document.getElementById('jlTamNum1');
+    if (c1) c1.classList.toggle('is-done', done);
+    if (c2) c2.classList.toggle('is-next', done);
+    if (n1) n1.textContent = done ? '✓' : '1';
+  }
+
+  window.jlSyncTesterModalLang = function() {
+    var en = typeof getJoliLang === 'function' && getJoliLang() === 'en';
+    var setT = function(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    var setH = function(id, v) { var el = document.getElementById(id); if (el) el.innerHTML = v; };
+
+    setT('jlTesterModalHeading', en ? 'JoliLink Android App' : 'ജോലി ലിങ്ക് Android App');
+    setT('jlTesterModalSub', en ? 'Follow 2 quick steps to install from Google Play' : 'Play Store-ൽ നിന്ന് ആപ്പ് എടുക്കാൻ ഈ 2 സ്റ്റെപ്പ് ചെയ്യുക');
+    setT('jlTamS1Title', en ? 'Step 1: Join Tester Group' : 'സ്റ്റെപ്പ് 1: ടെസ്റ്റർ ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യുക');
+    setH('jlTamS1Desc', en
+      ? 'Tap below, click <b>Join group</b> on Google Groups, then come back here.'
+      : 'താഴെയുള്ള ബട്ടൺ അമർത്തി തുറക്കുന്ന പേജിൽ <b>Join group</b> ക്ലിക്ക് ചെയ്യുക, തുടർന്ന് തിരികെ വരൂ.');
+    setT('jlTamStep1Btn', en ? '👥 Step 1 · Join Group →' : '👥 സ്റ്റെപ്പ് 1 · Join Group →');
+
+    setT('jlTamS2Title', en ? 'Step 2: Download from Play Store' : 'സ്റ്റെപ്പ് 2: Play Store-ൽ നിന്ന് ഡൗൺലോഡ്');
+    setH('jlTamS2Desc', en
+      ? 'Tap <b>Become a tester</b>, then click <b>download it on Google Play</b> to install the app.'
+      : '<b>Become a tester</b> അമർത്തിയ ശേഷം <b>download it on Google Play</b> ക്ലിക്ക് ചെയ്ത് ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക.');
+    setT('jlTamStep2Btn', en ? '▶ Step 2 · Become a Tester (Play Store) →' : '▶ സ്റ്റെപ്പ് 2 · Become a Tester (Play Store) →');
+
+    setT('jlTamNote', en
+      ? 'ℹ️ Please use the same Gmail account for both steps.'
+      : 'ℹ️ രണ്ട് സ്റ്റെപ്പിലും ഒരേ Gmail അക്കൗണ്ട് തന്നെ ഉപയോഗിക്കുക.');
+  };
+
+  window.jlOpenTesterAppModal = function() {
+    window.jlSyncTesterModalLang();
+    renderStepVisualState();
+    var m = document.getElementById('jlTesterAppModal');
+    if (m) m.classList.add('show');
+  };
+
+  window.jlCloseTesterAppModal = function() {
+    var m = document.getElementById('jlTesterAppModal');
+    if (m) m.classList.remove('show');
+  };
+
+  window.jlMarkTesterStep1Done = function() {
+    try { localStorage.setItem(STEP1_KEY, '1'); } catch (e) {}
+    setTimeout(renderStepVisualState, 120);
+  };
+
+  var modalEl = document.getElementById('jlTesterAppModal');
+  if (modalEl && !modalEl.__jlBoundBackdrop) {
+    modalEl.__jlBoundBackdrop = true;
+    modalEl.addEventListener('click', function(ev) {
+      if (ev.target === modalEl) window.jlCloseTesterAppModal();
+    });
+  }
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape') window.jlCloseTesterAppModal();
+  });
+})();
+</script>
 
 </body>
 </html>
