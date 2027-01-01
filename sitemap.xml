@@ -2,22 +2,32 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://jolilink.com/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://jolilink.com/?cat=property</loc>
-    <lastmod>2026-12-28</lastmod>
+    <loc>https://jolilink.com/lottery.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://jolilink.com/?cat=services</loc>
-    <lastmod>2026-12-28</lastmod>
+    <loc>https://jolilink.com/gold-rate.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://jolilink.com/?cat=vehicles</loc>
-    <lastmod>2026-12-28</lastmod>
+    <loc>https://jolilink.com/fuel-price.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://jolilink.com/?cat=electronics</loc>
-    <lastmod>2026-12-28</lastmod>
+    <loc>https://jolilink.com/kerala-jobs.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
   </url>
 </urlset>
