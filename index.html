@@ -21923,7 +21923,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 (function() {
   try {
     var ua = navigator.userAgent || '';
-    if (/JoliLinkApp\/([2-9]|\d{2,})\./i.test(ua)) {
+    if (ua.indexOf('JoliLinkApp/2.0') !== -1) {
       document.documentElement.classList.add('jl-app-v20');
     }
   } catch (e) {}
@@ -22045,29 +22045,69 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 </style>
 <script id="jl-v42-ui-and-chat-fixes-js">
 (function() {
-  /* Detect real env(safe-area-inset-top, 0px); fallback cleanly if Android WebView reports 0px */
+  /* Universal Safe-Area Engine (Samsung, Redmi, Realme, Oppo, Vivo, Pixel, iPhone & Web) */
   function syncNativeSafeTop() {
     try {
-      var probe = document.createElement('div');
-      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';
-      document.body.appendChild(probe);
-      var insetPx = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-      document.body.removeChild(probe);
-
+      var root = document.documentElement;
       var ua = navigator.userAgent || '';
-      var isNativeApp = Boolean(window.JoliAndroid) || ua.indexOf('JoliLinkApp') !== -1;
-      var isV20 = /JoliLinkApp\/([2-9]|\d{2,})\./i.test(ua);
+      var hasNativeInsets = Boolean(
+        window.JoliAndroid &&
+        typeof window.JoliAndroid.hasNativeSafeInsets === 'function' &&
+        window.JoliAndroid.hasNativeSafeInsets()
+      );
+      var isV20 = ua.indexOf('JoliLinkApp/2.0') !== -1;
+      var isV3App = Boolean(window.JoliAndroid) || /JoliLinkApp\/[3-9]/i.test(ua);
 
-      if (insetPx > 0) {
-        document.documentElement.style.setProperty('--jl-safe-top', insetPx + 'px');
-      } else if (isNativeApp && !isV20) {
-        document.documentElement.style.setProperty('--jl-safe-top', '34px');
+      if (hasNativeInsets) {
+        /* v3.1+ Native APK already pads top (status bar + cutout) & bottom (nav bar + IME) natively */
+        root.classList.add('jl-native-insets');
+        root.style.setProperty('--jl-safe-top', '0px');
+        root.style.setProperty('--jl-safe-bottom', '0px');
+      } else {
+        root.classList.remove('jl-native-insets');
+        var topPx = 0;
+        var botPx = 0;
+        if (document.body) {
+          var probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none;';
+          document.body.appendChild(probe);
+          var cs = getComputedStyle(probe);
+          topPx = parseFloat(cs.paddingTop) || 0;
+          botPx = parseFloat(cs.paddingBottom) || 0;
+          document.body.removeChild(probe);
+        }
+
+        if (isV20) {
+          root.style.setProperty('--jl-safe-top', '0px');
+        } else if (topPx > 0) {
+          root.style.setProperty('--jl-safe-top', Math.round(topPx) + 'px');
+        } else if (isV3App) {
+          /* Fallback for older Android WebViews (Redmi/Realme/Vivo/Samsung) running v3.0 APK where env() returns 0px */
+          root.style.setProperty('--jl-safe-top', '32px');
+        } else {
+          root.style.setProperty('--jl-safe-top', '0px');
+        }
+
+        if (isV3App) {
+          /* v3.0 APK already pads bottom natively (3-button / gesture bar / keyboard) */
+          root.style.setProperty('--jl-safe-bottom', '0px');
+        } else {
+          root.style.setProperty('--jl-safe-bottom', Math.round(botPx) + 'px');
+        }
+      }
+
+      if (typeof window.jlSyncFixedTopShell === 'function') {
+        window.jlSyncFixedTopShell();
       }
     } catch (e) {}
   }
   if (document.body) syncNativeSafeTop();
   else document.addEventListener('DOMContentLoaded', syncNativeSafeTop);
   window.addEventListener('load', syncNativeSafeTop);
+  window.addEventListener('resize', syncNativeSafeTop, { passive: true });
+  window.addEventListener('orientationchange', function(){ setTimeout(syncNativeSafeTop, 160); }, { passive: true });
+  setTimeout(syncNativeSafeTop, 250);
+  setTimeout(syncNativeSafeTop, 700);
 
   /* Keep #chatModal.jl-in-thread strictly synced with #chatLayout.thread-open */
   function syncChatHeaderVisibility() {
@@ -22806,8 +22846,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v40_final') {
-      localStorage.setItem('jolilink_build_ver', 'v40_final');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v42_final') {
+      localStorage.setItem('jolilink_build_ver', 'v42_final');
       try { localStorage.removeItem('jolilink_site_pages_v1'); } catch (e) {}
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
@@ -41498,5 +41538,82 @@ body.jl-st-open .back-to-top-pill{
 </script>
 <!-- ==================== END JOLILINK v84 ==================== -->
 
+
+<style id="jl-v42-universal-safe-insets-css">
+:root {
+  --jl-safe-top: env(safe-area-inset-top, 0px);
+  --jl-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* 1. Top Header: uses --jl-safe-top everywhere (0px on v3.1 native insets, exact cutout on v3.0/iOS, 32px fallback if v3.0 WebView returns 0px) */
+.header {
+  padding-top: calc(9px + var(--jl-safe-top, 0px)) !important;
+}
+@media (max-width: 640px) {
+  .header {
+    padding-top: calc(8px + var(--jl-safe-top, 0px)) !important;
+  }
+}
+@media (max-width: 380px) {
+  .header {
+    padding-top: calc(7px + var(--jl-safe-top, 0px)) !important;
+  }
+}
+html.jl-native-insets .header,
+html.jl-app-v20 .header {
+  padding-top: 8px !important;
+}
+
+/* 2. Full-screen Tool, CV Maker, Chat, Form & Lightbox Top Bars */
+.jl-cv-head {
+  padding-top: calc(10px + var(--jl-safe-top, 0px)) !important;
+}
+.jl-st-head {
+  padding-top: calc(11px + var(--jl-safe-top, 0px)) !important;
+}
+.jl-od-top-bar {
+  padding-top: calc(12px + var(--jl-safe-top, 0px)) !important;
+}
+#chatModal .chat-modal-header {
+  padding-top: calc(10px + var(--jl-safe-top, 0px)) !important;
+}
+#chatModal .olx-chat-head {
+  padding-top: calc(8px + var(--jl-safe-top, 0px)) !important;
+  min-height: calc(56px + var(--jl-safe-top, 0px)) !important;
+}
+#formModal[data-mod="jobs"] .jl-wiz-header,
+#jlModModal .jl-wiz-header,
+#jlPhotoLightbox .jl-lb-top {
+  padding-top: calc(12px + var(--jl-safe-top, 0px)) !important;
+}
+
+/* 3. Bottom Navigation Bar, Footer, Toast & Sheet Footers (zero overlap on 3-button nav, gesture nav, Samsung & all phones) */
+@media (max-width: 640px) {
+  .mobile-app-nav {
+    bottom: 0 !important;
+    padding: 6px 4px calc(7px + var(--jl-safe-bottom, 0px)) !important;
+  }
+  .site-footer {
+    padding-bottom: calc(86px + var(--jl-safe-bottom, 0px)) !important;
+  }
+  .toast {
+    bottom: calc(80px + var(--jl-safe-bottom, 0px)) !important;
+  }
+  .back-to-top-pill {
+    bottom: calc(84px + var(--jl-safe-bottom, 0px)) !important;
+  }
+  #chatModal .olx-chat-composer {
+    padding: 8px 10px calc(8px + var(--jl-safe-bottom, 0px)) !important;
+  }
+  .jl-wiz-footer,
+  .jl-st-foot,
+  .jl-cv-foot {
+    padding-bottom: calc(11px + var(--jl-safe-bottom, 0px)) !important;
+  }
+  .modal-card,
+  .modal-card.compact {
+    max-height: calc(100dvh - var(--jl-safe-top, 0px) - 14px) !important;
+  }
+}
+</style>
 </body>
 </html>
