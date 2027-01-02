@@ -7530,44 +7530,22 @@ function toast(msg) {
   if (!raw) return;
 
   let kind = 'info';
-  if (/^(✅|✓|❤️|🔓)/.test(raw) || /\b(published|deleted|updated|saved|logged in|logged out|welcome|accepted|shared|submitted|reactivated|filled|unblocked|language:|sent|completed|exported)\b/i.test(raw)) {
+  if (/^(✅|✓|❤️|🔓)/.test(raw) || /\b(published|deleted|updated|saved|logged in|logged out|welcome|accepted|shared|submitted|reactivated|filled|unblocked|language:|sent|completed|exported|added|downloaded|copied)\b/i.test(raw) || /(അപ്‌ഡേറ്റ്|സേവ്|ചേർത്തു|പൂർത്തിയായി|ഡിലീറ്റ്|പോസ്റ്റ്|ലോഗിൻ)/.test(raw)) {
     kind = 'success';
-  } else if (/^(❌|🚫|⚠️)/.test(raw) || /\b(failed|could not|unable|blocked|declined|suspended|unauthorized|denied|cannot|wrong|limit)\b/i.test(raw)) {
+  } else if (/^(❌|🚫|⚠️)/.test(raw) || /\b(failed|could not|unable|blocked|declined|suspended|unauthorized|denied|cannot|wrong|limit|required|error)\b/i.test(raw) || /(പരാജയ|നിർബന്ധ|തെറ്റായ|കഴിഞ്ഞില്ല|ബ്ലോക്ക്)/.test(raw)) {
     kind = 'error';
   }
 
-  // Strip emojis and normalize any residual non-ASCII/Malayalam text to clean English
   let clean = raw
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
+    .replace(/[✓✔✕✖•]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 
-  if (/[\u0D00-\u0D7F]/.test(clean)) {
-    if (kind === 'error') {
-      if (clean.includes('ലോഗിൻ')) clean = 'Google sign-in failed. Please try again.';
-      else clean = clean;
-    } else if (clean.includes('മലയാള')) clean = 'Language: Malayalam';
-    else if (clean.includes('English')) clean = 'Language: English';
-    else if ((clean.includes('മെസ്സേജ്') || clean.includes('ചാറ്റ്')) && clean.includes('ഡിലീറ്റ്')) clean = 'Your message deleted';
-    else if (clean.includes('ഡിലീറ്റ്')) clean = 'Ad deleted';
-    else if (clean.includes('വീണ്ടും') || clean.includes('ആക്ടീവ്')) clean = 'Ad republished';
-    else if (clean.includes('പോസ്റ്റ്') || clean.includes('ചേർത്തു')) clean = 'Ad published';
-    else if (clean.includes('ലോഗിൻ') || clean.includes('സ്വാഗതം')) clean = 'Logged in';
-    else if (clean.includes('ലോഗൗട്ട്')) clean = 'Logged out';
-    else if (clean.includes('സേവ്')) clean = 'Saved';
-    else if (clean.includes('അപ്ഡേറ്റ്') || clean.includes('അപ്‌ഡേറ്റ്')) clean = 'Updated';
-    else if (clean.includes('മെസ്സേജ്')) clean = 'New message received';
-    else clean = 'Done';
-  }
-
-  const icoSvg = kind === 'success'
-    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
-    : kind === 'error'
-      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
-      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+  if (!clean) clean = 'Done';
 
   t.className = `toast toast-${kind} show`;
-  t.innerHTML = `<span class="toast-ico">${icoSvg}</span><span class="toast-msg">${escapeHtml(clean)}</span>`;
+  t.innerHTML = `<span class="toast-msg">${escapeHtml(clean)}</span>`;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
@@ -22846,8 +22824,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v42_final') {
-      localStorage.setItem('jolilink_build_ver', 'v42_final');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v45_final') {
+      localStorage.setItem('jolilink_build_ver', 'v45_final');
       try { localStorage.removeItem('jolilink_site_pages_v1'); } catch (e) {}
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
@@ -25808,7 +25786,7 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
             '<img class="jl-poster-modal-img" src="' + dataUrl + '" alt="JoliLink Poster">' +
             '<div style="font-size:11.5px;font-weight:700;color:#64748B">' + (en ? "Tap Download to save HD Poster & share on WhatsApp Status" : "താഴെ Download അമർത്തി HD പോസ്റ്റർ സേവ് ചെയ്ത് WhatsApp-ൽ ഷെയർ ചെയ്യുക") + '</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-              '<button type="button" class="btn btn-seeker btn-sm" onclick="if(window.__jlLastAdPoster&&window.jlSmartDownload){window.jlSmartDownload({dataUrl:window.__jlLastAdPoster.dataUrl,filename:'JoliLink_Poster.png',mime:'image/png',previewDataUrl:window.__jlLastAdPoster.dataUrl,successMsg:'Poster downloaded ✓'});}">⬇️ Download</button>' +
+              '<button type="button" class="btn btn-seeker btn-sm" onclick="window.JLPro.downloadPoster()">⬇️ Download</button>' +
               '<a class="btn btn-employer btn-sm" href="' + esc(waLink) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' +
             '</div>' +
           '</div>';
@@ -26331,6 +26309,18 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
     copyWaDigest: copyWaDigest,
     exportCsv: exportCsv,
     sharePoster: shareAdPoster,
+    downloadPoster: function () {
+      var p = window.__jlLastAdPoster;
+      if (p && p.dataUrl && typeof window.jlSmartDownload === "function") {
+        window.jlSmartDownload({
+          dataUrl: p.dataUrl,
+          filename: "JoliLink_Poster.png",
+          mime: "image/png",
+          previewDataUrl: p.dataUrl,
+          successMsg: "Poster downloaded"
+        });
+      }
+    },
     closePoster: function () {
       var pm = document.getElementById("jlPosterPreviewModal");
       if (pm) pm.classList.remove("show");
@@ -32529,10 +32519,12 @@ body.jl-st-open .back-to-top-pill{
     },
     gulfcurr: {
       code: 'AED', dir: 'toInr', amt: '1000',
-      rates: { AED:23.45, SAR:22.95, QAR:23.65, KWD:279.50, OMR:223.80, BHD:228.60, USD:86.10, EUR:92.80, GBP:108.50 }
+      rates: { AED:23.45, SAR:22.95, QAR:23.65, KWD:279.50, OMR:223.80, BHD:228.60, USD:86.10, EUR:92.80, GBP:108.50 },
+      liveUpdated: '', isLive: false, loading: false, customEdited: false
     },
     stampduty: {
-      deed: 'sale', value: '2500000', writerFee: '5000'
+      deed: 'sale', value: '2500000', writerFee: '5000',
+      stampPct: '8', regPct: '2', customPct: false
     },
     cgpa: {
       tab: 'cgpa', uni: 'ktu', cgpa: '8.2', got: '430', total: '500'
@@ -38088,6 +38080,90 @@ body.jl-st-open .back-to-top-pill{
     if (savedRates && typeof savedRates === 'object') Object.assign(st.gulfcurr.rates, savedRates);
   } catch (e) {}
 
+  function hydrateGulfCache(){
+    try {
+      var c = JSON.parse(localStorage.getItem('jl_gulf_live_v2') || 'null');
+      if (c && c.rates) {
+        GULF_LIST.forEach(function(g){
+          var v = Number(c.rates[g[0]]);
+          if (v > 0) st.gulfcurr.rates[g[0]] = v;
+        });
+        st.gulfcurr.liveUpdated = c.updated || '';
+        st.gulfcurr.isLive = Boolean(c.isLive);
+      }
+    } catch (e) {}
+  }
+  hydrateGulfCache();
+
+  function fetchLiveCurrencyRates(force){
+    var d = st.gulfcurr;
+    if (d.loading) return;
+    var lastTs = Number(localStorage.getItem('jl_gulf_live_ts') || 0);
+    if (!force && d.isLive && (Date.now() - lastTs) < 14400000) return;
+
+    d.loading = true;
+    updateGulfOut();
+
+    function applyLiveMap(inrPerUnitMap, label){
+      var applied = 0;
+      GULF_LIST.forEach(function(g){
+        var k = g[0];
+        var v = Number(inrPerUnitMap[k]);
+        if (v > 1 && v < 1000) {
+          d.rates[k] = Number(v.toFixed(2));
+          applied++;
+        }
+      });
+      if (applied >= 5) {
+        var nowDt = new Date();
+        var stamp = nowDt.toLocaleDateString('en-IN', { day:'2-digit', month:'short' }) + ', ' + nowDt.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+        d.liveUpdated = stamp;
+        d.isLive = true;
+        d.customEdited = false;
+        try {
+          localStorage.setItem('jl_gulf_live_v2', JSON.stringify({ rates: d.rates, updated: stamp, isLive: true }));
+          localStorage.setItem('jl_gulf_live_ts', String(Date.now()));
+        } catch (e) {}
+        var ri = document.getElementById('jlGulfRateInp');
+        if (ri) ri.value = String(d.rates[d.code]);
+        if (force && typeof toast === 'function') toast(isEn() ? 'Live currency rates updated!' : 'ലൈവ് കറൻസി നിരക്കുകൾ അപ്‌ഡേറ്റ് ചെയ്തു ✓');
+        return true;
+      }
+      return false;
+    }
+
+    fetch('https://open.er-api.com/v6/latest/INR')
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (j && j.rates) {
+          var conv = {};
+          GULF_LIST.forEach(function(g){
+            var r = Number(j.rates[g[0]]);
+            if (r > 0) conv[g[0]] = 1 / r;
+          });
+          if (applyLiveMap(conv, 'open.er-api')) return true;
+        }
+        return fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/inr.json')
+          .then(function(r2){ return r2.ok ? r2.json() : null; })
+          .then(function(j2){
+            if (j2 && j2.inr) {
+              var conv2 = {};
+              GULF_LIST.forEach(function(g){
+                var r2v = Number(j2.inr[g[0].toLowerCase()]);
+                if (r2v > 0) conv2[g[0]] = 1 / r2v;
+              });
+              applyLiveMap(conv2, 'fawaz-api');
+            }
+          });
+      })
+      .catch(function(){})
+      .finally(function(){
+        d.loading = false;
+        updateGulfOut();
+      });
+  }
+  window.jlGulfRefreshLive = function(){ fetchLiveCurrencyRates(true); };
+
   function updateGulfOut(){
     var outBox = document.getElementById('jlGulfHeroOut');
     var gridBox = document.getElementById('jlGulfGridOut');
@@ -38099,13 +38175,27 @@ body.jl-st-open .back-to-top-pill{
     var out = d.dir === 'toInr' ? (amt * rate) : (rate > 0 ? amt / rate : 0);
     var curMeta = GULF_LIST.find(function(x){ return x[0] === d.code; }) || GULF_LIST[0];
 
+    var badgeTxt = d.loading
+      ? (en ? 'Syncing live rates...' : 'ലൈവ് നിരക്ക് ലോഡ് ചെയ്യുന്നു...')
+      : (d.customEdited
+          ? (en ? 'Custom edited rate' : 'നിങ്ങൾ മാറ്റിയ നിരക്ക്')
+          : (d.isLive
+              ? ((en ? '🟢 Live · ' : '🟢 ലൈവ് · ') + d.liveUpdated)
+              : (en ? 'Tap Refresh for live rate' : 'ലൈവ് നിരക്കിന് അപ്‌ഡേറ്റ് ചെയ്യൂ')));
+
     outBox.innerHTML =
-      '<div style="font-size:12px;font-weight:800;opacity:0.9">' + curMeta[3] + ' ' + esc(d.dir === 'toInr' ? (amt.toLocaleString('en-IN') + ' ' + d.code + ' =') : ('₹ ' + amt.toLocaleString('en-IN') + ' INR =')) + '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+        '<div style="font-size:12px;font-weight:800;opacity:0.92">' + curMeta[3] + ' ' + esc(d.dir === 'toInr' ? (amt.toLocaleString('en-IN') + ' ' + d.code + ' =') : ('₹ ' + amt.toLocaleString('en-IN') + ' INR =')) + '</div>' +
+        '<button type="button" onclick="jlGulfRefreshLive()" style="border:1px solid rgba(255,255,255,0.38);background:rgba(255,255,255,0.16);color:#FFF;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;cursor:pointer">' + (d.loading ? '⏳ ...' : (en ? '↻ Live Rate' : '↻ ലൈവ് നിരക്ക്')) + '</button>' +
+      '</div>' +
       '<div style="font-size:28px;font-weight:900;margin:4px 0">' + (d.dir === 'toInr' ? ('₹ ' + out.toLocaleString('en-IN', { maximumFractionDigits: 2 })) : (out.toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' ' + d.code)) + '</div>' +
-      '<div style="font-size:11.5px;font-weight:700;opacity:0.88">1 ' + d.code + ' = ₹ ' + rate.toFixed(2) + ' INR</div>';
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:700;opacity:0.9">' +
+        '<span>1 ' + d.code + ' = ₹ ' + rate.toFixed(2) + ' INR</span>' +
+        '<span>' + esc(badgeTxt) + '</span>' +
+      '</div>';
 
     if (gridBox) {
-      gridBox.innerHTML = GULF_LIST.slice(0, 6).map(function(g){
+      gridBox.innerHTML = GULF_LIST.map(function(g){
         var r = Number(d.rates[g[0]]) || 0;
         return '<div style="padding:8px 10px;border-radius:11px;background:#F8FAFC;border:1px solid ' + (d.code === g[0] ? '#D97706' : '#E2E8F0') + ';cursor:pointer" onclick="jlGulfPick(\'' + g[0] + '\')">' +
           '<div style="font-size:12px;font-weight:900;color:#0F172A">' + g[3] + ' ' + g[0] + '</div>' +
@@ -38121,7 +38211,7 @@ body.jl-st-open .back-to-top-pill{
     var d = st.gulfcurr;
     var rate = Number(d.rates[d.code]) || 23.45;
     setHeader(en ? 'Gulf & World Currency Calc' : 'ഗൾഫ് കറൻസി കാൽക്കുലേറ്റർ',
-              en ? 'AED, SAR, QAR, KWD, OMR, BHD ↔ INR · Editable live rate' : 'ദിർഹം, റിയാൽ, ദിനാർ ↔ ഇന്ത്യൻ രൂപ');
+              en ? 'Auto-updating live AED, SAR, QAR, KWD, OMR, BHD, USD ↔ INR' : 'ലൈവ് ദിർഹം, റിയാൽ, ദിനാർ, ഡോളർ ↔ ഇന്ത്യൻ രൂപ');
     setFooter('');
 
     body.innerHTML =
@@ -38142,10 +38232,11 @@ body.jl-st-open .back-to-top-pill{
         '</div>' +
       '</div>' +
       '<div class="jl-st-card">' +
-        '<div class="jl-st-sec">' + (en ? 'All Gulf Rates (Tap to select)' : 'എല്ലാ ഗൾഫ് നിരക്കുകളും') + '</div>' +
+        '<div class="jl-st-sec">' + (en ? 'All Gulf & World Rates (Live · Tap to select)' : 'എല്ലാ കറൻസി നിരക്കുകളും (ലൈവ്)') + '</div>' +
         '<div id="jlGulfGridOut" class="jl-st-g2"></div>' +
       '</div>';
     updateGulfOut();
+    fetchLiveCurrencyRates(false);
   }
   window.jlGulfPick = function(c){ st.gulfcurr.code = c; renderGulfCurrTool(document.getElementById('jlStBody')); };
   window.jlGulfSwap = function(){ st.gulfcurr.dir = st.gulfcurr.dir === 'toInr' ? 'toFor' : 'toInr'; renderGulfCurrTool(document.getElementById('jlStBody')); };
@@ -38159,7 +38250,8 @@ body.jl-st-open .back-to-top-pill{
     var n = Number(v);
     if (n > 0) {
       st.gulfcurr.rates[st.gulfcurr.code] = n;
-      try { localStorage.setItem('jl_gulf_rates_v1', JSON.stringify(st.gulfcurr.rates)); } catch (e) {}
+      st.gulfcurr.customEdited = true;
+      try { localStorage.setItem('jl_gulf_live_v2', JSON.stringify({ rates: st.gulfcurr.rates, updated: st.gulfcurr.liveUpdated, isLive: st.gulfcurr.isLive })); } catch (e) {}
     }
     updateGulfOut();
   };
@@ -38167,30 +38259,46 @@ body.jl-st-open .back-to-top-pill{
   /* =========================================================================
      33. KERALA PROPERTY STAMP DUTY & REGISTRATION CALCULATOR
      ========================================================================= */
+  var SD_DEFAULTS = {
+    sale:      { sp: 8,   rp: 2,   minS: 0,    maxS: 0,      maxR: 0 },
+    family:    { sp: 0.2, rp: 1,   minS: 1000, maxS: 0,      maxR: 25000 },
+    partition: { sp: 1.5, rp: 1,   minS: 1000, maxS: 100000, maxR: 25000 },
+    mortgage:  { sp: 0.5, rp: 0.5, minS: 0,    maxS: 0,      maxR: 25000 }
+  };
+
   function updateStampDutyOut(){
     var outBox = document.getElementById('jlSdOut');
     if (!outBox) return;
     var en = isEn();
     var d = st.stampduty;
+    var cfg = SD_DEFAULTS[d.deed] || SD_DEFAULTS.sale;
     var val = Math.max(0, Number(d.value) || 0);
     var misc = Math.max(0, Number(d.writerFee) || 0);
-    var stamp = 0, reg = 0, noteTxt = '';
+    var sp = Math.max(0, Number(d.stampPct));
+    var rp = Math.max(0, Number(d.regPct));
+    if (isNaN(sp)) sp = cfg.sp;
+    if (isNaN(rp)) rp = cfg.rp;
 
-    if (d.deed === 'sale') {
-      stamp = Math.round(val * 0.08);
-      reg = Math.round(val * 0.02);
+    var stamp = Math.round(val * (sp / 100));
+    var reg = Math.round(val * (rp / 100));
+    if (!d.customPct) {
+      if (cfg.minS && val > 0) stamp = Math.max(cfg.minS, stamp);
+      if (cfg.maxS) stamp = Math.min(cfg.maxS, stamp);
+      if (cfg.maxR) reg = Math.min(cfg.maxR, reg);
+    }
+
+    var noteTxt = '';
+    if (d.customPct) {
+      noteTxt = en
+        ? ('Custom Rate Applied: ' + sp + '% Stamp Duty + ' + rp + '% Registration Fee')
+        : ('നിങ്ങൾ മാറ്റിയ നിരക്ക്: ' + sp + '% സ്റ്റാമ്പ് ഡ്യൂട്ടി + ' + rp + '% രജിസ്ട്രേഷൻ ഫീസ്');
+    } else if (d.deed === 'sale') {
       noteTxt = en ? 'Kerala Sale Deed: 8% Stamp Duty + 2% Registration Fee' : 'കേരള തീറാധാരം: 8% സ്റ്റാമ്പ് ഡ്യൂട്ടി + 2% രജിസ്ട്രേഷൻ ഫീസ്';
     } else if (d.deed === 'family') {
-      stamp = Math.max(1000, Math.round(val * 0.002));
-      reg = Math.min(25000, Math.round(val * 0.01));
       noteTxt = en ? 'Family Settlement/Gift: 0.2% Stamp (Min ₹1,000) + 1% Reg (Max ₹25,000)' : 'കുടുംബ ഇഷ്ടദാനം/സെറ്റിൽമെന്റ്: 0.2% സ്റ്റാമ്പ് (കുറഞ്ഞത് ₹1,000) + 1% രജിസ്ട്രേഷൻ (പരമാവധി ₹25,000)';
     } else if (d.deed === 'partition') {
-      stamp = Math.min(100000, Math.max(1000, Math.round(val * 0.015)));
-      reg = Math.min(25000, Math.round(val * 0.01));
       noteTxt = en ? 'Family Partition: ₹15 per ₹1,000 (Capped) + 1% Reg (Max ₹25,000)' : 'കുടുംബ ഭാഗപത്രം: 1.5% സ്റ്റാമ്പ് (പരിധി ₹1 ലക്ഷം) + 1% രജിസ്ട്രേഷൻ';
     } else {
-      stamp = Math.round(val * 0.005);
-      reg = Math.min(25000, Math.round(val * 0.005));
       noteTxt = en ? 'Mortgage / Release Deed: ~0.5% Stamp + 0.5% Reg (Estimate)' : 'പണയം / ഒഴിമുറി: ഏകദേശം 0.5% സ്റ്റാമ്പ് + 0.5% രജിസ്ട്രേഷൻ';
     }
     var total = stamp + reg + misc;
@@ -38198,20 +38306,21 @@ body.jl-st-open .back-to-top-pill{
     outBox.innerHTML =
       '<div style="font-size:11.5px;font-weight:800;color:#92400E">' + esc(noteTxt) + '</div>' +
       '<div class="jl-st-g2">' +
-        '<div style="background:#FFF;padding:10px;border-radius:12px;border:1px solid #FDE68A"><div style="font-size:11px;font-weight:700;color:#64748B">' + (en ? 'Stamp Duty' : 'സ്റ്റാമ്പ് ഡ്യൂട്ടി') + '</div><div style="font-size:17px;font-weight:900;color:#0F172A">₹ ' + stamp.toLocaleString('en-IN') + '</div></div>' +
-        '<div style="background:#FFF;padding:10px;border-radius:12px;border:1px solid #FDE68A"><div style="font-size:11px;font-weight:700;color:#64748B">' + (en ? 'Registration Fee' : 'രജിസ്ട്രേഷൻ ഫീസ്') + '</div><div style="font-size:17px;font-weight:900;color:#0F172A">₹ ' + reg.toLocaleString('en-IN') + '</div></div>' +
+        '<div style="background:#FFF;padding:10px;border-radius:12px;border:1px solid #FDE68A"><div style="font-size:11px;font-weight:700;color:#64748B">' + (en ? ('Stamp Duty (' + sp + '%)') : ('സ്റ്റാമ്പ് ഡ്യൂട്ടി (' + sp + '%)')) + '</div><div style="font-size:17px;font-weight:900;color:#0F172A">₹ ' + stamp.toLocaleString('en-IN') + '</div></div>' +
+        '<div style="background:#FFF;padding:10px;border-radius:12px;border:1px solid #FDE68A"><div style="font-size:11px;font-weight:700;color:#64748B">' + (en ? ('Reg. Fee (' + rp + '%)') : ('രജിസ്ട്രേഷൻ (' + rp + '%)')) + '</div><div style="font-size:17px;font-weight:900;color:#0F172A">₹ ' + reg.toLocaleString('en-IN') + '</div></div>' +
       '</div>' +
       '<div style="padding:12px;border-radius:13px;background:#0F172A;color:#FFF;display:flex;justify-content:space-between;align-items:center">' +
         '<span style="font-size:13px;font-weight:800">' + (en ? 'Total Est. Expense' : 'ആകെ ഏകദേശ ചെലവ്') + '</span>' +
         '<strong style="font-size:20px;color:#FACC15">₹ ' + total.toLocaleString('en-IN') + '</strong>' +
-      '</div>';
+      '</div>' +
+      '<div style="font-size:10.5px;color:#78350F;font-weight:700">' + (en ? 'Tip: If Kerala Budget updates slab %, edit Stamp % / Reg % above anytime.' : 'ശ്രദ്ധിക്കുക: ബജറ്റിൽ നിരക്ക് മാറിയാൽ മുകളിൽ Stamp % / Reg % നേരിട്ട് എഡിറ്റ് ചെയ്യാം.') + '</div>';
   }
 
   function renderStampDutyTool(body){
     var en = isEn();
     var d = st.stampduty;
     setHeader(en ? 'Kerala Stamp Duty & Reg Calc' : 'കേരള ആധാരച്ചെലവ് കാൽക്കുലേറ്റർ',
-              en ? 'Sale Deed, Family Gift, Partition registration expense' : 'തീറാധാരം, ഇഷ്ടദാനം, ഭാഗപത്രം ചെലവ് കണക്കാക്കാം');
+              en ? 'Sale Deed, Family Gift, Partition · Editable % rates' : 'തീറാധാരം, ഇഷ്ടദാനം, ഭാഗപത്രം · നിരക്ക് എഡിറ്റ് ചെയ്യാം');
     setFooter('');
 
     var deeds = [
@@ -38223,7 +38332,10 @@ body.jl-st-open .back-to-top-pill{
 
     body.innerHTML =
       '<div class="jl-st-card">' +
-        '<div class="jl-st-sec">' + (en ? 'Deed Type (Kerala)' : 'ആധാരത്തിന്റെ തരം') + '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+          '<div class="jl-st-sec" style="margin:0">' + (en ? 'Deed Type (Kerala)' : 'ആധാരത്തിന്റെ തരം') + '</div>' +
+          '<button type="button" onclick="jlSdResetDefault()" style="border:1px solid #CBD5E1;background:#F8FAFC;color:#334155;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;cursor:pointer">' + (en ? '↻ Govt Default' : '↻ സർക്കാർ നിരക്ക്') + '</button>' +
+        '</div>' +
         '<div class="jl-st-chips" id="jlSdDeedChips">' + deeds.map(function(x){
           return '<button type="button" class="jl-st-chip' + (d.deed === x[0] ? ' active' : '') + '" data-deed="' + x[0] + '" onclick="jlSdDeed(\'' + x[0] + '\')">' + esc(x[1]) + '</button>';
         }).join('') + '</div>' +
@@ -38231,16 +38343,28 @@ body.jl-st-open .back-to-top-pill{
           '<div class="jl-st-fg"><label>' + (en ? 'Property Value (₹)' : 'വസ്തുവിന്റെ ആധാരവില (₹)') + '</label><input type="number" inputmode="numeric" value="' + esc(d.value) + '" oninput="jlSdFld(\'value\',this.value)"></div>' +
           '<div class="jl-st-fg"><label>' + (en ? 'Writer / Misc (₹)' : 'എഴുത്ത് & മറ്റ് ചെലവ് (₹)') + '</label><input type="number" inputmode="numeric" value="' + esc(d.writerFee) + '" oninput="jlSdFld(\'writerFee\',this.value)"></div>' +
         '</div>' +
+        '<div class="jl-st-g2">' +
+          '<div class="jl-st-fg"><label>' + (en ? 'Stamp Duty (%)' : 'സ്റ്റാമ്പ് ഡ്യൂട്ടി (%)') + '</label><input id="jlSdStampPctInp" type="number" inputmode="decimal" step="0.1" value="' + esc(d.stampPct) + '" oninput="jlSdPct(\'stampPct\',this.value)"></div>' +
+          '<div class="jl-st-fg"><label>' + (en ? 'Reg. Fee (%)' : 'രജിസ്ട്രേഷൻ ഫീസ് (%)') + '</label><input id="jlSdRegPctInp" type="number" inputmode="decimal" step="0.1" value="' + esc(d.regPct) + '" oninput="jlSdPct(\'regPct\',this.value)"></div>' +
+        '</div>' +
       '</div>' +
       '<div id="jlSdOut" class="jl-st-card" style="background:linear-gradient(135deg,#FEF3C7 0%,#FFFBEB 100%);border-color:#FCD34D"></div>';
     updateStampDutyOut();
   }
   window.jlSdDeed = function(t){
+    var cfg = SD_DEFAULTS[t] || SD_DEFAULTS.sale;
     st.stampduty.deed = t;
+    st.stampduty.stampPct = String(cfg.sp);
+    st.stampduty.regPct = String(cfg.rp);
+    st.stampduty.customPct = false;
     document.querySelectorAll('#jlSdDeedChips .jl-st-chip').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-deed') === t); });
+    var sEl = document.getElementById('jlSdStampPctInp'); if (sEl) sEl.value = st.stampduty.stampPct;
+    var rEl = document.getElementById('jlSdRegPctInp'); if (rEl) rEl.value = st.stampduty.regPct;
     updateStampDutyOut();
   };
   window.jlSdFld = function(k, v){ st.stampduty[k] = v; updateStampDutyOut(); };
+  window.jlSdPct = function(k, v){ st.stampduty[k] = v; st.stampduty.customPct = true; updateStampDutyOut(); };
+  window.jlSdResetDefault = function(){ window.jlSdDeed(st.stampduty.deed || 'sale'); };
 
   /* =========================================================================
      34. KERALA UNIVERSITY CGPA & MARKS PERCENTAGE CALCULATOR
@@ -40723,9 +40847,32 @@ body.jl-st-open .back-to-top-pill{
     gold: { k22: 11535, k24: 12584, k18: 9438, pavan: 92280, silver1g: 104, silver1kg: 104000, date: '01 Jan 2027', source: 'Snapshot', isLive: false },
     fuel: { districts: JSON.parse(JSON.stringify(DEFAULT_FUEL_DISTRICTS)), date: '01 Jan 2027', source: 'Snapshot', isLive: false },
     alerts: [],
-    lotteryUpdatedAt: '01 Jan 2027',
+    lotteryUpdatedAt: '02 Jan 2027',
     lotteryIsLive: false,
     draws: [
+      {
+        code: 'KR-782',
+        name: 'Karunya (KR-782)',
+        date: '02-01-2027',
+        first: 'KM 680959',
+        firstPlace: 'Kerala',
+        firstAmt: '₹1,00,00,000',
+        consolationAmt: '₹5,000',
+        second: 'KF 259867',
+        secondPlace: '',
+        secondAmt: '₹25,00,000',
+        third: 'KK 856735',
+        thirdPlace: '',
+        thirdAmt: '₹10,00,000',
+        p4: ['0150','0400','1271','3960','4254','4586','4658','4671','5510','5738','6578','7149','7189','7546','8103','8651','9538','9600','9949'],
+        p5: ['0668','3317','6583','6847','7241','8471'],
+        p6: ['0663','0805','1702','1933','2423','2550','2583','3090','3556','3964','4061','4419','4668','5333','5701','6081','6418','7584','7699','7786','8166','9448','9457','9685','9735'],
+        p7: ['0270','0289','0405','0427','0532','0671','0708','0717','0760','0970','1347','1616','1750','1839','1876','2001','2058','2469','2619','2624','2633','2712','2812','2862','2986','3056','3163','3309','3370','3385','3494','4163','4193','4196','4326','4416','4496','4892','4904','5134','5174','5207','5567','5594','6351','6508','6537','6630','6680','6714'],
+        p8: ['0105','0292','0321','0345','0361','0506','0569','0576','0715','0732','0869','0965','1559','1602','1725','1784','1795','1980','2069','2140','2484','2598','2643','2880','2995','3031','3083','3117','3233','3243','3325','3418','3441','3808','4040','4081','4137','4214','4386','4501','4625','4768','4917','4923','5124','5149','5156','5389','5443','5503'],
+        p9: ['0005','0135','0179','0229','0300','0336','0370','0482','0544','0613','0620','0652','0654','0793','0850','0886','0894','0920','0943','1060','1229','1287','1342','1385','1400','1534','1558','1615','1629','1685','1710','1755','1763','1873','1931','1958','2129','2217','2310','2342','2424','2498','2657','2690','2811','2997','3003','3065','3109','3266'],
+        p9Partial: true,
+        source: 'Verified (02 Jan 2027)'
+      },
       {
         code: 'SK-84',
         name: 'Suvarna Keralam (SK-84)',
@@ -40747,10 +40894,188 @@ body.jl-st-open .back-to-top-pill{
         p8: ['0156','0260','0301','0479','0520','0540','0553','0707','0779','0929','1089','1170','1209','1374','1437','1492','1505','1591','1626','1644','1839','1925','2076','2167','2492','2527','2852','2946','3461','3647','3868','3931','4058','4096','4165','4241','4258','4410','4651','4761','5126','5139','5413','5433','5468','5585','5811','5832','6008','6203'],
         p9: ['0069','0178','0236','0280','0285','0344','0421','0446','0462','0507','0649','0736','0738','0787','1009','1021','1045','1058','1102','1158','1169','1202','1204','1324','1336','1419','1450','1512','1527','1603','1616','1684','1776','1799','1946','2146','2186','2284','2475','2489','2563','2735','2981','3136','3289','3343','3433','3452','3514','3537'],
         p9Partial: true,
-        source: 'Snapshot (01 Jan 2027)'
+        source: 'Verified (01 Jan 2027)'
+      },
+      {
+        code: 'KN-656',
+        name: 'Karunya Plus (KN-656)',
+        date: '31-12-2026',
+        first: 'PW 305120',
+        firstPlace: 'Adimaly',
+        firstAmt: '₹1,00,00,000',
+        consolationAmt: '₹5,000',
+        second: 'PP 896895',
+        secondPlace: 'Wayanad',
+        secondAmt: '₹30,00,000',
+        third: 'PW 284105',
+        thirdPlace: 'Chittur',
+        thirdAmt: '₹5,00,000',
+        p4: ['1227','1775','1858','1959','2496','3047','3502','4043','4835','5514','5527','5727','5841','6034','7104','8245','8307','8766','9014'],
+        p5: ['0331','0734','1696','3193','3415','6340'],
+        p6: ['1207','1338','1808','1915','2801','3197','3603','3838','4343','4450','4477','4505','4537','4946','5519','5881','6530','6925','7500','8225','8334','9026','9044','9147','9593'],
+        p7: ['0381','0526','0631'],
+        p8: ['0036','0130','0155'],
+        p9: ['0161','0167','0330'],
+        p9Partial: true,
+        source: 'Verified (31 Dec 2026)'
+      },
+      {
+        code: 'DL-84',
+        name: 'Dhanalekshmi (DL-84)',
+        date: '30-12-2026',
+        first: 'DT 275799',
+        firstPlace: 'Chittur',
+        firstAmt: '₹1,00,00,000',
+        consolationAmt: '₹5,000',
+        second: 'DS 696038',
+        secondPlace: 'Pattambi',
+        secondAmt: '₹30,00,000',
+        third: 'DV 312847',
+        thirdPlace: 'Pattambi',
+        thirdAmt: '₹5,00,000',
+        p4: ['0674','1057','2489','3139','3305','3356','3687','3947','4156','5002','5147','5414','6533','7668','8064','8659','9049','9171','9563'],
+        p5: ['0652','2011','3349','5618','7428','9260'],
+        p6: ['0331','0382','0829','1096','1831','2102','2152','3140','3823','4527','4936','5205','5479','5534','6194','6505','6648','6878','7073','7118','7694','7933','8952','9641','9856'],
+        p7: [],
+        p8: [],
+        p9: [],
+        p9Partial: true,
+        source: 'Verified (30 Dec 2026)'
+      },
+      {
+        code: 'SS-552',
+        name: 'Sthree-Sakthi (SS-552)',
+        date: '29-12-2026',
+        first: 'SM 307296',
+        firstPlace: 'Guruvayoor',
+        firstAmt: '₹1,00,00,000',
+        consolationAmt: '₹5,000',
+        second: 'SK 659938',
+        secondPlace: 'Kanhangad',
+        secondAmt: '₹30,00,000',
+        third: 'SC 795453',
+        thirdPlace: 'Thrissur',
+        thirdAmt: '₹5,00,000',
+        p4: ['0169','0621','2031'],
+        p5: ['1074','2341','3665','5706','6445','7410'],
+        p6: ['0108','0133','0242'],
+        p7: ['0085','0235','0300'],
+        p8: ['0057','0135','0454'],
+        p9: ['0063','0157','0252'],
+        p9Partial: true,
+        source: 'Verified (29 Dec 2026)'
+      },
+      {
+        code: 'BT-86',
+        name: 'Bhagyathara (BT-86)',
+        date: '28-12-2026',
+        first: 'BY 399941',
+        firstPlace: 'Kerala',
+        firstAmt: '₹1,00,00,000',
+        consolationAmt: '₹5,000',
+        second: 'BW 639563',
+        secondPlace: 'Vaikom',
+        secondAmt: '₹30,00,000',
+        third: 'BW 436037',
+        thirdPlace: 'Punalur',
+        thirdAmt: '₹5,00,000',
+        p4: ['0427','0531','1208'],
+        p5: ['2442','4474','6211','7740','9325','9511'],
+        p6: ['0544','0557','1083'],
+        p7: ['0006','0238','0285'],
+        p8: ['0089','0483','0486'],
+        p9: ['0007','0098','0120'],
+        p9Partial: true,
+        source: 'Verified (28 Dec 2026)'
+      },
+      {
+        code: 'SM-87',
+        name: 'Samrudhi (SM-87)',
+        date: '27-12-2026',
+        first: 'MD 686107',
+        firstPlace: 'Attingal',
+        firstAmt: '₹1,00,00,000',
+        consolationAmt: '₹5,000',
+        second: 'MH 868641',
+        secondPlace: 'Muvattupuzha',
+        secondAmt: '₹25,00,000',
+        third: 'MK 767005',
+        thirdPlace: 'Payyannur',
+        thirdAmt: '₹5,00,000',
+        p4: ['0098','1232','1631','2232','2319','2410','3243','3444','4189','5011','5327','5448','5685','5822','7466','7792','8326','9921','9950'],
+        p5: ['0305','2820','4585','6726','7516','8531'],
+        p6: ['0107','0268','0541','0572','0903','1020','1271','1331','1479','1501','2027','2254','2594','2811','3687','4212','4213','4215','4356','4912','7365','8739','8864','9529','9739'],
+        p7: ['0037','0260','0618','0619','0859','0925','0949','0974','0978','1230','1313','1418','1493','1581','1635','1923','2247','2420','2604','2671','2703','2907','2976','3088','3251','3284','3394','3950','4034','4116','4256','4418','4754','4806','4902','4942','5037','5252','5416','5699','5790','5986','6009','6013','6087','6258','6332','6342','6386','6572','6721','6739','6800'],
+        p8: ['0216','0440','0480','0484','0576','0708','0888','1112','1190','1227','1522','1552','1899','1901','1913','2136','2474','2479','2559','2917','2979','3014','3036','3345','3363','3501','3545','3596','3701','3896','3911','4384','4425','4619','4687','4760','4787','4960','4985','4987','5218','5421','5438','5525','5742','5763','5834','6012','6062','6167','6310','6347','6356'],
+        p9: ['0084','0202','0240','0434','0481','0659','0660','0691','0694','0776','0818','1041','1064','1140','1370','1409','1422','1453','1542','1597','1613','1652','1784','1965','2061','2157','2185','2271','2406','2431','2489','2495','2565','2653','2674','2685','2868','2908','2914','3016','3062','3133','3222','3226','3329','3427','3516','3533','3541','3679'],
+        p9Partial: true,
+        source: 'Verified (27 Dec 2026)'
       }
     ]
   };
+
+  function drawDateToIso(str){
+    var s = String(str || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var m = s.match(/^(\d{2})[-\/.](\d{2})[-\/.](\d{4})$/);
+    return m ? (m[3] + '-' + m[2] + '-' + m[1]) : '';
+  }
+  function isoToDrawDate(iso){
+    var m = String(iso || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? (m[3] + '-' + m[2] + '-' + m[1]) : '';
+  }
+  function getIstTodayParts(){
+    var d = new Date(Date.now() + 19800000);
+    var y = d.getUTCFullYear();
+    var mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+    var da = String(d.getUTCDate()).padStart(2, '0');
+    return { iso: y + '-' + mo + '-' + da, dmy: da + '-' + mo + '-' + y, hour: d.getUTCHours(), min: d.getUTCMinutes() };
+  }
+  function shiftIsoDate(iso, delta){
+    var p = String(iso || '').split('-').map(Number);
+    if (p.length !== 3) return iso;
+    var dt = new Date(Date.UTC(p[0], p[1] - 1, p[2] + delta));
+    return dt.toISOString().slice(0, 10);
+  }
+  function getScheduleForIso(iso){
+    var p = String(iso || '').split('-').map(Number);
+    if (p.length !== 3) return WEEKLY_SCHEDULE[0];
+    var dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    var dow = dt.getUTCDay(); // 0=Sun..6=Sat
+    var idx = (dow === 0) ? 6 : (dow - 1);
+    return WEEKLY_SCHEDULE[idx] || WEEKLY_SCHEDULE[0];
+  }
+  function drawScore(dr){
+    if (!dr) return 0;
+    var s = dr.first && dr.first !== 'Updating...' ? 10 : 0;
+    ['p4','p5','p6','p7','p8','p9'].forEach(function(k){ if (Array.isArray(dr[k])) s += dr[k].length; });
+    if (String(dr.source || '').indexOf('Live') !== -1) s += 5;
+    return s;
+  }
+  function mergeDrawsByDate(baseArr, incomingArr){
+    var map = {};
+    function put(dr){
+      if (!dr || !dr.date) return;
+      var iso = drawDateToIso(dr.isoDate || dr.date);
+      if (!iso) return;
+      var norm = Object.assign({}, dr, { isoDate: iso, date: isoToDrawDate(iso) });
+      if (!map[iso] || drawScore(norm) >= drawScore(map[iso])) {
+        map[iso] = norm;
+      }
+    }
+    (baseArr || []).forEach(put);
+    (incomingArr || []).forEach(put);
+    return Object.keys(map).sort().reverse().slice(0, 120).map(function(k){ return map[k]; });
+  }
+  function persistLotteryArchive(){
+    try {
+      localStorage.setItem('jl_v85_lot_archive', JSON.stringify({
+        draws: liveState.draws.slice(0, 120),
+        updatedAt: liveState.lotteryUpdatedAt,
+        isLive: liveState.lotteryIsLive
+      }));
+    } catch (e) {}
+  }
 
   /* Load cached live data from localStorage */
   try {
@@ -40765,10 +41090,10 @@ body.jl-st-open .back-to-top-pill{
       };
     }
     if (cachedLive && Array.isArray(cachedLive.alerts)) liveState.alerts = cachedLive.alerts;
-    var cachedLot = JSON.parse(localStorage.getItem('jl_v83_lot_cache') || 'null');
+    var cachedLot = JSON.parse(localStorage.getItem('jl_v85_lot_archive') || localStorage.getItem('jl_v83_lot_cache') || 'null');
     if (cachedLot && Array.isArray(cachedLot.draws) && cachedLot.draws.length) {
-      liveState.draws = cachedLot.draws;
-      liveState.lotteryUpdatedAt = cachedLot.updatedAt || '';
+      liveState.draws = mergeDrawsByDate(liveState.draws, cachedLot.draws);
+      liveState.lotteryUpdatedAt = cachedLot.updatedAt || liveState.lotteryUpdatedAt;
       liveState.lotteryIsLive = Boolean(cachedLot.isLive);
     }
   } catch (e) {}
@@ -40815,7 +41140,9 @@ body.jl-st-open .back-to-top-pill{
 
   function fetchWorkerLiveAuto(force){
     var last = Number(localStorage.getItem('jl_v83_worker_ts') || 0);
-    if (!force && (Date.now() - last) < 300000) return;
+    var _ist = getIstTodayParts();
+    var _missingTodayLot = (_ist.hour > 15 || (_ist.hour === 15 && _ist.min >= 5)) && !liveState.draws.some(function(dr){ return drawDateToIso(dr.isoDate || dr.date) === _ist.iso; });
+    if (!force && !_missingTodayLot && (Date.now() - last) < 300000) return;
     try { localStorage.setItem('jl_v83_worker_ts', String(Date.now())); } catch (e) {}
     var qs = force ? '?force=1' : '';
 
@@ -40852,14 +41179,24 @@ body.jl-st-open .back-to-top-pill{
       })
       .catch(function(){});
 
-    fetch(WORKER_BASE + '/api/lottery-latest' + qs)
+    var istNow = getIstTodayParts();
+    var hasTodayDraw = liveState.draws.some(function(dr){ return drawDateToIso(dr.isoDate || dr.date) === istNow.iso; });
+    var lotForce = force || (!hasTodayDraw && (istNow.hour > 15 || (istNow.hour === 15 && istNow.min >= 5)));
+    var lotQs = lotForce ? '?force=1' : '';
+
+    fetch(WORKER_BASE + '/api/lottery-latest' + lotQs)
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){
         if (!d || !d.ok || !Array.isArray(d.draws) || !d.draws.length) return;
-        liveState.draws = d.draws;
-        liveState.lotteryUpdatedAt = d.updatedAt || '';
+        var prevIso = (liveState.draws[selectedDrawIdx] && drawDateToIso(liveState.draws[selectedDrawIdx].date)) || '';
+        liveState.draws = mergeDrawsByDate(liveState.draws, d.draws);
+        liveState.lotteryUpdatedAt = d.updatedAt || istNow.dmy;
         liveState.lotteryIsLive = true;
-        try { localStorage.setItem('jl_v83_lot_cache', JSON.stringify({ draws: d.draws, updatedAt: liveState.lotteryUpdatedAt, isLive: true })); } catch (e) {}
+        if (prevIso) {
+          var ni = liveState.draws.findIndex(function(x){ return drawDateToIso(x.date) === prevIso; });
+          if (ni >= 0) selectedDrawIdx = ni;
+        }
+        persistLotteryArchive();
         renderLiveBoxes();
         var lm = document.getElementById('jlLotteryModal');
         if (lm && lm.classList.contains('show')) {
@@ -40924,7 +41261,7 @@ body.jl-st-open .back-to-top-pill{
 
     var lotVal = d0 && d0.first ? d0.first : (en ? 'Check Now' : 'ഫലം നോക്കൂ');
     var lotSub = d0
-      ? (esc(d0.code || d0.name) + ' · ' + (en ? 'Check Result' : 'ഫലം നോക്കൂ'))
+      ? (esc(d0.code || d0.name) + ' · ' + esc(String(d0.date || '').slice(0, 5)) + ' · ' + (en ? 'By Date' : 'തീയതി നോക്കൂ'))
       : (en ? 'Check ticket number' : 'നമ്പർ നൽകി ചെക്ക് ചെയ്യൂ');
 
     var refSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
@@ -41283,9 +41620,13 @@ body.jl-st-open .back-to-top-pill{
     }
   }
 
+  var lotDateLoading = false;
+  var lotDateStatus = null; // { type: 'info'|'warn', text: '', iso: '', officialUrl: '' }
+
   window.jlOpenLotteryModal = function(){
     var m = document.getElementById('jlLotteryModal');
     if (!m) return;
+    lotDateStatus = null;
     fetchWorkerLiveAuto(false);
     renderLotteryModal();
     m.classList.add('show');
@@ -41309,7 +41650,128 @@ body.jl-st-open .back-to-top-pill{
   };
   window.jlLotPickDraw = function(idx){
     selectedDrawIdx = Number(idx) || 0;
+    lotDateStatus = null;
     renderLotteryModal();
+  };
+
+  window.jlLotRefreshLive = function(){
+    var en = isEn();
+    var curDraw = liveState.draws[selectedDrawIdx] || liveState.draws[0];
+    var curIso = curDraw ? drawDateToIso(curDraw.isoDate || curDraw.date) : getIstTodayParts().iso;
+    lotDateLoading = true;
+    lotDateStatus = { type: 'info', text: en ? 'Fetching latest live results...' : 'പുതിയ ലൈവ് ഫലം അപ്‌ഡേറ്റ് ചെയ്യുന്നു...', iso: curIso };
+    renderLotteryModal();
+
+    var ist = getIstTodayParts();
+    var req1 = fetch(WORKER_BASE + '/api/lottery-latest?force=1').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    var req2 = fetch(WORKER_BASE + '/api/lottery-by-date?date=' + encodeURIComponent(ist.iso) + '&force=1').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+
+    Promise.all([req1, req2]).then(function(res){
+      lotDateLoading = false;
+      var updated = false;
+      if (res[0] && res[0].ok && Array.isArray(res[0].draws) && res[0].draws.length) {
+        liveState.draws = mergeDrawsByDate(liveState.draws, res[0].draws);
+        liveState.lotteryUpdatedAt = res[0].updatedAt || ist.dmy;
+        liveState.lotteryIsLive = true;
+        updated = true;
+      }
+      if (res[1] && res[1].ok && res[1].draw) {
+        liveState.draws = mergeDrawsByDate(liveState.draws, [res[1].draw]);
+        liveState.lotteryUpdatedAt = ist.dmy;
+        liveState.lotteryIsLive = true;
+        updated = true;
+      }
+      if (updated) {
+        selectedDrawIdx = 0;
+        persistLotteryArchive();
+        renderLiveBoxes();
+        lotDateStatus = null;
+        notify(en ? 'Lottery results updated!' : 'ലോട്ടറി ഫലം അപ്‌ഡേറ്റ് ചെയ്തു ✓');
+      } else {
+        lotDateStatus = {
+          type: 'info',
+          text: en ? ('Showing latest verified result (' + (liveState.draws[0] ? liveState.draws[0].date : '') + '). New draw updates daily at 3:05 PM.') : ('ലഭ്യമായ ഏറ്റവും പുതിയ ഫലം (' + (liveState.draws[0] ? liveState.draws[0].date : '') + ') കാണിക്കുന്നു. ദിവസവും 3:05 PM-ന് പുതിയ ഫലം വരും.'),
+          iso: curIso
+        };
+      }
+      renderLotteryModal();
+    });
+  };
+
+  window.jlLotLoadByDate = function(isoStr, forceNet){
+    var iso = String(isoStr || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    var en = isEn();
+    var ist = getIstTodayParts();
+    if (iso > ist.iso) {
+      var schF = getScheduleForIso(iso);
+      lotDateStatus = {
+        type: 'warn',
+        iso: iso,
+        text: en
+          ? (isoToDrawDate(iso) + ' is a future date. Scheduled draw: ' + schF.name + ' (' + schF.code + ') at 3:00 PM.')
+          : (isoToDrawDate(iso) + ' വരാനിരിക്കുന്ന തീയതിയാണ്. അന്നത്തെ ലോട്ടറി: ' + schF.name + ' (' + schF.code + ') · 3:00 PM.')
+      };
+      renderLotteryModal();
+      return;
+    }
+
+    var existIdx = liveState.draws.findIndex(function(dr){ return drawDateToIso(dr.isoDate || dr.date) === iso; });
+    if (existIdx >= 0 && !forceNet) {
+      selectedDrawIdx = existIdx;
+      lotDateStatus = null;
+      renderLotteryModal();
+      return;
+    }
+
+    lotDateLoading = true;
+    lotDateStatus = {
+      type: 'info',
+      iso: iso,
+      text: en ? ('Loading result for ' + isoToDrawDate(iso) + '...') : (isoToDrawDate(iso) + ' ലോട്ടറി ഫലം ലോഡ് ചെയ്യുന്നു...')
+    };
+    renderLotteryModal();
+
+    fetch(WORKER_BASE + '/api/lottery-by-date?date=' + encodeURIComponent(iso) + (forceNet ? '&force=1' : ''))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        lotDateLoading = false;
+        if (d && d.ok && d.draw && d.draw.first) {
+          liveState.draws = mergeDrawsByDate(liveState.draws, [d.draw]);
+          selectedDrawIdx = liveState.draws.findIndex(function(x){ return drawDateToIso(x.isoDate || x.date) === iso; });
+          if (selectedDrawIdx < 0) selectedDrawIdx = 0;
+          liveState.lotteryIsLive = true;
+          persistLotteryArchive();
+          renderLiveBoxes();
+          lotDateStatus = null;
+          notify(en ? ('Loaded ' + d.draw.name + ' (' + d.draw.date + ')') : (d.draw.name + ' (' + d.draw.date + ') ലോഡ് ചെയ്തു ✓'));
+        } else {
+          var sch = getScheduleForIso(iso);
+          var isBefore3 = (iso === ist.iso && ist.hour < 15);
+          lotDateStatus = {
+            type: 'warn',
+            iso: iso,
+            officialUrl: (d && d.officialUrl) || 'https://www.lotteryagent.kerala.gov.in/result/public/',
+            text: isBefore3
+              ? (en ? ("Today's " + sch.name + ' (' + sch.code + ') draw starts at 3:00 PM IST. Check back at 3:05 PM.') : ('ഇന്നത്തെ ' + sch.name + ' (' + sch.code + ') നറുക്കെടുപ്പ് 3:00 PM-നാണ്. 3:05 PM-ന് ശേഷം Refresh ചെയ്യൂ.'))
+              : (en ? ('Result for ' + isoToDrawDate(iso) + ' (' + sch.name + ') is not in quick archive yet (or holiday). You can check the official Kerala Govt result list below.') : (isoToDrawDate(iso) + ' (' + sch.name + ') ഫലം ഇപ്പോൾ ഓൺലൈൻ ആർക്കൈവിൽ ലഭ്യമല്ല (അവധി ദിവസമാകാം). താഴെയുള്ള ഔദ്യോഗിക സർക്കാർ പോർട്ടലിൽ നോക്കാം.'))
+          };
+        }
+        renderLotteryModal();
+      })
+      .catch(function(){
+        lotDateLoading = false;
+        var sch = getScheduleForIso(iso);
+        lotDateStatus = {
+          type: 'warn',
+          iso: iso,
+          officialUrl: 'https://www.lotteryagent.kerala.gov.in/result/public/',
+          text: en
+            ? ('Could not fetch ' + isoToDrawDate(iso) + ' (' + sch.name + '). Please check internet or open official Kerala Govt portal below.')
+            : (isoToDrawDate(iso) + ' (' + sch.name + ') ഫലം ലഭിച്ചില്ല. താഴെയുള്ള ഔദ്യോഗിക സർക്കാർ പോർട്ടലിൽ നേരിട്ട് പരിശോധിക്കാം.')
+        };
+        renderLotteryModal();
+      });
   };
 
   function renderLotteryModal(){
@@ -41319,40 +41781,84 @@ body.jl-st-open .back-to-top-pill{
     var lt = document.getElementById('jlLotTitle');
     var ls = document.getElementById('jlLotSub');
     if (lt) lt.textContent = en ? 'Kerala Lottery Result Checker' : 'കേരള ലോട്ടറി ഫലം ചെക്കർ';
-    if (ls) ls.textContent = en ? 'Enter ticket number or last 4 digits to check prize' : 'ടിക്കറ്റ് നമ്പർ അല്ലെങ്കിൽ അവസാന 4 അക്കം നൽകി ഫലം നോക്കൂ';
+    if (ls) ls.textContent = en ? 'Check any date result & verify your ticket number' : 'ഏത് തീയതിയിലെയും ഫലവും ടിക്കറ്റ് നമ്പറും നോക്കൂ';
+
     var draw = liveState.draws[selectedDrawIdx] || liveState.draws[0];
+    var ist = getIstTodayParts();
+    var yestIso = shiftIsoDate(ist.iso, -1);
+    var activeIso = (lotDateStatus && lotDateStatus.iso) || drawDateToIso(draw.isoDate || draw.date) || ist.iso;
+
     var opts = liveState.draws.map(function(dr, i){
       return '<option value="' + i + '"' + (i === selectedDrawIdx ? ' selected' : '') + '>' + esc(dr.name + ' · ' + dr.date) + '</option>';
     }).join('');
 
+    var recentChips = liveState.draws.slice(0, 10).map(function(dr, i){
+      var isAct = i === selectedDrawIdx && !lotDateStatus;
+      var shortDt = String(dr.date || '').slice(0, 5);
+      return '<button type="button" class="jl-lot-dchip' + (isAct ? ' active' : '') + '" onclick="jlLotPickDraw(' + i + ')"><span>' + esc(shortDt) + '</span><strong>' + esc(dr.code || '') + '</strong></button>';
+    }).join('');
+
+    var statusHtml = '';
+    if (lotDateStatus && lotDateStatus.text) {
+      statusHtml =
+        '<div class="jl-lot-status ' + esc(lotDateStatus.type) + '">' +
+          '<div>' + esc(lotDateStatus.text) + '</div>' +
+          (lotDateStatus.officialUrl ? '<a class="jl-lot-off-link" href="' + esc(lotDateStatus.officialUrl) + '" target="_blank" rel="noopener">🏛️ ' + (en ? 'Open Official Kerala Lottery Portal →' : 'ഔദ്യോഗിക കേരള ലോട്ടറി പോർട്ടൽ തുറക്കൂ →') + '</a>' : '') +
+        '</div>';
+    }
+
+    var refSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+
     body.innerHTML =
       '<div class="jl-v84-card">' +
-        '<label style="font-size:11.5px;font-weight:800;color:#475569">' + (en ? 'Select Draw' : 'ലോട്ടറി തിരഞ്ഞെടുക്കുക') + '</label>' +
-        '<select class="jl-lot-inp" style="font-size:14px !important;letter-spacing:0" onchange="jlLotPickDraw(this.value)">' + opts + '</select>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+          '<label for="jlLotDateInput" style="font-size:12px;font-weight:900;color:#0F172A">📅 ' + (en ? 'Check by Date (Any Day)' : 'തീയതി അനുസരിച്ച് ഫലം നോക്കൂ') + '</label>' +
+          '<button type="button" class="jl-lot-ref-btn' + (lotDateLoading ? ' spinning' : '') + '" onclick="jlLotRefreshLive()">' + refSvg + '<span>' + (en ? 'Refresh Live' : 'ലൈവ് അപ്‌ഡേറ്റ്') + '</span></button>' +
+        '</div>' +
+        '<div class="jl-lot-date-row">' +
+          '<input id="jlLotDateInput" type="date" class="jl-lot-date-inp" value="' + esc(activeIso) + '" max="' + esc(ist.iso) + '" min="2024-01-01" onchange="jlLotLoadByDate(this.value, false)">' +
+          '<button type="button" class="jl-v84-btn drk" style="padding:0 13px;min-height:42px;font-size:12px" onclick="jlLotLoadByDate(document.getElementById(\'jlLotDateInput\').value, true)">' + (en ? 'Load' : 'നോക്കൂ') + '</button>' +
+        '</div>' +
+        '<div class="jl-lot-qrow">' +
+          '<button type="button" class="jl-lot-qbtn' + (activeIso === ist.iso ? ' active' : '') + '" onclick="jlLotLoadByDate(\'' + esc(ist.iso) + '\', false)">' + (en ? 'Today' : 'ഇന്ന്') + ' (' + esc(ist.dmy.slice(0,5)) + ')</button>' +
+          '<button type="button" class="jl-lot-qbtn' + (activeIso === yestIso ? ' active' : '') + '" onclick="jlLotLoadByDate(\'' + esc(yestIso) + '\', false)">' + (en ? 'Yesterday' : 'ഇന്നലെ') + ' (' + esc(isoToDrawDate(yestIso).slice(0,5)) + ')</button>' +
+        '</div>' +
+        '<div class="jl-lot-dchips">' + recentChips + '</div>' +
+        statusHtml +
+      '</div>' +
+
+      '<div class="jl-v84-card">' +
+        '<label style="font-size:11.5px;font-weight:800;color:#475569">' + (en ? 'Select Draw (' + liveState.draws.length + ' saved dates)' : 'ലോട്ടറി തിരഞ്ഞെടുക്കുക (' + liveState.draws.length + ' ദിവസങ്ങൾ)') + '</label>' +
+        '<select class="jl-lot-inp" style="font-size:13.5px !important;letter-spacing:0" onchange="jlLotPickDraw(this.value)">' + opts + '</select>' +
         '<div class="jl-lot-inp-wrap">' +
-          '<input id="jlLotTicketInp" class="jl-lot-inp" type="text" placeholder="RU 863872 or 0422" autocomplete="off" oninput="var c=document.getElementById(\'jlLotInpClr\');if(c)c.classList.toggle(\'show\',Boolean(this.value.trim()));" onkeydown="if(event.key===\'Enter\'){event.preventDefault();jlLotCheckNow();}">' +
+          '<input id="jlLotTicketInp" class="jl-lot-inp" type="text" placeholder="' + esc((draw.first || 'KM 680959') + ' or 0150') + '" autocomplete="off" oninput="var c=document.getElementById(\'jlLotInpClr\');if(c)c.classList.toggle(\'show\',Boolean(this.value.trim()));" onkeydown="if(event.key===\'Enter\'){event.preventDefault();jlLotCheckNow();}">' +
           '<button type="button" id="jlLotInpClr" class="jl-lot-inp-clr" aria-label="Clear" onclick="jlLotClearInput()">✕</button>' +
         '</div>' +
-        '<div style="font-size:11px;color:#64748B;font-weight:700">' + (en ? 'Enter full ticket (RU 863872), last 4 digits (0422), or comma-separated multiple tickets.' : 'പൂർണ്ണ നമ്പർ (RU 863872), അവസാന 4 അക്കം (0422), അല്ലെങ്കിൽ ഒന്നിലധികം ടിക്കറ്റുകൾ കോമ ഇട്ട് നൽകാം.') + '</div>' +
+        '<div style="font-size:11px;color:#64748B;font-weight:700">' + (en ? 'Enter full ticket (' + esc(draw.first || 'KM 680959') + '), last 4 digits, or comma-separated multiple tickets.' : 'പൂർണ്ണ നമ്പർ (' + esc(draw.first || 'KM 680959') + '), അവസാന 4 അക്കം, അല്ലെങ്കിൽ ഒന്നിലധികം ടിക്കറ്റുകൾ കോമ ഇട്ട് നൽകാം.') + '</div>' +
         '<button type="button" class="jl-v84-btn pri" style="width:100%" onclick="jlLotCheckNow()">🔍 ' + (en ? 'Check Prize' : 'സമ്മാനം നോക്കൂ') + '</button>' +
       '</div>' +
       '<div id="jlLotResultBox"></div>' +
       '<div class="jl-v84-card">' +
-        '<strong style="font-size:13px;color:#0F172A">📋 ' + esc(draw.name) + ' (' + esc(draw.date) + ')</strong>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">' +
+          '<strong style="font-size:13px;color:#0F172A">📋 ' + esc(draw.name) + ' (' + esc(draw.date) + ')</strong>' +
+          '<span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ECFDF5;color:#15803D;border:1px solid #BBF7D0">' + esc(draw.source || 'Verified') + '</span>' +
+        '</div>' +
         '<div class="jl-v84-kpi" style="background:#FEF9C3;border-color:#FACC15"><span>1st Prize · ' + esc(draw.firstAmt || '₹1 Cr') + '</span><strong style="font-size:19px">' + esc(draw.first) + (draw.firstPlace ? ' (' + esc(draw.firstPlace) + ')' : '') + '</strong></div>' +
         '<div class="jl-v84-g2">' +
-          '<div class="jl-v84-kpi"><span>2nd · ' + esc(draw.secondAmt || '₹30 L') + '</span><strong>' + esc(draw.second) + '</strong></div>' +
-          '<div class="jl-v84-kpi"><span>3rd · ' + esc(draw.thirdAmt || '₹5 L') + '</span><strong>' + esc(draw.third) + '</strong></div>' +
+          '<div class="jl-v84-kpi"><span>2nd · ' + esc(draw.secondAmt || '₹30 L') + '</span><strong>' + esc(draw.second) + (draw.secondPlace ? ' (' + esc(draw.secondPlace) + ')' : '') + '</strong></div>' +
+          '<div class="jl-v84-kpi"><span>3rd · ' + esc(draw.thirdAmt || '₹5 L') + '</span><strong>' + esc(draw.third) + (draw.thirdPlace ? ' (' + esc(draw.thirdPlace) + ')' : '') + '</strong></div>' +
         '</div>' +
         '<button type="button" class="jl-v84-btn grn" onclick="jlShareLiveWa(\'lottery\')">💬 ' + (en ? 'Share Result on WhatsApp' : 'ലോട്ടറി ഫലം വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ') + '</button>' +
         '<details><summary style="font-size:12.5px;font-weight:900;color:#1D4ED8;cursor:pointer;padding:4px 0">' + (en ? 'View 4th – 9th Prize Numbers' : '4 മുതൽ 9 വരെയുള്ള സമ്മാന നമ്പറുകൾ കാണുക') + '</summary>' +
           '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
             [['p4','4th ₹5,000'],['p5','5th ₹2,000'],['p6','6th ₹1,000'],['p7','7th ₹500'],['p8','8th ₹200'],['p9','9th ₹100' + (draw.p9Partial ? ' (Partial)' : '')]].map(function(tr){
               var arr = Array.isArray(draw[tr[0]]) ? draw[tr[0]] : [];
-              return '<div><div style="font-size:11px;font-weight:900;color:#475569;margin-bottom:3px">' + tr[1] + '</div><div class="jl-lot-nums-grid">' +
+              if (!arr.length) return '';
+              return '<div><div style="font-size:11px;font-weight:900;color:#475569;margin-bottom:3px">' + tr[1] + ' (' + arr.length + ')</div><div class="jl-lot-nums-grid">' +
                 arr.map(function(n){ return '<span class="jl-lot-num-chip">' + esc(n) + '</span>'; }).join('') +
               '</div></div>';
             }).join('') +
+            '<a class="jl-lot-off-link" href="https://www.lotteryagent.kerala.gov.in/result/public/" target="_blank" rel="noopener">📄 ' + (en ? 'Official Full Result PDF (Kerala Govt)' : 'പൂർണ്ണ ഔദ്യോഗിക PDF (കേരള സർക്കാർ)') + '</a>' +
           '</div>' +
         '</details>' +
       '</div>' +
@@ -41615,5 +42121,519 @@ html.jl-app-v20 .header {
   }
 }
 </style>
+
+<style id="jl-v43-lottery-datewise-css">
+.jl-lot-ref-btn{
+  border:1px solid #FECDD3;background:#FFF1F2;color:#C81E2B;
+  border-radius:999px;padding:5px 11px;font-size:11.2px;font-weight:800;
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+}
+.jl-lot-ref-btn:active{transform:scale(0.95)}
+.jl-lot-ref-btn.spinning svg{animation:jlSpin360 .75s linear infinite}
+.jl-lot-date-row{
+  display:flex;align-items:stretch;gap:7px;width:100%;
+}
+.jl-lot-date-inp{
+  flex:1;min-width:0;min-height:42px;padding:7px 11px !important;
+  border:1.5px solid #CBD5E1;border-radius:12px;background:#F8FAFC;
+  color:#0F172A;font-size:14px !important;font-weight:800;
+}
+.jl-lot-date-inp:focus{outline:none;border-color:#E61C64;background:#FFFFFF;box-shadow:0 0 0 3px rgba(230,28,100,0.12)}
+.jl-lot-qrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.jl-lot-qbtn{
+  border:1.5px solid #E2E8F0;background:#F8FAFC;color:#334155;
+  border-radius:11px;padding:7px 8px;font-size:11.5px;font-weight:800;
+  text-align:center;cursor:pointer;
+}
+.jl-lot-qbtn.active{
+  background:linear-gradient(135deg,#E61C64 0%,#B80D4D 100%);
+  border-color:transparent;color:#FFFFFF;
+}
+.jl-lot-dchips{
+  display:flex;gap:6px;overflow-x:auto;padding:2px 1px 3px;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.jl-lot-dchips::-webkit-scrollbar{display:none}
+.jl-lot-dchip{
+  flex:0 0 auto;border:1px solid #E2E8F0;background:#FFFFFF;color:#334155;
+  border-radius:11px;padding:5px 9px;display:flex;flex-direction:column;align-items:center;
+  gap:1px;cursor:pointer;min-width:58px;
+}
+.jl-lot-dchip span{font-size:10px;font-weight:700;color:#64748B;line-height:1.1}
+.jl-lot-dchip strong{font-size:11.2px;font-weight:900;color:#0F172A;line-height:1.2}
+.jl-lot-dchip.active{
+  background:#FFF1F2;border-color:#E61C64;
+}
+.jl-lot-dchip.active span,.jl-lot-dchip.active strong{color:#C81E2B}
+.jl-lot-status{
+  padding:9px 11px;border-radius:12px;font-size:11.5px;font-weight:700;line-height:1.45;
+  display:flex;flex-direction:column;gap:7px;
+}
+.jl-lot-status.info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF}
+.jl-lot-status.warn{background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412}
+.jl-lot-off-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 11px;border-radius:10px;background:#0F172A;color:#FFFFFF !important;
+  font-size:11.8px;font-weight:800;text-decoration:none;text-align:center;
+}
+</style>
+
+<style id="jl-v45-olx-photo-and-toast-css">
+/* 1. Sleek Text-Only Toast Pill (No (i) icon or logo, crisp centered typography) */
+.toast {
+  padding: 10px 18px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.94) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.015em !important;
+  text-align: center !important;
+  justify-content: center !important;
+}
+.toast.toast-success {
+  background: linear-gradient(135deg, #0F172A 0%, #14532D 100%) !important;
+  border-color: rgba(74, 222, 128, 0.35) !important;
+}
+.toast.toast-error {
+  background: linear-gradient(135deg, #1E1B24 0%, #7F1D1D 100%) !important;
+  border-color: rgba(248, 113, 113, 0.38) !important;
+}
+.toast .toast-ico {
+  display: none !important;
+}
+.toast .toast-msg {
+  text-align: center !important;
+}
+
+/* 2. OLX-Style Direct Photo Picker Screen (Replaces dashed upload box on ALL 5 Ad Modules) */
+#jlWizStepPhoto .photo-dropzone,
+#jlJobStepPhoto .photo-dropzone,
+#jlWizStepPhoto .jl-pm-tips,
+#jlJobStepPhoto .jl-pm-tips {
+  display: none !important;
+}
+.jl-olx-picker-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jl-olx-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.jl-olx-tile {
+  position: relative;
+  border: 0;
+  border-radius: 16px;
+  padding: 20px 10px 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #FFFFFF;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+  box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.26);
+}
+.jl-olx-tile:active {
+  transform: scale(0.96);
+  filter: brightness(0.96);
+}
+.jl-olx-tile.cam {
+  background: linear-gradient(145deg, #0B5ED7 0%, #003E8A 100%);
+}
+.jl-olx-tile.gal {
+  background: linear-gradient(145deg, #0284C7 0%, #035388 100%);
+}
+.jl-olx-tile-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  display: grid;
+  place-items: center;
+}
+.jl-olx-tile-lbl {
+  font-family: "Plus Jakarta Sans", "Anek Malayalam", sans-serif;
+  font-size: 12.2px;
+  font-weight: 900;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+.jl-olx-tile-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.88;
+  line-height: 1.2;
+}
+.jl-olx-photo-hint {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: 11px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+
+/* 3. Built-in Live Camera Shutter Modal (Fallback for Web/Browsers when clicking Take a Picture) */
+#jlLiveCamModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: #020617;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#jlLiveCamModal.show {
+  display: flex;
+}
+.jl-lcam-top {
+  padding: calc(12px + var(--jl-safe-top, 0px)) 14px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(2,6,23,0.85) 0%, transparent 100%);
+  z-index: 3;
+}
+.jl-lcam-title {
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+}
+.jl-lcam-btn-sm {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.14);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.jl-lcam-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+.jl-lcam-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jl-lcam-bot {
+  padding: 16px 18px calc(20px + var(--jl-safe-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: linear-gradient(0deg, rgba(2,6,23,0.92) 0%, rgba(2,6,23,0.55) 100%);
+  z-index: 3;
+}
+.jl-lcam-shutter {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 4px solid #FFFFFF;
+  background: rgba(255,255,255,0.22);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.jl-lcam-shutter::after {
+  content: "";
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.jl-lcam-shutter:active {
+  transform: scale(0.92);
+}
+</style>
+
+<div id="jlLiveCamModal" role="dialog" aria-modal="true" aria-label="Live Camera">
+  <div class="jl-lcam-top">
+    <span class="jl-lcam-title" id="jlLcamTitle">Take Live Photo</span>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="jl-lcam-btn-sm" id="jlLcamFlipBtn" onclick="window.jlFlipLiveCam()">Flip</button>
+      <button type="button" class="jl-lcam-btn-sm" onclick="window.jlCloseLiveCam()">✕</button>
+    </div>
+  </div>
+  <div class="jl-lcam-stage">
+    <video id="jlLcamVideo" autoplay playsinline muted></video>
+  </div>
+  <div class="jl-lcam-bot">
+    <button type="button" class="jl-lcam-btn-sm" onclick="window.jlFallbackSysCam()">System Cam</button>
+    <button type="button" class="jl-lcam-shutter" aria-label="Capture Photo" onclick="window.jlSnapLiveCam()"></button>
+    <button type="button" class="jl-lcam-btn-sm" onclick="window.jlCloseLiveCam()">Cancel</button>
+  </div>
+</div>
+
+<script id="jl-v45-olx-gallery-camera-js">
+(function(){
+  'use strict';
+
+  function isEn(){ return typeof getJoliLang === 'function' && getJoliLang() === 'en'; }
+  function notify(m){ if (typeof window.toast === 'function') window.toast(m); }
+
+  var camSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  var galSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+
+  /* Ensure dedicated live camera hidden inputs exist for both Module & Jobs */
+  function ensureOlxPhotoUi(kind){
+    var slotId = kind === 'jobs' ? 'jlJobPhotoSlot' : 'jlModPhotoSlot';
+    var wrapId = kind === 'jobs' ? 'jlOlxPickerJobs' : 'jlOlxPickerMod';
+    var camInpId = kind === 'jobs' ? 'jlJobLiveCamInp' : 'jlModLiveCamInp';
+    var slot = document.getElementById(slotId);
+    if (!slot) return;
+
+    var en = isEn();
+    var existing = document.getElementById(wrapId);
+    if (!existing) {
+      var wrap = document.createElement('div');
+      wrap.className = 'jl-olx-picker-wrap';
+      wrap.id = wrapId;
+      wrap.innerHTML =
+        '<div class="jl-olx-tiles">' +
+          '<button type="button" class="jl-olx-tile cam" onclick="window.jlOlxTakePhoto(\'' + kind + '\')">' +
+            '<span class="jl-olx-tile-ico">' + camSvg + '</span>' +
+            '<span class="jl-olx-tile-lbl" id="' + wrapId + '_camLbl"></span>' +
+            '<span class="jl-olx-tile-sub" id="' + wrapId + '_camSub"></span>' +
+          '</button>' +
+          '<button type="button" class="jl-olx-tile gal" onclick="window.jlOlxOpenGallery(\'' + kind + '\')">' +
+            '<span class="jl-olx-tile-ico">' + galSvg + '</span>' +
+            '<span class="jl-olx-tile-lbl" id="' + wrapId + '_galLbl"></span>' +
+            '<span class="jl-olx-tile-sub" id="' + wrapId + '_galSub"></span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="jl-olx-photo-hint" id="' + wrapId + '_hint"></div>' +
+        '<input type="file" id="' + camInpId + '" accept="image/*" capture="environment" style="display:none" onchange="window.jlOlxHandleCamFile(\'' + kind + '\', event)">';
+      slot.insertBefore(wrap, slot.firstChild);
+    }
+
+    var setT = function(id, txt){ var el = document.getElementById(id); if (el) el.textContent = txt; };
+    setT(wrapId + '_camLbl', en ? 'TAKE A PICTURE' : 'ക്യാമറ (LIVE)');
+    setT(wrapId + '_camSub', en ? 'Open live camera' : 'ലൈവ് ഫോട്ടോ എടുക്കാം');
+    setT(wrapId + '_galLbl', en ? 'GALLERY / FOLDERS' : 'ഗാലറി / ഫോൾഡറുകൾ');
+    setT(wrapId + '_galSub', en ? 'Pick up to 5 photos' : '5 ഫോട്ടോ വരെ തിരഞ്ഞെടുക്കാം');
+    setT(wrapId + '_hint', en ? 'Auto jolilink.com watermark applied · At least 1 photo required' : 'jolilink.com വാട്ടർമാർക്ക് ഓട്ടോമാറ്റിക് · കുറഞ്ഞത് 1 ഫോട്ടോ നിർബന്ധം');
+  }
+
+  window.jlOlxHandleCamFile = function(kind, ev){
+    if (kind === 'jobs' && typeof window.previewPhoto === 'function') {
+      window.previewPhoto(ev);
+    } else if (kind !== 'jobs' && typeof window.jlPreviewModPhoto === 'function') {
+      window.jlPreviewModPhoto(ev);
+    }
+  };
+
+  window.jlOlxOpenGallery = function(kind){
+    var inp = document.getElementById(kind === 'jobs' ? 'formPhoto' : 'jlModPhoto');
+    if (inp) {
+      try { inp.click(); } catch (e) {}
+    }
+  };
+
+  /* Live Camera State */
+  var liveCamStream = null;
+  var liveCamFacing = 'environment';
+  var liveCamKind = 'module';
+
+  function stopLiveCamStream(){
+    if (liveCamStream) {
+      try { liveCamStream.getTracks().forEach(function(t){ t.stop(); }); } catch (e) {}
+      liveCamStream = null;
+    }
+    var vid = document.getElementById('jlLcamVideo');
+    if (vid) vid.srcObject = null;
+  }
+
+  window.jlCloseLiveCam = function(){
+    stopLiveCamStream();
+    var m = document.getElementById('jlLiveCamModal');
+    if (m) m.classList.remove('show');
+  };
+
+  window.jlFallbackSysCam = function(){
+    var k = liveCamKind;
+    window.jlCloseLiveCam();
+    var camInp = document.getElementById(k === 'jobs' ? 'jlJobLiveCamInp' : 'jlModLiveCamInp');
+    if (camInp) {
+      try { camInp.click(); } catch (e) {}
+    }
+  };
+
+  function startGetUserMediaCam(){
+    var m = document.getElementById('jlLiveCamModal');
+    var vid = document.getElementById('jlLcamVideo');
+    var ttl = document.getElementById('jlLcamTitle');
+    if (!m || !vid) { window.jlFallbackSysCam(); return; }
+    if (ttl) ttl.textContent = isEn() ? 'Take Live Photo' : 'ലൈവ് ഫോട്ടോ എടുക്കുക';
+    stopLiveCamStream();
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: liveCamFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
+    }).then(function(stream){
+      liveCamStream = stream;
+      vid.srcObject = stream;
+      m.classList.add('show');
+    }).catch(function(){
+      window.jlFallbackSysCam();
+    });
+  }
+
+  window.jlFlipLiveCam = function(){
+    liveCamFacing = (liveCamFacing === 'environment') ? 'user' : 'environment';
+    startGetUserMediaCam();
+  };
+
+  window.jlSnapLiveCam = function(){
+    var vid = document.getElementById('jlLcamVideo');
+    if (!vid || !vid.videoWidth) return;
+    try {
+      var c = document.createElement('canvas');
+      c.width = vid.videoWidth;
+      c.height = vid.videoHeight;
+      c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+      c.toBlob(function(blob){
+        window.jlCloseLiveCam();
+        if (!blob) return;
+        var file = new File([blob], 'jolilink_live_' + Date.now() + '.jpg', { type: 'image/jpeg' });
+        var fakeEv = { target: { files: [file], value: '' } };
+        window.jlOlxHandleCamFile(liveCamKind, fakeEv);
+        notify(isEn() ? 'Live photo captured' : 'ലൈവ് ഫോട്ടോ ചേർത്തു');
+      }, 'image/jpeg', 0.9);
+    } catch (e) {
+      window.jlCloseLiveCam();
+    }
+  };
+
+  window.jlOlxTakePhoto = function(kind){
+    liveCamKind = kind;
+    var camInp = document.getElementById(kind === 'jobs' ? 'jlJobLiveCamInp' : 'jlModLiveCamInp');
+    var hasNativeCam = Boolean(window.JoliAndroid && typeof window.JoliAndroid.hasCameraSupport === 'function' && window.JoliAndroid.hasCameraSupport());
+    if (hasNativeCam && camInp) {
+      /* Android App v3.1 opens native full-resolution camera directly via capture=environment */
+      try { camInp.click(); return; } catch (e) {}
+    }
+    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (isMobile && !window.JoliAndroid && camInp) {
+      /* Mobile Chrome / Samsung Internet / Safari opens native camera directly */
+      try { camInp.click(); return; } catch (e) {}
+    }
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+      startGetUserMediaCam();
+    } else if (camInp) {
+      try { camInp.click(); } catch (e) {}
+    }
+  };
+
+  function hasAnyPhoto(kind){
+    if (kind === 'jobs') return Boolean(typeof window.jlGetEncodedJobPhotos === 'function' && window.jlGetEncodedJobPhotos());
+    return Boolean(typeof window.jlGetEncodedModPhotos === 'function' && window.jlGetEncodedModPhotos());
+  }
+
+  /* Auto-open Gallery cleanly on user click when entering Step 2 (Photo) with 0 photos — just like OLX! */
+  var autoOpenedMod = false;
+  var autoOpenedJob = false;
+
+  function triggerGalleryDirect(kind){
+    var inp = document.getElementById(kind === 'jobs' ? 'formPhoto' : 'jlModPhoto');
+    if (!inp) return;
+    try { inp.click(); } catch (e) {}
+  }
+
+  function wrapOlxHooks(){
+    var origModOpen = window.jlOpenModulePostModal;
+    if (typeof origModOpen === 'function' && !window.__jlV45ModOpenWrapped) {
+      window.__jlV45ModOpenWrapped = true;
+      window.jlOpenModulePostModal = function(){
+        autoOpenedMod = false;
+        var r = origModOpen.apply(this, arguments);
+        ensureOlxPhotoUi('module');
+        return r;
+      };
+    }
+
+    var origModGo = window.jlGoModStep;
+    if (typeof origModGo === 'function' && !window.__jlV45ModGoWrapped) {
+      window.__jlV45ModGoWrapped = true;
+      window.jlGoModStep = function(targetStep){
+        ensureOlxPhotoUi('module');
+        var prevStep = Number((document.getElementById('jlModModal') || {}).getAttribute('data-step') || 1);
+        var goingToPhoto = (Number(targetStep) === 2 && !hasAnyPhoto('module'));
+        var tryingNextWithoutPhoto = (Number(targetStep) >= 3 && prevStep === 2 && !hasAnyPhoto('module'));
+        var r = origModGo.apply(this, arguments);
+        ensureOlxPhotoUi('module');
+        if (goingToPhoto && !autoOpenedMod) {
+          autoOpenedMod = true;
+          triggerGalleryDirect('module');
+        } else if (tryingNextWithoutPhoto) {
+          triggerGalleryDirect('module');
+        }
+        return r;
+      };
+    }
+
+    var origJobOpen = window.openFormModal;
+    if (typeof origJobOpen === 'function' && !window.__jlV45JobOpenWrapped) {
+      window.__jlV45JobOpenWrapped = true;
+      window.openFormModal = function(){
+        autoOpenedJob = false;
+        var r = origJobOpen.apply(this, arguments);
+        ensureOlxPhotoUi('jobs');
+        return r;
+      };
+    }
+
+    var origJobGo = window.jlGoJobStep;
+    if (typeof origJobGo === 'function' && !window.__jlV45JobGoWrapped) {
+      window.__jlV45JobGoWrapped = true;
+      window.jlGoJobStep = function(targetStep){
+        ensureOlxPhotoUi('jobs');
+        var prevStep = Number((document.getElementById('formModal') || {}).getAttribute('data-step') || 1);
+        var goingToPhoto = (Number(targetStep) === 2 && !hasAnyPhoto('jobs'));
+        var tryingNextWithoutPhoto = (Number(targetStep) >= 3 && prevStep === 2 && !hasAnyPhoto('jobs'));
+        var r = origJobGo.apply(this, arguments);
+        ensureOlxPhotoUi('jobs');
+        if (goingToPhoto && !autoOpenedJob) {
+          autoOpenedJob = true;
+          triggerGalleryDirect('jobs');
+        } else if (tryingNextWithoutPhoto) {
+          triggerGalleryDirect('jobs');
+        }
+        return r;
+      };
+    }
+
+    /* Hardware back closes live camera modal cleanly */
+    var origBack45 = window.jlHandleBackPress;
+    window.jlHandleBackPress = function(){
+      var cm = document.getElementById('jlLiveCamModal');
+      if (cm && cm.classList.contains('show')) { window.jlCloseLiveCam(); return true; }
+      return typeof origBack45 === 'function' ? origBack45.apply(this, arguments) : false;
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(wrapOlxHooks, 60); });
+  else setTimeout(wrapOlxHooks, 60);
+})();
+</script>
 </body>
 </html>
