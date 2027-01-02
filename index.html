@@ -2015,7 +2015,7 @@ html.jl-booting #homeView{
       </div>
       <div class="footer-bottom">
         <div class="footer-copy">
-          <span>© <span id="footerYear">2026</span> JoliLink.com. All rights reserved.</span>
+          <span>© <span id="footerYear">2027</span> JoliLink.com. All rights reserved.</span>
         </div>
         <div class="footer-meta">
           <span class="footer-kerala">Kerala · Jobs, Property, Services, Vehicles &amp; Electronics</span>
@@ -10549,14 +10549,17 @@ setInterval(() => {
       reports: ADMIN_STATE.reports
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `jolilink-admin-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const fname = `jolilink-admin-backup-${new Date().toISOString().slice(0, 10)}.json`;
     recordLocalAdminLog('export_json', 'all', `Exported ${payload.usersCount} users & ${payload.adsCount} ads`);
-    toast('📥 Full JSON backup downloaded.');
+    if (typeof window.jlSmartDownload === 'function') {
+      window.jlSmartDownload({ blob, filename: fname, mime: 'application/json', successMsg: '📥 Full JSON backup downloaded.' });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fname; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('📥 Full JSON backup downloaded.');
+    }
   };
 
   window.jlSaveSeoSettings = async function() {
@@ -21920,7 +21923,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 (function() {
   try {
     var ua = navigator.userAgent || '';
-    if (ua.indexOf('JoliLinkApp/2.0') !== -1) {
+    if (/JoliLinkApp\/([2-9]|\d{2,})\./i.test(ua)) {
       document.documentElement.classList.add('jl-app-v20');
     }
   } catch (e) {}
@@ -22053,7 +22056,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
       var ua = navigator.userAgent || '';
       var isNativeApp = Boolean(window.JoliAndroid) || ua.indexOf('JoliLinkApp') !== -1;
-      var isV20 = ua.indexOf('JoliLinkApp/2.0') !== -1;
+      var isV20 = /JoliLinkApp\/([2-9]|\d{2,})\./i.test(ua);
 
       if (insetPx > 0) {
         document.documentElement.style.setProperty('--jl-safe-top', insetPx + 'px');
@@ -22803,8 +22806,8 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
 
   /* Auto-clear stale Service Worker caches once when upgrading to v44 */
   try {
-    if (localStorage.getItem('jolilink_build_ver') !== 'v71') {
-      localStorage.setItem('jolilink_build_ver', 'v71');
+    if (localStorage.getItem('jolilink_build_ver') !== 'v40_final') {
+      localStorage.setItem('jolilink_build_ver', 'v40_final');
       try { localStorage.removeItem('jolilink_site_pages_v1'); } catch (e) {}
       if ('caches' in window && caches.keys) {
         caches.keys().then(function(keys) {
@@ -25723,20 +25726,29 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
 
       var dataUrl = canvas.toDataURL("image/png");
       var sharedNative = false;
-      try {
-        var blob = await new Promise(function (resolve) { canvas.toBlob ? canvas.toBlob(resolve, "image/png", 0.95) : resolve(null); });
-        if (blob && typeof File === "function") {
-          var file = new File([blob], "jolilink-poster.png", { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: titleTxt, text: shareText, files: [file] });
-            sharedNative = true;
+      if (window.JoliAndroid && typeof window.JoliAndroid.shareBase64File === "function") {
+        try {
+          window.JoliAndroid.shareBase64File(dataUrl, "image/png", "JoliLink_Poster.png", shareText);
+          sharedNative = true;
+        } catch (natErr) {}
+      }
+      if (!sharedNative) {
+        try {
+          var blob = await new Promise(function (resolve) { canvas.toBlob ? canvas.toBlob(resolve, "image/png", 0.95) : resolve(null); });
+          if (blob && typeof File === "function") {
+            var file = new File([blob], "jolilink-poster.png", { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: titleTxt, text: shareText, files: [file] });
+              sharedNative = true;
+            }
           }
+        } catch (shErr) {
+          if (shErr && shErr.name === "AbortError") return;
         }
-      } catch (shErr) {
-        if (shErr && shErr.name === "AbortError") return;
       }
 
       if (!sharedNative) {
+        window.__jlLastAdPoster = { dataUrl: dataUrl, text: shareText };
         var pm = document.getElementById("jlPosterPreviewModal");
         if (!pm) {
           pm = document.createElement("div");
@@ -25754,9 +25766,9 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
               '<button type="button" class="close-btn" onclick="window.JLPro.closePoster()">✕</button>' +
             '</div>' +
             '<img class="jl-poster-modal-img" src="' + dataUrl + '" alt="JoliLink Poster">' +
-            '<div style="font-size:11.5px;font-weight:700;color:#64748B">' + (en ? "Tap Download or long-press the image to save & share on WhatsApp Status" : "താഴെ Download അമർത്തുക അല്ലെങ്കിൽ ഫോട്ടോയിൽ അമർത്തിപ്പിടിച്ച് Save ചെയ്ത് WhatsApp-ൽ ഷെയർ ചെയ്യുക") + '</div>' +
+            '<div style="font-size:11.5px;font-weight:700;color:#64748B">' + (en ? "Tap Download to save HD Poster & share on WhatsApp Status" : "താഴെ Download അമർത്തി HD പോസ്റ്റർ സേവ് ചെയ്ത് WhatsApp-ൽ ഷെയർ ചെയ്യുക") + '</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-              '<a class="btn btn-seeker btn-sm" href="' + dataUrl + '" download="JoliLink_Poster.png">⬇️ Download</a>' +
+              '<button type="button" class="btn btn-seeker btn-sm" onclick="if(window.__jlLastAdPoster&&window.jlSmartDownload){window.jlSmartDownload({dataUrl:window.__jlLastAdPoster.dataUrl,filename:'JoliLink_Poster.png',mime:'image/png',previewDataUrl:window.__jlLastAdPoster.dataUrl,successMsg:'Poster downloaded ✓'});}">⬇️ Download</button>' +
               '<a class="btn btn-employer btn-sm" href="' + esc(waLink) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' +
             '</div>' +
           '</div>';
@@ -26244,12 +26256,17 @@ html,body{-webkit-text-size-adjust:100% !important;text-size-adjust:100% !import
           lines.push(cols.map(function (c) { return '"' + String(rows[i][c] == null ? "" : rows[i][c]).replace(/"/g, '""') + '"'; }).join(","));
         }
         var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url; a.download = "jolilink_" + table + "_" + new Date().toISOString().slice(0, 10) + ".csv";
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-        showNotice("✅ CSV ഡൗൺലോഡ് ആയി!", "success");
+        var fname = "jolilink_" + table + "_" + new Date().toISOString().slice(0, 10) + ".csv";
+        if (typeof window.jlSmartDownload === "function") {
+          window.jlSmartDownload({ blob: blob, filename: fname, mime: "text/csv", successMsg: "✅ CSV ഡൗൺലോഡ് ആയി!" });
+        } else {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = fname;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+          showNotice("✅ CSV ഡൗൺലോഡ് ആയി!", "success");
+        }
       })
       .catch(function () { showNotice("ഡൗൺലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല!", "error"); });
   }
@@ -28342,7 +28359,7 @@ html.jl-cv-open,body.jl-cv-open{overflow:hidden !important;overscroll-behavior:n
 
 <!-- Static Hidden Camera & Gallery File Inputs -->
 <input id="jlCvPhotoGalleryInp" type="file" accept="image/*" onchange="jlCvHandlePhoto(event)" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
-<input id="jlCvPhotoCameraInp" type="file" accept="image/*" capture="user" onchange="jlCvHandlePhoto(event)" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
+<input id="jlCvPhotoCameraInp" type="file" accept="image/*" onchange="jlCvHandlePhoto(event)" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0">
 
 <!-- Luxury Studio 3-Step CV Maker Modal -->
 <div id="jlCvMakerModal" role="dialog" aria-modal="true" aria-labelledby="jlCvHeadTitle" onclick="if(event.target===this)jlCloseCvMaker()">
@@ -28656,6 +28673,408 @@ html.jl-cv-open,body.jl-cv-open{overflow:hidden !important;overscroll-behavior:n
 
 <!-- Print-Only A4 Mirror -->
 <div id="jlCvPrintStage" aria-hidden="true"></div>
+
+
+<style id="jl-v39-universal-dl-css">
+.jl-st-btn.pri{
+  background:linear-gradient(135deg,#E61C64 0%,#B80D4D 100%);color:#FFFFFF;
+  box-shadow:0 6px 16px -4px rgba(216,18,91,0.38);
+}
+.jl-st-btn.grn{
+  background:linear-gradient(135deg,#22C55E 0%,#15803D 100%);color:#FFFFFF;
+  box-shadow:0 6px 16px -4px rgba(22,163,74,0.35);
+}
+.jl-st-btn.gst{
+  background:#FFFFFF;color:#0F172A;border:1.5px solid #CBD5E1;flex:0 1 auto;
+}
+body.jl-in-app-wv:not(.jl-has-native-cam) #cvCamBtnLbl,
+body.jl-in-app-wv:not(.jl-has-native-cam) .jl-cv-sheet-opt[for="jlCvPhotoCameraInp"]{
+  display:none !important;
+}
+#jlDlReadySheet{
+  display:none;position:fixed;inset:0;z-index:215;
+  background:rgba(15,23,42,0.72);
+  align-items:flex-end;justify-content:center;padding:12px;
+}
+#jlDlReadySheet.show{display:flex}
+.jl-dl-sheet-card{
+  width:min(460px,100%);max-height:90dvh;
+  background:#FFFFFF;border-radius:22px;overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:0 24px 60px rgba(0,0,0,0.35);
+  border:1px solid #E2E8F0;
+}
+.jl-dl-sheet-head{
+  padding:13px 15px;border-bottom:1px solid #E2E8F0;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.jl-dl-sheet-head strong{font-size:15px;font-weight:900;color:#0F172A}
+.jl-dl-sheet-close{
+  width:34px;height:34px;border-radius:50%;border:1px solid #CBD5E1;
+  background:#F8FAFC;color:#0F172A;font-size:15px;font-weight:900;
+  display:grid;place-items:center;cursor:pointer;
+}
+.jl-dl-sheet-body{
+  padding:14px 15px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;
+  text-align:center;
+}
+.jl-dl-sheet-prev{
+  width:100%;max-height:44dvh;object-fit:contain;border-radius:14px;
+  background:#F1F5F9;border:1px solid #E2E8F0;display:block;margin:0 auto;
+}
+.jl-dl-sheet-fname{
+  font-size:12.5px;font-weight:800;color:#334155;
+  background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;
+  padding:7px 10px;word-break:break-all;
+}
+.jl-dl-sheet-tip{font-size:12px;font-weight:700;color:#475569;line-height:1.45}
+.jl-dl-sheet-foot{
+  padding:11px 15px calc(13px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid #E2E8F0;display:flex;flex-direction:column;gap:8px;
+}
+.jl-dl-btn{
+  width:100%;min-height:46px;border-radius:13px;border:0;padding:10px 14px;
+  font-size:14px;font-weight:900;text-decoration:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.jl-dl-btn.pri{background:linear-gradient(135deg,#E61C64 0%,#B80D4D 100%);color:#FFFFFF}
+.jl-dl-btn.grn{background:linear-gradient(135deg,#22C55E 0%,#15803D 100%);color:#FFFFFF}
+.jl-dl-btn.drk{background:#0F172A;color:#FFFFFF}
+</style>
+<script id="jl-v39-universal-dl-js">
+(function(){
+  'use strict';
+
+  function isEnLang(){
+    return typeof window.getJoliLang === 'function' && window.getJoliLang() === 'en';
+  }
+  function notifyDl(msg){
+    if (typeof window.toast === 'function') window.toast(msg);
+  }
+  function escDl(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+
+  window.jlIsAndroidAppWebView = function(){
+    try {
+      var ua = navigator.userAgent || '';
+      return Boolean(
+        window.JoliAndroid ||
+        ua.indexOf('JoliLinkApp') !== -1 ||
+        /;\s*wv\)/i.test(ua) ||
+        location.protocol === 'content:' ||
+        location.protocol === 'file:'
+      );
+    } catch (e) { return false; }
+  };
+
+  function syncNativeCapClasses(){
+    if (!document.body) return;
+    if (window.jlIsAndroidAppWebView()) {
+      document.body.classList.add('jl-in-app-wv');
+      var hasCam = Boolean(window.JoliAndroid && typeof window.JoliAndroid.hasCameraSupport === 'function' && window.JoliAndroid.hasCameraSupport());
+      document.body.classList.toggle('jl-has-native-cam', hasCam);
+      var camInp = document.getElementById('jlCvPhotoCameraInp');
+      if (camInp) {
+        if (hasCam) camInp.setAttribute('capture', 'user');
+        else camInp.removeAttribute('capture');
+      }
+    }
+  }
+  syncNativeCapClasses();
+  document.addEventListener('DOMContentLoaded', syncNativeCapClasses);
+
+  /* Reliable External Link Opener (WhatsApp / Chrome / HTTPS Downloads inside Android WebView) */
+  window.jlOpenExternalUrl = function(url){
+    if (!url) return false;
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      return true;
+    } catch (e) {
+      try {
+        var w = window.open(url, '_blank', 'noopener');
+        if (!w) location.href = url;
+        return true;
+      } catch (e2) {
+        try { location.href = url; return true; } catch (e3) { return false; }
+      }
+    }
+  };
+
+  function toChromeIntentUrl(httpsUrl){
+    var noProto = String(httpsUrl || '').replace(/^https?:\/\//i, '');
+    return 'intent://' + noProto + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(httpsUrl) + ';end';
+  }
+
+  window.jlCloseDownloadSheet = function(){
+    var el = document.getElementById('jlDlReadySheet');
+    if (el) el.classList.remove('show');
+  };
+
+  window.jlOpenDownloadSheet = function(opts){
+    opts = opts || {};
+    var el = document.getElementById('jlDlReadySheet');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'jlDlReadySheet';
+      el.onclick = function(ev){ if (ev.target === el) window.jlCloseDownloadSheet(); };
+      document.body.appendChild(el);
+    }
+    var en = isEnLang();
+    var fname = opts.filename || 'JoliLink_File';
+    var dlUrl = opts.httpsUrl || '';
+    var prev = opts.previewDataUrl || '';
+    var waUrl = opts.waUrl || '';
+    var chromeFallback = toChromeIntentUrl(dlUrl || location.href);
+
+    el.innerHTML =
+      '<div class="jl-dl-sheet-card">' +
+        '<div class="jl-dl-sheet-head">' +
+          '<strong>' + (dlUrl ? (en ? '✅ File Ready to Save' : '✅ ഫയൽ ഡൗൺലോഡിന് തയ്യാറായി') : (en ? '📄 Preview & Save' : '📄 പ്രിവ്യൂ & സേവ്')) + '</strong>' +
+          '<button type="button" class="jl-dl-sheet-close" onclick="jlCloseDownloadSheet()">✕</button>' +
+        '</div>' +
+        '<div class="jl-dl-sheet-body">' +
+          (prev ? '<img class="jl-dl-sheet-prev" src="' + prev + '" alt="Preview">' : '') +
+          '<div class="jl-dl-sheet-fname">📄 ' + escDl(fname) + '</div>' +
+          '<div class="jl-dl-sheet-tip">' + (dlUrl
+            ? (en ? 'Tap "Download Now" below to save directly to your phone Downloads folder via Chrome.'
+                  : 'ഫോണിലേക്ക് നേരിട്ട് സേവ് ചെയ്യാൻ താഴെ കാണുന്ന "Download Now" ബട്ടൺ അമർത്തുക.')
+            : (en ? 'Long-press the image above to save, or open JoliLink in Chrome for 1-tap PDF/PNG download.'
+                  : 'മുകളിലെ ഫോട്ടോയിൽ അമർത്തിപ്പിടിച്ച് സേവ് ചെയ്യാം, അല്ലെങ്കിൽ Chrome-ൽ തുറന്ന് 1-ടാപ്പിൽ PDF/PNG ഡൗൺലോഡ് ചെയ്യാം.')) +
+          '</div>' +
+        '</div>' +
+        '<div class="jl-dl-sheet-foot">' +
+          (dlUrl
+            ? ('<a class="jl-dl-btn pri" href="' + escDl(dlUrl) + '" target="_blank" rel="noopener">⬇ ' + (en ? 'Download Now' : 'ഇപ്പോൾ ഡൗൺലോഡ് ചെയ്യൂ') + '</a>' +
+               '<a class="jl-dl-btn drk" href="' + escDl(chromeFallback) + '">🌐 ' + (en ? 'Open Download in Chrome' : 'Chrome-ൽ ഡൗൺലോഡ് ചെയ്യൂ') + '</a>')
+            : ('<a class="jl-dl-btn pri" href="' + escDl(chromeFallback) + '">🌐 ' + (en ? 'Open in Chrome to Download' : 'ഡൗൺലോഡ് ചെയ്യാൻ Chrome-ൽ തുറക്കൂ') + '</a>')) +
+          (waUrl ? ('<a class="jl-dl-btn grn" href="' + escDl(waUrl) + '" target="_blank" rel="noopener">💬 ' + (en ? 'Share on WhatsApp' : 'വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ') + '</a>') : '') +
+        '</div>' +
+      '</div>';
+    el.classList.add('show');
+  };
+
+  function blobToBase64(blob){
+    return new Promise(function(resolve, reject){
+      var rd = new FileReader();
+      rd.onload = function(){
+        var res = String(rd.result || '');
+        var idx = res.indexOf(',');
+        resolve(idx !== -1 ? res.slice(idx + 1) : res);
+      };
+      rd.onerror = reject;
+      rd.readAsDataURL(blob);
+    });
+  }
+
+  function dataUrlToParts(dataUrl){
+    var s = String(dataUrl || '');
+    var m = s.match(/^data:([^;]+);base64,([\s\S]+)$/);
+    if (!m) return null;
+    return { mime: m[1], b64: m[2] };
+  }
+
+  function getWorkerBaseUrl(){
+    if (typeof CLOUDFLARE_CONFIG !== 'undefined' && CLOUDFLARE_CONFIG && CLOUDFLARE_CONFIG.apiUrl) {
+      return String(CLOUDFLARE_CONFIG.apiUrl).replace(/\/+$/, '');
+    }
+    return 'https://patient-river-e7b9.antorajms64.workers.dev';
+  }
+
+  function browserDirectDownload(blob, dataUrl, filename){
+    try {
+      if (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename; a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){
+          if (a.parentNode) a.parentNode.removeChild(a);
+          try { URL.revokeObjectURL(url); } catch (e) {}
+        }, 20000);
+        return true;
+      }
+      if (dataUrl) {
+        var a2 = document.createElement('a');
+        a2.href = dataUrl; a2.download = filename; a2.rel = 'noopener';
+        document.body.appendChild(a2);
+        a2.click();
+        setTimeout(function(){ if (a2.parentNode) a2.parentNode.removeChild(a2); }, 5000);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* Universal Smart Download — Works in Chrome/Safari AND Play Console Android App! */
+  window.jlSmartDownload = function(opts){
+    opts = opts || {};
+    var blob = opts.blob || null;
+    var dataUrl = opts.dataUrl || '';
+    var filename = opts.filename || 'JoliLink_Document.png';
+    var mime = opts.mime || (blob && blob.type) || (dataUrlToParts(dataUrl) || {}).mime || 'application/octet-stream';
+    var previewDataUrl = opts.previewDataUrl || (mime.indexOf('image/') === 0 ? dataUrl : '');
+    var successMsg = opts.successMsg || '';
+    var en = isEnLang();
+
+    /* Normal Web Browser: instant offline 1-tap Blob download */
+    if (!window.jlIsAndroidAppWebView()) {
+      if (browserDirectDownload(blob, dataUrl, filename)) {
+        if (successMsg) notifyDl(successMsg);
+      } else {
+        window.jlOpenDownloadSheet({ filename: filename, previewDataUrl: previewDataUrl });
+      }
+      return;
+    }
+
+    /* Inside Android App (WebView): prepare base64 for Native Bridge or HTTPS Worker Relay */
+    var pB64 = blob
+      ? blobToBase64(blob)
+      : Promise.resolve((dataUrlToParts(dataUrl) || {}).b64 || '');
+
+    notifyDl(en ? 'Preparing download...' : 'ഫയൽ തയ്യാറാക്കുന്നു...');
+
+    pB64.then(function(b64){
+      if (!b64) {
+        window.jlOpenDownloadSheet({ filename: filename, previewDataUrl: previewDataUrl });
+        return;
+      }
+      /* Option A: Native v3.1+ Android APK MediaStore Save (100% offline -> Downloads/JoliLink) */
+      if (window.JoliAndroid && typeof window.JoliAndroid.saveBase64File === 'function') {
+        try {
+          window.JoliAndroid.saveBase64File(b64, mime, filename);
+          return;
+        } catch (e) {}
+      }
+      /* Option B: Cloudflare Worker HTTPS Download Relay (works on CURRENT Play Console APK!) */
+      var workerBase = getWorkerBaseUrl();
+      fetch(workerBase + '/api/dl-temp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ b64: b64, mime: mime, filename: filename })
+      })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(res){
+        if (res && res.ok && res.url) {
+          /* Launch real HTTPS download (Chrome / Android DownloadManager) + show ready sheet */
+          window.jlOpenDownloadSheet({
+            filename: filename,
+            httpsUrl: res.url,
+            previewDataUrl: previewDataUrl,
+            waUrl: opts.waUrl || ''
+          });
+          setTimeout(function(){ window.jlOpenExternalUrl(res.url); }, 120);
+        } else {
+          /* Worker relay not yet enabled -> honest Preview & Save sheet (NEVER fake "downloaded" toast!) */
+          window.jlOpenDownloadSheet({
+            filename: filename,
+            previewDataUrl: previewDataUrl,
+            waUrl: opts.waUrl || ''
+          });
+        }
+      })
+      .catch(function(){
+        window.jlOpenDownloadSheet({
+          filename: filename,
+          previewDataUrl: previewDataUrl,
+          waUrl: opts.waUrl || ''
+        });
+      });
+    }).catch(function(){
+      window.jlOpenDownloadSheet({ filename: filename, previewDataUrl: previewDataUrl });
+    });
+  };
+
+  /* Callback invoked by MainActivity.kt after native MediaStore save finishes */
+  window.onJoliNativeFileSaved = function(ok, savedName, errMsg){
+    var en = isEnLang();
+    if (ok) {
+      notifyDl(en ? ('Saved to Downloads/JoliLink ✓') : ('Downloads/JoliLink-ൽ സേവ് ചെയ്തു ✓'));
+    } else if (errMsg) {
+      notifyDl(en ? ('Save failed: ' + errMsg) : ('സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല: ' + errMsg));
+    }
+  };
+
+  /* Universal Native File Share (WhatsApp / Telegram / Others) — Works offline in v3.1+ APK & Chrome */
+  window.jlSmartShareFile = function(opts){
+    opts = opts || {};
+    var blob = opts.blob || null;
+    var dataUrl = opts.dataUrl || '';
+    var filename = opts.filename || 'JoliLink_Share.png';
+    var mime = opts.mime || (blob && blob.type) || (dataUrlToParts(dataUrl) || {}).mime || 'image/png';
+    var caption = opts.caption || '';
+    var waUrl = opts.waUrl || ('https://wa.me/?text=' + encodeURIComponent((caption ? (caption + '\n') : '') + 'https://jolilink.com'));
+    var previewDataUrl = opts.previewDataUrl || (mime.indexOf('image/') === 0 ? dataUrl : '');
+
+    /* 1. Native v3.1+ Android APK FileProvider Share (Direct HD Image/PDF to WhatsApp!) */
+    if (window.JoliAndroid && typeof window.JoliAndroid.shareBase64File === 'function') {
+      var pB64 = blob
+        ? blobToBase64(blob)
+        : Promise.resolve((dataUrlToParts(dataUrl) || {}).b64 || '');
+      pB64.then(function(b64){
+        if (b64) {
+          window.JoliAndroid.shareBase64File(b64, mime, filename, caption);
+        } else {
+          window.jlOpenExternalUrl(waUrl);
+        }
+      }).catch(function(){
+        window.jlOpenExternalUrl(waUrl);
+      });
+      return;
+    }
+
+    /* 2. Modern Web Share API with files (Chrome Android / iOS Safari) */
+    if (navigator.share && typeof File === 'function' && !window.jlIsAndroidAppWebView()) {
+      var pBlob = blob ? Promise.resolve(blob) : fetch(dataUrl).then(function(r){ return r.blob(); }).catch(function(){ return null; });
+      pBlob.then(function(b){
+        if (b) {
+          try {
+            var f = new File([b], filename, { type: mime });
+            if (navigator.canShare && navigator.canShare({ files: [f] })) {
+              navigator.share({ files: [f], title: 'JoliLink.com', text: caption }).catch(function(){});
+              return;
+            }
+          } catch (e) {}
+        }
+        window.jlSmartDownload({ blob: b || blob, dataUrl: dataUrl, filename: filename, mime: mime, previewDataUrl: previewDataUrl, waUrl: waUrl });
+        if (!window.jlIsAndroidAppWebView()) window.jlOpenExternalUrl(waUrl);
+      });
+      return;
+    }
+
+    /* 3. Fallback: Download / Preview Sheet + WhatsApp */
+    window.jlSmartDownload({ blob: blob, dataUrl: dataUrl, filename: filename, mime: mime, previewDataUrl: previewDataUrl, waUrl: waUrl });
+    if (!window.jlIsAndroidAppWebView()) window.jlOpenExternalUrl(waUrl);
+  };
+
+  /* Universal Smart Print (Native PrintManager in v3.1+ APK, PDF fallback in old WebView, window.print on Web) */
+  window.jlSmartPrint = function(jobName, fallbackPdfFn){
+    if (window.JoliAndroid && typeof window.JoliAndroid.printCurrentPage === 'function') {
+      try {
+        window.JoliAndroid.printCurrentPage(jobName || 'JoliLink Document');
+        return;
+      } catch (e) {}
+    }
+    if (window.jlIsAndroidAppWebView()) {
+      if (typeof fallbackPdfFn === 'function') fallbackPdfFn();
+      return;
+    }
+    try { window.print(); } catch (e) {
+      if (typeof fallbackPdfFn === 'function') fallbackPdfFn();
+    }
+  };
+})();
+</script>
 
 <script id="jl-v76-cv-maker-js">
 (function(){
@@ -30528,7 +30947,17 @@ html.jl-cv-open,body.jl-cv-open{overflow:hidden !important;overscroll-behavior:n
     return (n || 'My_CV') + '_CV.' + ext;
   }
 
-  function triggerDownload(blob, filename){
+  function triggerDownload(blob, filename, previewUrl, successMsg){
+    if (typeof window.jlSmartDownload === 'function') {
+      window.jlSmartDownload({
+        blob: blob,
+        filename: filename,
+        mime: (blob && blob.type) || 'application/octet-stream',
+        previewDataUrl: previewUrl || '',
+        successMsg: successMsg || ''
+      });
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url; a.download = filename; a.rel = 'noopener';
@@ -30538,6 +30967,7 @@ html.jl-cv-open,body.jl-cv-open{overflow:hidden !important;overscroll-behavior:n
       if (a.parentNode) a.parentNode.removeChild(a);
       URL.revokeObjectURL(url);
     }, 15000);
+    if (successMsg) notify(successMsg);
   }
 
   window.jlCvDownloadPdf = function(){
@@ -30546,10 +30976,16 @@ html.jl-cv-open,body.jl-cv-open{overflow:hidden !important;overscroll-behavior:n
     if (btn) btn.disabled = true;
     var cv = document.getElementById('jlCvPreviewCanvas');
     drawCvToCanvas(cv).then(function(canvas){
-      triggerDownload(canvasToPdfBlob(canvas), safeFilename('pdf'));
-      notify(cvLang === 'ml' ? 'CV PDF ഡൗൺലോഡ് ചെയ്തു ✓' : 'CV PDF Downloaded ✓');
+      var prevUrl = '';
+      try { prevUrl = canvas.toDataURL('image/jpeg', 0.85); } catch (e) {}
+      triggerDownload(
+        canvasToPdfBlob(canvas),
+        safeFilename('pdf'),
+        prevUrl,
+        cvLang === 'ml' ? 'CV PDF ഡൗൺലോഡ് ചെയ്തു ✓' : 'CV PDF Downloaded ✓'
+      );
     }).catch(function(){
-      notify(cvLang === 'ml' ? 'Print A4 ഉപയോഗിക്കൂ' : 'Try Print A4 option');
+      notify(cvLang === 'ml' ? 'PDF തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല' : 'Could not prepare PDF');
     }).finally(function(){
       if (btn) setTimeout(function(){ btn.disabled = false; }, 600);
     });
@@ -30561,13 +30997,24 @@ html.jl-cv-open,body.jl-cv-open{overflow:hidden !important;overscroll-behavior:n
     if (btn) btn.disabled = true;
     var cv = document.getElementById('jlCvPreviewCanvas');
     drawCvToCanvas(cv).then(function(canvas){
-      canvas.toBlob(function(blob){
-        if (blob) {
-          triggerDownload(blob, safeFilename('png'));
-          notify(cvLang === 'ml' ? 'HD ഇമേജ് ഡൗൺലോഡ് ചെയ്തു ✓' : 'HD Image Downloaded ✓');
+      var dataUrl = '';
+      try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {}
+      if (canvas.toBlob) {
+        canvas.toBlob(function(blob){
+          triggerDownload(
+            blob,
+            safeFilename('png'),
+            dataUrl,
+            cvLang === 'ml' ? 'HD ഇമേജ് ഡൗൺലോഡ് ചെയ്തു ✓' : 'HD Image Downloaded ✓'
+          );
+          if (btn) setTimeout(function(){ btn.disabled = false; }, 600);
+        }, 'image/png');
+      } else {
+        if (typeof window.jlSmartDownload === 'function') {
+          window.jlSmartDownload({ dataUrl: dataUrl, filename: safeFilename('png'), mime: 'image/png', previewDataUrl: dataUrl, successMsg: cvLang === 'ml' ? 'HD ഇമേജ് ഡൗൺലോഡ് ചെയ്തു ✓' : 'HD Image Downloaded ✓' });
         }
         if (btn) setTimeout(function(){ btn.disabled = false; }, 600);
-      }, 'image/png');
+      }
     }).catch(function(){
       if (btn) btn.disabled = false;
     });
@@ -30578,15 +31025,19 @@ html.jl-cv-open,body.jl-cv-open{overflow:hidden !important;overscroll-behavior:n
     drawCvToCanvas(cv).then(function(canvas){
       var blob = canvasToPdfBlob(canvas);
       var fname = safeFilename('pdf');
-      try {
-        var file = new File([blob], fname, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: (state.name || 'My') + ' - CV' });
-          return;
-        }
-      } catch (e) {}
-      triggerDownload(blob, fname);
-      notify(cvLang === 'ml' ? 'PDF ഡൗൺലോഡ് ചെയ്തു — ഇനി ഷെയർ ചെയ്യാം ✓' : 'PDF saved — ready to share ✓');
+      var prevUrl = '';
+      try { prevUrl = canvas.toDataURL('image/jpeg', 0.85); } catch (e) {}
+      if (typeof window.jlSmartShareFile === 'function') {
+        window.jlSmartShareFile({
+          blob: blob,
+          filename: fname,
+          mime: 'application/pdf',
+          caption: (state.name || 'My') + ' - Resume / CV (Created free on JoliLink.com)',
+          previewDataUrl: prevUrl
+        });
+        return;
+      }
+      triggerDownload(blob, fname, prevUrl, cvLang === 'ml' ? 'PDF ഡൗൺലോഡ് ചെയ്തു — ഇനി ഷെയർ ചെയ്യാം ✓' : 'PDF saved — ready to share ✓');
     });
   };
 
@@ -30594,10 +31045,14 @@ html.jl-cv-open,body.jl-cv-open{overflow:hidden !important;overscroll-behavior:n
     var cv = document.getElementById('jlCvPreviewCanvas');
     drawCvToCanvas(cv).then(function(canvas){
       var st = document.getElementById('jlCvPrintStage');
-      if (st) {
-        st.innerHTML = '<img src="' + canvas.toDataURL('image/png') + '" alt="CV">';
-        setTimeout(function(){ window.print(); }, 180);
-      }
+      if (st) st.innerHTML = '<img src="' + canvas.toDataURL('image/png') + '" alt="CV">';
+      setTimeout(function(){
+        if (typeof window.jlSmartPrint === 'function') {
+          window.jlSmartPrint(safeFilename('pdf'), window.jlCvDownloadPdf);
+        } else {
+          window.print();
+        }
+      }, 180);
     });
   };
 
@@ -32258,34 +32713,75 @@ body.jl-st-open .back-to-top-pill{
           '<div class="jl-st-save-tip">' + (en ? 'Tap Download below, or long-press the image above and choose "Save Image".' : 'താഴെയുള്ള ഡൗൺലോഡ് അമർത്തുക, അല്ലെങ്കിൽ ഫോട്ടോയിൽ ലോംഗ്-പ്രസ്സ് ചെയ്ത് "Save Image" കൊടുക്കുക.') + '</div>' +
         '</div>' +
         '<div class="jl-st-save-foot">' +
-          '<a class="jl-st-btn primary" href="' + dataUrl + '" download="' + esc(filename) + '" style="text-decoration:none">⬇ ' + (en ? 'Download PNG' : 'PNG ഡൗൺലോഡ്') + '</a>' +
-          '<button type="button" class="jl-st-btn dark" onclick="window.print()">🖨 ' + (en ? 'Print / PDF' : 'പ്രിന്റ് / PDF') + '</button>' +
+          '<button type="button" class="jl-st-btn primary" onclick="jlStSaveSheetDl()">⬇ ' + (en ? 'Download PNG' : 'PNG ഡൗൺലോഡ്') + '</button>' +
+          '<button type="button" class="jl-st-btn dark" onclick="jlStSaveSheetPrint()">🖨 ' + (en ? 'Print / PDF' : 'പ്രിന്റ് / PDF') + '</button>' +
         '</div>' +
       '</div>';
     el.classList.add('show');
   }
+  var _lastSaveSheetData = { url: '', name: 'JoliLink_Document.png', cvId: '' };
+  window.jlStSaveSheetDl = function(){
+    if (!_lastSaveSheetData.url) return;
+    downloadDataUrl(_lastSaveSheetData.url, _lastSaveSheetData.name, isEn() ? 'HD Image downloaded ✓' : 'HD ഇമേജ് ഡൗൺലോഡ് ചെയ്തു ✓');
+  };
+  window.jlStSaveSheetPrint = function(){
+    var fallback = function(){
+      var cv = _lastSaveSheetData.cvId ? document.getElementById(_lastSaveSheetData.cvId) : null;
+      if (cv) { downloadCanvasPdf(cv, _lastSaveSheetData.name.replace(/\.png$/i, '.pdf'), false); return; }
+      window.jlStSaveSheetDl();
+    };
+    if (typeof window.jlSmartPrint === 'function') {
+      window.jlSmartPrint(_lastSaveSheetData.name || 'JoliLink Document', fallback);
+    } else {
+      window.print();
+    }
+  };
   window.jlStZoomCanvas = function(cvId, fname){
     var cv = document.getElementById(cvId);
     if (!cv) return;
-    try { openSavePreviewSheet(cv.toDataURL('image/png'), fname || 'JoliLink_Document.png'); } catch (e) {}
+    try {
+      var u = cv.toDataURL('image/png');
+      _lastSaveSheetData = { url: u, name: fname || 'JoliLink_Document.png', cvId: cvId };
+      openSavePreviewSheet(u, fname || 'JoliLink_Document.png');
+    } catch (e) {}
   };
 
   function isLocalRestrictedViewer(){
     try { return location.protocol === 'content:' || location.protocol === 'file:'; } catch (e) { return false; }
   }
 
-  function downloadDataUrl(dataUrl, filename){
+  function downloadDataUrl(dataUrl, filename, successMsg){
+    if (typeof window.jlSmartDownload === 'function') {
+      window.jlSmartDownload({
+        dataUrl: dataUrl,
+        filename: filename,
+        previewDataUrl: String(dataUrl || '').indexOf('data:image/') === 0 ? dataUrl : '',
+        successMsg: successMsg || ''
+      });
+      return true;
+    }
     try {
       var a = document.createElement('a');
       a.href = dataUrl; a.download = filename; a.rel = 'noopener';
       document.body.appendChild(a);
       a.click();
       setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+      if (successMsg) notify(successMsg);
       return true;
     } catch (e) { return false; }
   }
 
-  function downloadBlob(blob, filename){
+  function downloadBlob(blob, filename, previewDataUrl, successMsg){
+    if (typeof window.jlSmartDownload === 'function') {
+      window.jlSmartDownload({
+        blob: blob,
+        filename: filename,
+        mime: (blob && blob.type) || 'application/octet-stream',
+        previewDataUrl: previewDataUrl || '',
+        successMsg: successMsg || ''
+      });
+      return true;
+    }
     try {
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -32296,6 +32792,7 @@ body.jl-st-open .back-to-top-pill{
         if (a.parentNode) a.parentNode.removeChild(a);
         try { URL.revokeObjectURL(url); } catch (e) {}
       }, 20000);
+      if (successMsg) notify(successMsg);
       return true;
     } catch (e) {
       return false;
@@ -32305,40 +32802,23 @@ body.jl-st-open .back-to-top-pill{
   function downloadCanvasPng(canvas, filename){
     var dataUrl = '';
     try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {}
-    if (isLocalRestrictedViewer() && dataUrl) {
-      downloadDataUrl(dataUrl, filename);
-      openSavePreviewSheet(dataUrl, filename);
-      return;
-    }
+    var msg = isEn() ? 'HD Image downloaded ✓' : 'HD ഇമേജ് ഡൗൺലോഡ് ചെയ്തു ✓';
     if (canvas.toBlob) {
       canvas.toBlob(function(blob){
-        if (blob && downloadBlob(blob, filename)) {
-          notify(isEn() ? 'HD Image downloaded ✓' : 'HD ഇമേജ് ഡൗൺലോഡ് ചെയ്തു ✓');
-        } else if (dataUrl) {
-          downloadDataUrl(dataUrl, filename);
-          notify(isEn() ? 'HD Image downloaded ✓' : 'HD ഇമേജ് ഡൗൺലോഡ് ചെയ്തു ✓');
-        }
+        if (blob) downloadBlob(blob, filename, dataUrl, msg);
+        else if (dataUrl) downloadDataUrl(dataUrl, filename, msg);
       }, 'image/png');
     } else if (dataUrl) {
-      downloadDataUrl(dataUrl, filename);
-      notify(isEn() ? 'HD Image downloaded ✓' : 'HD ഇമേജ് ഡൗൺലോഡ് ചെയ്തു ✓');
+      downloadDataUrl(dataUrl, filename, msg);
     }
   }
 
   function downloadCanvasPdf(canvas, filename, landscape){
     try {
       var blob = canvasesToPdfBlob([canvas], Boolean(landscape));
-      if (isLocalRestrictedViewer()) {
-        var rd = new FileReader();
-        rd.onload = function(){
-          downloadDataUrl(rd.result, filename);
-          notify(isEn() ? 'PDF ready! If blocked by viewer, tap preview → Print/PDF.' : 'PDF തയ്യാറായി! ലോക്കൽ വ്യൂവറിൽ ബ്ലോക്ക് ആയാൽ പ്രിവ്യൂവിൽ തൊട്ട് Print/PDF കൊടുക്കുക.');
-        };
-        rd.readAsDataURL(blob);
-      } else {
-        downloadBlob(blob, filename);
-        notify(isEn() ? 'PDF downloaded ✓' : 'PDF ഡൗൺലോഡ് ചെയ്തു ✓');
-      }
+      var prevUrl = '';
+      try { prevUrl = canvas.toDataURL('image/jpeg', 0.85); } catch (e) {}
+      downloadBlob(blob, filename, prevUrl, isEn() ? 'PDF downloaded ✓' : 'PDF ഡൗൺലോഡ് ചെയ്തു ✓');
     } catch (e) {
       notify(isEn() ? 'Could not generate PDF' : 'PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല');
     }
@@ -32346,24 +32826,20 @@ body.jl-st-open .back-to-top-pill{
 
   function shareCanvasImage(canvas, filename, text){
     var waUrl = 'https://wa.me/?text=' + encodeURIComponent((text ? (text + '\n') : '') + 'https://jolilink.com');
-    if (navigator.share && canvas.toBlob && !isLocalRestrictedViewer()) {
-      canvas.toBlob(function(blob){
-        if (blob) {
-          try {
-            var file = new File([blob], filename, { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              navigator.share({ files: [file], title: 'JoliLink.com', text: text }).catch(function(){});
-              return;
-            }
-          } catch (e) {}
-          downloadBlob(blob, filename);
-        }
-        window.open(waUrl, '_blank', 'noopener');
-      }, 'image/png');
-    } else {
-      downloadCanvasPng(canvas, filename);
-      try { window.open(waUrl, '_blank', 'noopener'); } catch (e) {}
+    var dataUrl = '';
+    try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {}
+    if (typeof window.jlSmartShareFile === 'function') {
+      if (canvas.toBlob) {
+        canvas.toBlob(function(blob){
+          window.jlSmartShareFile({ blob: blob, dataUrl: dataUrl, filename: filename, mime: 'image/png', caption: text || 'Created free on JoliLink.com', waUrl: waUrl, previewDataUrl: dataUrl });
+        }, 'image/png');
+      } else {
+        window.jlSmartShareFile({ dataUrl: dataUrl, filename: filename, mime: 'image/png', caption: text || 'Created free on JoliLink.com', waUrl: waUrl, previewDataUrl: dataUrl });
+      }
+      return;
     }
+    downloadCanvasPng(canvas, filename);
+    window.jlOpenExternalUrl(waUrl);
   }
 
   function wrapLines(ctx, text, maxW){
@@ -33189,8 +33665,7 @@ body.jl-st-open .back-to-top-pill{
   };
   window.jlStDownloadResized = function(){
     if (!st.resizer.outBlob) return;
-    downloadBlob(st.resizer.outBlob, 'JoliLink_Photo_' + st.resizer.targetKb + 'KB.jpg');
-    notify(isEn() ? 'Compressed photo downloaded ✓' : 'ഫോട്ടോ ഡൗൺലോഡ് ചെയ്തു ✓');
+    downloadBlob(st.resizer.outBlob, 'JoliLink_Photo_' + st.resizer.targetKb + 'KB.jpg', st.resizer.outUrl || '', isEn() ? 'Compressed photo downloaded ✓' : 'ഫോട്ടോ ഡൗൺലോഡ് ചെയ്തു ✓');
   };
   window.jlStAddPdfImages = function(ev){
     var files = Array.prototype.slice.call((ev.target && ev.target.files) || []);
@@ -33219,8 +33694,9 @@ body.jl-st-open .back-to-top-pill{
           var valid = canvases.filter(Boolean);
           if (!valid.length) { notify(isEn() ? 'No valid images found' : 'സാധുവായ ഫോട്ടോകൾ ഇല്ല'); return; }
           var blob = canvasesToPdfBlob(valid, false);
-          downloadBlob(blob, 'JoliLink_Documents_' + valid.length + 'pages.pdf');
-          notify(isEn() ? 'Multi-page PDF downloaded ✓' : 'PDF ഡൗൺലോഡ് ചെയ്തു ✓');
+          var firstPrev = '';
+          try { firstPrev = valid[0].toDataURL('image/jpeg', 0.8); } catch (e) {}
+          downloadBlob(blob, 'JoliLink_Documents_' + valid.length + 'pages.pdf', firstPrev, isEn() ? 'Multi-page PDF downloaded ✓' : 'PDF ഡൗൺലോഡ് ചെയ്തു ✓');
         }
       }
       im.onload = function(){
@@ -34943,20 +35419,16 @@ body.jl-st-open .back-to-top-pill{
       octx.drawImage(src, 0, 0, out.width, out.height);
       var jpgUrl = '';
       try { jpgUrl = out.toDataURL('image/jpeg', 0.85); } catch (e) {}
-      if (isLocalRestrictedViewer() && jpgUrl) {
-        downloadDataUrl(jpgUrl, 'JoliLink_PSC_Signature.jpg');
-        openSavePreviewSheet(jpgUrl, 'JoliLink_PSC_Signature.jpg');
-      } else if (out.toBlob) {
+      if (out.toBlob) {
         out.toBlob(function(blob){
-          if (blob && downloadBlob(blob, 'JoliLink_PSC_Signature.jpg')) {
-            notify((isEn() ? 'Signature downloaded (' : 'ഒപ്പ് ഡൗൺലോഡ് ചെയ്തു (') + (blob.size / 1024).toFixed(1) + ' KB) ✓');
+          if (blob) {
+            downloadBlob(blob, 'JoliLink_PSC_Signature.jpg', jpgUrl, (isEn() ? 'Signature downloaded (' : 'ഒപ്പ് ഡൗൺലോഡ് ചെയ്തു (') + (blob.size / 1024).toFixed(1) + ' KB) ✓');
           } else if (jpgUrl) {
-            downloadDataUrl(jpgUrl, 'JoliLink_PSC_Signature.jpg');
-            notify(isEn() ? 'Signature downloaded ✓' : 'ഒപ്പ് ഡൗൺലോഡ് ചെയ്തു ✓');
+            downloadDataUrl(jpgUrl, 'JoliLink_PSC_Signature.jpg', isEn() ? 'Signature downloaded ✓' : 'ഒപ്പ് ഡൗൺലോഡ് ചെയ്തു ✓');
           }
         }, 'image/jpeg', 0.85);
       } else if (jpgUrl) {
-        downloadDataUrl(jpgUrl, 'JoliLink_PSC_Signature.jpg');
+        downloadDataUrl(jpgUrl, 'JoliLink_PSC_Signature.jpg', isEn() ? 'Signature downloaded ✓' : 'ഒപ്പ് ഡൗൺലോഡ് ചെയ്തു ✓');
       }
     }
   };
@@ -37020,13 +37492,11 @@ body.jl-st-open .back-to-top-pill{
     if (!st.pscphoto._imgEl) { notify(isEn() ? 'Upload photo first' : 'ആദ്യം ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക'); return; }
     buildPscPhotoCanvas();
     var fn = 'JoliLink-PSC-Photo.jpg';
-    if (isLocalRestrictedViewer()) {
-      downloadDataUrl(st.pscphoto.outUrl, fn);
-      openSavePreviewSheet(st.pscphoto.outUrl, fn);
-    } else {
-      downloadDataUrl(st.pscphoto.outUrl, fn);
-      notify(isEn() ? ('PSC Photo downloaded (' + st.pscphoto.outKb + ' KB) ✓') : ('PSC ഫോട്ടോ ഡൗൺലോഡ് ചെയ്തു (' + st.pscphoto.outKb + ' KB) ✓'));
-    }
+    downloadDataUrl(
+      st.pscphoto.outUrl,
+      fn,
+      isEn() ? ('PSC Photo downloaded (' + st.pscphoto.outKb + ' KB) ✓') : ('PSC ഫോട്ടോ ഡൗൺലോഡ് ചെയ്തു (' + st.pscphoto.outKb + ' KB) ✓')
+    );
   };
 
   /* =========================================================================
@@ -37541,8 +38011,21 @@ body.jl-st-open .back-to-top-pill{
   window.jlNwCopy = function(){
     var num = Math.min(999999999, Math.max(0, Math.floor(Number(st.numwords.amt) || 0)));
     var txt = '₹' + num.toLocaleString('en-IN') + '/-\n' + 'Rupees ' + numToEnWords(num) + ' Only\n' + numToMlWords(num) + ' രൂപ മാത്രം';
+    function fbCopy(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        notify(isEn() ? 'Copied ✓' : 'കോപ്പി ചെയ്തു ✓');
+      } catch (e) { notify(isEn() ? 'Copy failed' : 'കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല'); }
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function(){ notify(isEn() ? 'Copied ✓' : 'കോപ്പി ചെയ്തു ✓'); });
+      navigator.clipboard.writeText(txt).then(function(){ notify(isEn() ? 'Copied ✓' : 'കോപ്പി ചെയ്തു ✓'); }).catch(fbCopy);
+    } else {
+      fbCopy();
     }
   };
 
@@ -37970,7 +38453,7 @@ body.jl-st-open .back-to-top-pill{
     setHeader(en ? 'Malayalam Calendar & Panchangam' : 'മലയാളം കലണ്ടർ & നക്ഷത്രം',
               en ? 'Kollavarsham Date, Nakshatra, Rahu Kalam & Holidays' : 'കൊല്ലവർഷം തീയതി, നക്ഷത്രം, രാഹുകാലം & അവധികൾ');
     setFooter(
-      '<button type="button" class="jl-st-btn grn" style="flex:1" onclick="jlMlCalShareWa()">💬 ' + (en ? 'Share on WhatsApp' : 'വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ') + '</button>'
+      '<button type="button" class="jl-st-btn green" style="flex:1" onclick="jlMlCalShareWa()">💬 ' + (en ? 'Share on WhatsApp' : 'വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ') + '</button>'
     );
 
     body.innerHTML =
@@ -37983,10 +38466,10 @@ body.jl-st-open .back-to-top-pill{
 
       '<div class="jl-st-card">' +
         '<div style="display:flex;align-items:center;gap:6px">' +
-          '<button type="button" class="jl-st-btn gst" style="padding:8px 11px" onclick="jlMlCalShift(-1)">‹</button>' +
+          '<button type="button" class="jl-st-btn ghost" style="padding:8px 11px" onclick="jlMlCalShift(-1)">‹</button>' +
           '<input type="date" value="' + esc(p.iso) + '" style="flex:1;min-height:40px;border-radius:11px;border:1.5px solid #CBD5E1;padding:6px 10px;font-weight:800;color:#0F172A" onchange="jlMlCalPick(this.value)">' +
-          '<button type="button" class="jl-st-btn gst" style="padding:8px 11px" onclick="jlMlCalShift(1)">›</button>' +
-          '<button type="button" class="jl-st-btn pri" style="padding:8px 11px;font-size:12px" onclick="jlMlCalToday()">' + (en ? 'Today' : 'ഇന്ന്') + '</button>' +
+          '<button type="button" class="jl-st-btn ghost" style="padding:8px 11px" onclick="jlMlCalShift(1)">›</button>' +
+          '<button type="button" class="jl-st-btn primary" style="padding:8px 11px;font-size:12px" onclick="jlMlCalToday()">' + (en ? 'Today' : 'ഇന്ന്') + '</button>' +
         '</div>' +
       '</div>' +
 
@@ -38054,7 +38537,7 @@ body.jl-st-open .back-to-top-pill{
     setHeader(en ? 'Kerala Emergency Helplines' : 'കേരള എമർജൻസി നമ്പറുകൾ',
               en ? 'One-tap call for Police, Ambulance, KSEB & more' : 'പോലീസ്, ആംബുലൻസ്, KSEB — ഒറ്റ ടാപ്പിൽ വിളിക്കാം');
     setFooter(
-      '<button type="button" class="jl-st-btn grn" style="flex:1" onclick="jlEmgShareWa()">💬 ' + (en ? 'Share Helpline List on WhatsApp' : 'നമ്പറുകൾ വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ') + '</button>'
+      '<button type="button" class="jl-st-btn green" style="flex:1" onclick="jlEmgShareWa()">💬 ' + (en ? 'Share Helpline List on WhatsApp' : 'നമ്പറുകൾ വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ') + '</button>'
     );
 
     var q = String(emgQuery || '').trim().toLowerCase();
@@ -40088,7 +40571,7 @@ body.jl-st-open .back-to-top-pill{
 </style>
 
 <!-- Live Rates & Alerts Sheet -->
-<div class="jl-v84-modal" id="jlLiveDashboardModal" onclick="if(event.target===this)jlCloseLiveDash()">
+<div class="jl-v84-modal" id="jlLiveDashboardModal" role="dialog" aria-modal="true" onclick="if(event.target===this)jlCloseLiveDash()">
   <div class="jl-v84-sheet">
     <div class="jl-v84-head">
       <div>
@@ -40102,7 +40585,7 @@ body.jl-st-open .back-to-top-pill{
 </div>
 
 <!-- Kerala Lottery Result Checker & Camera OCR Scanner Sheet -->
-<div class="jl-v84-modal" id="jlLotteryModal" onclick="if(event.target===this)jlCloseLotteryModal()">
+<div class="jl-v84-modal" id="jlLotteryModal" role="dialog" aria-modal="true" onclick="if(event.target===this)jlCloseLotteryModal()">
   <div class="jl-v84-sheet">
     <div class="jl-v84-head">
       <div>
@@ -40956,6 +41439,10 @@ body.jl-st-open .back-to-top-pill{
   /* Android Hardware Back Button, Browser Popstate & Escape Key Integration */
   var origBack84 = window.jlHandleBackPress;
   window.jlHandleBackPress = function(){
+    var dlSh = document.getElementById('jlDlReadySheet');
+    if (dlSh && dlSh.classList.contains('show')) { if (typeof jlCloseDownloadSheet === 'function') jlCloseDownloadSheet(); else dlSh.classList.remove('show'); return true; }
+    var svSh = document.getElementById('jlStSaveSheet');
+    if (svSh && svSh.classList.contains('show')) { svSh.classList.remove('show'); return true; }
     var lm = document.getElementById('jlLotteryModal');
     if (lm && lm.classList.contains('show')) { jlCloseLotteryModal(); return true; }
     var dm = document.getElementById('jlLiveDashboardModal');
