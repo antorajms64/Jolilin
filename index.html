@@ -1659,7 +1659,7 @@ html.jl-booting #homeView{
           <button type="button" class="nav-item" id="menuAuthActionBtn" role="menuitem" onclick="handleMenuAuthClick()">
             <span class="nav-item-left"><span id="menuAuthActionText">Login</span></span>
           </button>
-          <div class="nav-menu-copy">© 2026 JoliLink.com · Kerala</div>
+          <div class="nav-menu-copy">© <span id="navMenuYear">2027</span> JoliLink.com · Kerala</div>
         </div>
       </div>
     </div>
@@ -8286,7 +8286,7 @@ function getEffectivePageData(slug) {
 
 function updateFooterChrome() {
   const yrEl = document.getElementById('footerYear');
-  if (yrEl) yrEl.textContent = String(new Date().getFullYear());
+  var _yrNow = String(new Date().getFullYear()); if (yrEl) yrEl.textContent = _yrNow; var _mYr = document.getElementById('navMenuYear'); if (_mYr) _mYr.textContent = _yrNow;
 
   const emailEl = document.getElementById('footerEmailDisplay');
   if (emailEl) {
@@ -12425,21 +12425,11 @@ setInterval(() => {
   window.focusTvSearch = function() {
     if (typeof appNavGoHome === 'function') appNavGoHome();
     var inp = document.getElementById('tvTopKeyword');
-    var anchor = document.getElementById('jlSwSearchPillSlot') || document.getElementById('jlSwHeroBody') || inp;
-    if (anchor) {
-      try {
-        var topShell = document.getElementById('jlFixedTopShell');
-        var offset = (topShell ? Math.ceil(topShell.getBoundingClientRect().height || topShell.offsetHeight || 0) : 0) + 10;
-        var targetY = Math.max(0, anchor.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - offset);
-        window.scrollTo({ top: targetY, behavior: 'smooth' });
-      } catch (e) {
-        if (typeof anchor.scrollIntoView === 'function') {
-          try { anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) {}
-        }
-      }
+    if ((window.scrollY || window.pageYOffset || 0) > 40) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     }
     if (inp) {
-      setTimeout(function() { try { inp.focus(); } catch (e) {} }, 180);
+      setTimeout(function() { try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} } }, 180);
     }
   };
 
@@ -13710,20 +13700,22 @@ setInterval(() => {
     suggestBox.classList.add('show');
   }
 
+  var baseViewportH = window.innerHeight || document.documentElement.clientHeight || 0;
+  function syncSearchKbdNav() {
+    var vvH = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 0);
+    if (vvH > baseViewportH) baseViewportH = vvH;
+    var kbdVisible = (document.activeElement === kwInput) && (baseViewportH - vvH > 130);
+    document.body.classList.toggle('jl-search-kbd-open', Boolean(kbdVisible));
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncSearchKbdNav, { passive: true });
+  }
+  window.addEventListener('resize', syncSearchKbdNav, { passive: true });
+
   function bringSearchIntoView() {
-    document.body.classList.add('jl-search-kbd-open');
-    var target = document.getElementById('jlSwSearchPillSlot') || document.getElementById('jlSwHeroBody') || getHostEl();
-    if (target) {
-      try {
-        var topShell = document.getElementById('jlFixedTopShell');
-        var offset = (topShell ? Math.ceil(topShell.getBoundingClientRect().height || topShell.offsetHeight || 0) : 0) + 10;
-        var targetY = Math.max(0, target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - offset);
-        window.scrollTo({ top: targetY, behavior: 'smooth' });
-      } catch (e) {
-        if (typeof target.scrollIntoView === 'function') {
-          try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) {}
-        }
-      }
+    syncSearchKbdNav();
+    if ((window.scrollY || window.pageYOffset || 0) > 110) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     }
   }
 
@@ -13732,7 +13724,7 @@ setInterval(() => {
     interactingWithSuggest = false;
     if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
     bringSearchIntoView();
-    setTimeout(bringSearchIntoView, 220);
+    setTimeout(syncSearchKbdNav, 250);
     renderSuggestions();
   });
 
@@ -13801,13 +13793,12 @@ setInterval(() => {
   var prevFocusTvSearch = window.focusTvSearch;
   window.focusTvSearch = function() {
     ensureAnchored();
-    document.body.classList.add('jl-search-kbd-open');
     if (typeof prevFocusTvSearch === 'function') {
       prevFocusTvSearch.apply(this, arguments);
     } else {
       kwInput.focus();
     }
-    setTimeout(bringSearchIntoView, 180);
+    setTimeout(syncSearchKbdNav, 260);
   };
 })();
 </script>
@@ -14420,11 +14411,7 @@ if ('serviceWorker' in navigator) {
   });
 
   // Battery & D1-friendly background check every 90s when app/tab is minimized
-  setInterval(function() {
-    if (document.hidden && typeof currentUser !== 'undefined' && currentUser && typeof cloudReady !== 'undefined' && cloudReady && typeof window.syncPrivateMessagingFromCloud === 'function') {
-      window.syncPrivateMessagingFromCloud(true);
-    }
-  }, 90000);
+  /* Duplicate hidden-tab polling removed to save battery & Worker quota */
 })();
 </script>
 
@@ -22809,7 +22796,7 @@ button, a, .jl-sw-ftab, .jl-sw-bcard, .jl-sw-qitem, .tv-main-tab, .app-nav-btn, 
   }
 
   setInterval(function() {
-    if (typeof currentUser !== 'undefined' && currentUser && typeof cloudReady !== 'undefined' && cloudReady && typeof window.syncPrivateMessagingFromCloud === 'function') {
+    if (!document.hidden && typeof currentUser !== 'undefined' && currentUser && typeof cloudReady !== 'undefined' && cloudReady && typeof window.syncPrivateMessagingFromCloud === 'function') {
       window.syncPrivateMessagingFromCloud(true);
     }
   }, 30000);
@@ -32474,7 +32461,7 @@ body.jl-st-open .back-to-top-pill{
     saleletter: { cat:'home',   cls:'jl-dt-c-sale',      badge:'SAFE', en:'Sale Letter',     ml:'വാഹന കത്ത്',      subEn:'Vehicle Delivery Note PDF',  subMl:'വണ്ടി വിൽപ്പന / ഡെലിവറി കത്ത്' },
     emi:        { cat:'home',   cls:'jl-dt-c-emi',       badge:'₹',    en:'EMI & Fuel',      ml:'EMI & പെട്രോൾ',   subEn:'Loan EMI & Trip fuel cost',  subMl:'ലോൺ EMI & യാത്രാ ചെലവ്' },
     directwa:   { cat:'money',  cls:'jl-dt-c-wa',        badge:'WA',   en:'Direct WA',       ml:'ഡയറക്ട് WA',      subEn:'Chat without saving number', subMl:'നമ്പർ സേവ് ചെയ്യാതെ WA' },
-    manglish:   { cat:'docs',   cls:'jl-dt-c-manglish',  badge:'HOT',  en:'Manglish',        ml:'മംഗ്ലീഷ്', subEn:'Manglish to Malayalam + Voice', subMl:'മംഗ്ലീഷ് → മലയാളം + വോയ്‌സ്' },
+    manglish:   { cat:'docs',   cls:'jl-dt-c-manglish',  badge:'HOT',  en:'Manglish',        ml:'മംഗ്ലീഷ്', subEn:'Manglish to Malayalam', subMl:'മംഗ്ലീഷ് → മലയാളം' },
     rto:        { cat:'home',   cls:'jl-dt-c-rto',       badge:'INDIA',en:'RTO Finder',      ml:'RTO കോഡ്', subEn:'KL 01-86 & All India RTOs',  subMl:'KL 01-86 & എല്ലാ ഇന്ത്യൻ RTO' },
     pscphoto:   { cat:'docs',   cls:'jl-dt-c-pscphoto',  badge:'PSC',  en:'PSC Photo',       ml:'PSC ഫോട്ടോ',      subEn:'Name+Date 150x200 <30KB',    subMl:'പേരും തീയതിയും PSC ഫോട്ടോ' },
     upiqr:      { cat:'money',  cls:'jl-dt-c-upiqr',     badge:'QR',   en:'UPI QR',          ml:'UPI QR', subEn:'Shop UPI Payment QR Card',   subMl:'കടയുടെ UPI പേയ്മെന്റ് QR' },
@@ -36595,7 +36582,6 @@ body.jl-st-open .back-to-top-pill{
     });
   }
 
-  var mlVoiceRec = null;
   function updateMgStats(){
     var stEl = document.getElementById('jlMgStats');
     if (!stEl) return;
@@ -36604,20 +36590,12 @@ body.jl-st-open .back-to-top-pill{
     var wc = out.trim() ? out.trim().split(/\s+/).length : 0;
     stEl.textContent = wc + (en ? ' words · ' : ' വാക്കുകൾ · ') + out.length + (en ? ' chars' : ' അക്ഷരങ്ങൾ');
   }
-  function updateMgVoiceBtn(){
-    var b = document.getElementById('jlMgVoiceBtn');
-    if (!b) return;
-    var en = isEn();
-    var on = Boolean(st.manglish.listening);
-    b.className = 'jl-st-chip' + (on ? ' jl-voice-btn recording' : '');
-    b.textContent = '🎤 ' + (on ? (en ? 'Listening...' : 'കേൾക്കുന്നു...') : (en ? 'Voice (ML)' : 'സംസാരിക്കുക'));
-  }
 
   function renderManglishTool(body){
     var en = isEn();
     var d = st.manglish;
-    setHeader(en ? 'Manglish to Malayalam + Voice' : 'മംഗ്ലീഷ് ടൈപ്പിംഗ് + വോയ്‌സ്',
-              en ? 'Type in English or speak · Instant Malayalam copy & WhatsApp' : 'ഇംഗ്ലീഷിൽ ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ സംസാരിക്കുക → മലയാളം');
+    setHeader(en ? 'Manglish to Malayalam' : 'മംഗ്ലീഷ് → മലയാളം ടൈപ്പിംഗ്',
+              en ? 'Type in English · Instant Malayalam copy & WhatsApp' : 'ഇംഗ്ലീഷിൽ ടൈപ്പ് ചെയ്യുക → ഉടൻ മലയാളം കോപ്പി & വാട്സ്ആപ്പ്');
     setFooter(
       '<button type="button" class="jl-st-btn ghost" onclick="jlMgCopy()">📋 ' + (en ? 'Copy' : 'കോപ്പി') + '</button>' +
       '<button type="button" class="jl-st-btn green" onclick="jlMgShareWa()">💬 ' + (en ? 'WhatsApp' : 'വാട്സ്ആപ്പ്') + '</button>'
@@ -36629,7 +36607,6 @@ body.jl-st-open .back-to-top-pill{
         '<div class="jl-st-sec">' +
           '<span>' + (en ? 'Type Manglish (English)' : 'മംഗ്ലീഷ് ടൈപ്പ് ചെയ്യുക') + '</span>' +
           '<div style="display:flex;gap:6px;flex-shrink:0">' +
-            '<button type="button" id="jlMgVoiceBtn" class="jl-st-chip' + (d.listening ? ' jl-voice-btn recording' : '') + '" onclick="jlMgToggleVoice()">🎤 ' + (d.listening ? (en ? 'Listening...' : 'കേൾക്കുന്നു...') : (en ? 'Voice (ML)' : 'സംസാരിക്കുക')) + '</button>' +
             '<button type="button" class="jl-st-chip" onclick="jlMgClear()">✕ ' + (en ? 'Clear' : 'ക്ലിയർ') + '</button>' +
           '</div>' +
         '</div>' +
@@ -36691,50 +36668,7 @@ body.jl-st-open .back-to-top-pill{
     if (!txt) { notify(isEn() ? 'Type something first' : 'ആദ്യം എന്തെങ്കിലും ടൈപ്പ് ചെയ്യുക'); return; }
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
   };
-  window.jlMgToggleVoice = function(){
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      notify(isEn() ? 'Voice typing works on Chrome / Android web (https)' : 'വോയ്‌സ് ടൈപ്പിംഗ് Chrome (https://jolilink.com) വഴി പ്രവർത്തിക്കും');
-      return;
-    }
-    if (st.manglish.listening && mlVoiceRec) {
-      try { mlVoiceRec.stop(); } catch (e) {}
-      st.manglish.listening = false;
-      updateMgVoiceBtn();
-      return;
-    }
-    try {
-      mlVoiceRec = new SR();
-      mlVoiceRec.lang = 'ml-IN';
-      mlVoiceRec.interimResults = false;
-      mlVoiceRec.maxAlternatives = 1;
-      st.manglish.listening = true;
-      updateMgVoiceBtn();
-      mlVoiceRec.onresult = function(ev){
-        var spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
-        if (spoken) {
-          st.manglish.output = (st.manglish.output ? (st.manglish.output + ' ') : '') + spoken;
-          var outEl = document.getElementById('jlMgOut');
-          if (outEl) outEl.value = st.manglish.output;
-          updateMgStats();
-        }
-      };
-      mlVoiceRec.onerror = function(){
-        st.manglish.listening = false;
-        updateMgVoiceBtn();
-        notify(isEn() ? 'Microphone permission needed (works on https://jolilink.com)' : 'മൈക്രോഫോൺ അനുമതി ആവശ്യമാണ് (https://jolilink.com-ൽ പ്രവർത്തിക്കും)');
-      };
-      mlVoiceRec.onend = function(){
-        st.manglish.listening = false;
-        updateMgVoiceBtn();
-      };
-      mlVoiceRec.start();
-    } catch (e) {
-      st.manglish.listening = false;
-      updateMgVoiceBtn();
-      notify(isEn() ? 'Could not start voice typing' : 'വോയ്‌സ് ടൈപ്പിംഗ് തുടങ്ങാനായില്ല');
-    }
-  };
+
 
   /* =========================================================================
      27. ALL-INDIA RTO CODE FINDER (COMPLETE KERALA KL 01-86 + ALL 36 STATES)
@@ -40172,8 +40106,8 @@ body.jl-st-open .back-to-top-pill{
   <div class="jl-v84-sheet">
     <div class="jl-v84-head">
       <div>
-        <h3 id="jlLotTitle">കേരള ലോട്ടറി ചെക്കർ &amp; സ്കാനർ</h3>
-        <p id="jlLotSub">നമ്പർ ടൈപ്പ് ചെയ്യൂ അല്ലെങ്കിൽ ക്യാമറയിൽ സ്കാൻ ചെയ്യൂ</p>
+        <h3 id="jlLotTitle">കേരള ലോട്ടറി ഫലം ചെക്കർ</h3>
+        <p id="jlLotSub">ടിക്കറ്റ് നമ്പർ അല്ലെങ്കിൽ അവസാന 4 അക്കം നൽകി ഫലം നോക്കൂ</p>
       </div>
       <button type="button" class="jl-v84-close" onclick="jlCloseLotteryModal()">✕</button>
     </div>
@@ -40380,7 +40314,8 @@ body.jl-st-open .back-to-top-pill{
             liveState.fuel.districts.Thiruvananthapuram = {
               p: Number(d.fuel.petrol),
               d: Number(d.fuel.diesel),
-              c: (Number(d.fuel.cng) > 40) ? Number(d.fuel.cng) : curTvm.c
+              c: (Number(d.fuel.cng) > 40) ? Number(d.fuel.cng) : curTvm.c,
+              lpg: (Number(d.fuel.lpg) > 400) ? Number(d.fuel.lpg) : curTvm.lpg
             };
             liveState.fuel.date = d.fuel.date || liveState.fuel.date;
             liveState.fuel.isLive = true;
@@ -40466,8 +40401,8 @@ body.jl-st-open .back-to-top-pill{
 
     var lotVal = d0 && d0.first ? d0.first : (en ? 'Check Now' : 'ഫലം നോക്കൂ');
     var lotSub = d0
-      ? (esc(d0.code || d0.name) + ' · ' + (en ? 'Scan / Check' : 'സ്കാൻ / ചെക്ക്'))
-      : (en ? 'Scan or type ticket' : 'നമ്പർ / സ്കാൻ ചെക്ക്');
+      ? (esc(d0.code || d0.name) + ' · ' + (en ? 'Check Result' : 'ഫലം നോക്കൂ'))
+      : (en ? 'Check ticket number' : 'നമ്പർ നൽകി ചെക്ക് ചെയ്യൂ');
 
     var refSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
 
@@ -40662,8 +40597,8 @@ body.jl-st-open .back-to-top-pill{
         : ('🌤️ ഇന്നത്തെ കാലാവസ്ഥ (' + distTitle + ')\n• താപനില: ' + (wx ? wx.temp + '°C' : '--') + '\n• മഴ സാധ്യത: ' + (wx && wx.rain != null ? wx.rain + '%' : '—') + '\n• ഈർപ്പം: ' + (wx ? wx.hum + '%' : '--') + ' · കാറ്റ്: ' + (wx ? wx.wind + ' km/h' : '--') + '\n\n👉 ലൈവ് കാലാവസ്ഥ കാണൂ: https://jolilink.com');
     } else if (kind === 'lottery' && dr) {
       msg = en
-        ? ('🎟️ Kerala Lottery Result: ' + dr.name + ' (' + dr.date + ')\n🏆 1st Prize (' + (dr.firstAmt || '₹1 Cr') + '): ' + dr.first + '\n🥈 2nd Prize: ' + dr.second + '\n🥉 3rd Prize: ' + dr.third + '\n\n👉 Scan & check your ticket free on https://jolilink.com')
-        : ('🎟️ കേരള ലോട്ടറി ഫലം: ' + dr.name + ' (' + dr.date + ')\n🏆 1-ാം സമ്മാനം (' + (dr.firstAmt || '₹1 കോടി') + '): ' + dr.first + '\n🥈 2-ാം സമ്മാനം: ' + dr.second + '\n🥉 3-ാം സമ്മാനം: ' + dr.third + '\n\n👉 ടിക്കറ്റ് ഫ്രീ ആയി സ്കാൻ ചെയ്ത് നോക്കൂ: https://jolilink.com');
+        ? ('🎟️ Kerala Lottery Result: ' + dr.name + ' (' + dr.date + ')\n🏆 1st Prize (' + (dr.firstAmt || '₹1 Cr') + '): ' + dr.first + '\n🥈 2nd Prize: ' + dr.second + '\n🥉 3rd Prize: ' + dr.third + '\n\n👉 Check your ticket free on https://jolilink.com')
+        : ('🎟️ കേരള ലോട്ടറി ഫലം: ' + dr.name + ' (' + dr.date + ')\n🏆 1-ാം സമ്മാനം (' + (dr.firstAmt || '₹1 കോടി') + '): ' + dr.first + '\n🥈 2-ാം സമ്മാനം: ' + dr.second + '\n🥉 3-ാം സമ്മാനം: ' + dr.third + '\n\n👉 ടിക്കറ്റ് ഫ്രീ ആയി ചെക്ക് ചെയ്യൂ: https://jolilink.com');
     }
     if (msg) window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   };
@@ -40860,8 +40795,8 @@ body.jl-st-open .back-to-top-pill{
     var en = isEn();
     var lt = document.getElementById('jlLotTitle');
     var ls = document.getElementById('jlLotSub');
-    if (lt) lt.textContent = en ? 'Kerala Lottery Checker & Scanner' : 'കേരള ലോട്ടറി ചെക്കർ & സ്കാനർ';
-    if (ls) ls.textContent = en ? 'Type ticket number or scan live with camera' : 'നമ്പർ ടൈപ്പ് ചെയ്യൂ അല്ലെങ്കിൽ ക്യാമറയിൽ സ്കാൻ ചെയ്യൂ';
+    if (lt) lt.textContent = en ? 'Kerala Lottery Result Checker' : 'കേരള ലോട്ടറി ഫലം ചെക്കർ';
+    if (ls) ls.textContent = en ? 'Enter ticket number or last 4 digits to check prize' : 'ടിക്കറ്റ് നമ്പർ അല്ലെങ്കിൽ അവസാന 4 അക്കം നൽകി ഫലം നോക്കൂ';
     var draw = liveState.draws[selectedDrawIdx] || liveState.draws[0];
     var opts = liveState.draws.map(function(dr, i){
       return '<option value="' + i + '"' + (i === selectedDrawIdx ? ' selected' : '') + '>' + esc(dr.name + ' · ' + dr.date) + '</option>';
@@ -40876,16 +40811,7 @@ body.jl-st-open .back-to-top-pill{
           '<button type="button" id="jlLotInpClr" class="jl-lot-inp-clr" aria-label="Clear" onclick="jlLotClearInput()">✕</button>' +
         '</div>' +
         '<div style="font-size:11px;color:#64748B;font-weight:700">' + (en ? 'Enter full ticket (RU 863872), last 4 digits (0422), or comma-separated multiple tickets.' : 'പൂർണ്ണ നമ്പർ (RU 863872), അവസാന 4 അക്കം (0422), അല്ലെങ്കിൽ ഒന്നിലധികം ടിക്കറ്റുകൾ കോമ ഇട്ട് നൽകാം.') + '</div>' +
-        '<div class="jl-v84-g2">' +
-          '<button type="button" class="jl-v84-btn pri" onclick="jlLotCheckNow()">🔍 ' + (en ? 'Check Prize' : 'സമ്മാനം നോക്കൂ') + '</button>' +
-          '<button type="button" class="jl-v84-btn drk" onclick="jlLotStartCamera()">📷 ' + (en ? 'Camera Scan' : 'ക്യാമറ സ്കാൻ') + '</button>' +
-        '</div>' +
-        '<label class="jl-v84-btn gst" style="cursor:pointer;margin-top:2px">' +
-          '🖼️ ' + (en ? 'Upload Ticket Photo (OCR)' : 'ടിക്കറ്റ് ഫോട്ടോ അപ്‌ലോഡ് (OCR)') +
-          '<input type="file" accept="image/*" capture="environment" style="display:none" onchange="jlLotScanFile(event)">' +
-        '</label>' +
-        '<div id="jlLotCamHost"></div>' +
-        '<div id="jlLotStatus" style="font-size:12px;font-weight:800;color:#1D4ED8;display:none"></div>' +
+        '<button type="button" class="jl-v84-btn pri" style="width:100%" onclick="jlLotCheckNow()">🔍 ' + (en ? 'Check Prize' : 'സമ്മാനം നോക്കൂ') + '</button>' +
       '</div>' +
       '<div id="jlLotResultBox"></div>' +
       '<div class="jl-v84-card">' +
@@ -40955,138 +40881,33 @@ body.jl-st-open .back-to-top-pill{
     box.innerHTML = allHtml || '<div class="jl-lot-lose-box">' + (en ? 'Enter at least 4 digits (e.g. 0422 or RU 863872).' : 'കുറഞ്ഞത് 4 അക്കം എങ്കിലും നൽകുക.') + '</div>';
   };
 
-  function loadTesseract(){
-    if (window.Tesseract) return Promise.resolve(window.Tesseract);
-    if (tesseractLoading) return tesseractLoading;
-    tesseractLoading = new Promise(function(resolve, reject){
-      var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-      s.onload = function(){ resolve(window.Tesseract); };
-      s.onerror = function(){ tesseractLoading = null; reject(new Error('OCR load failed')); };
-      document.head.appendChild(s);
-    });
-    return tesseractLoading;
-  }
-
-  function extractTicketFromOcr(txt){
-    var up = String(txt || '').toUpperCase().replace(/[^A-Z0-9\s]/g, ' ');
-    var cleanCandidates = up.match(/\b[A-Z]{2}\s*[0-9OILB]{6}\b/g) || [];
-    if (cleanCandidates.length) {
-      var c = cleanCandidates[0].replace(/\s+/g, '');
-      var pref = c.slice(0, 2);
-      var digs = c.slice(2).replace(/O/g,'0').replace(/[IL]/g,'1').replace(/B/g,'8');
-      if (/^\d{6}$/.test(digs)) return pref + ' ' + digs;
-    }
-    var m6 = up.replace(/[OIL]/g, function(ch){ return ch === 'O' ? '0' : '1'; }).match(/\b\d{6}\b/);
-    if (m6) return m6[0];
-    var m4 = up.match(/\b\d{4}\b/);
-    return m4 ? m4[0] : '';
-  }
-
-  function runOcrOnCanvas(canvas){
-    var stEl = document.getElementById('jlLotStatus');
-    if (stEl) { stEl.style.display = 'block'; stEl.textContent = isEn() ? 'Reading ticket number (OCR)...' : 'ടിക്കറ്റ് നമ്പർ വായിക്കുന്നു...'; }
-    loadTesseract().then(function(T){
-      return T.recognize(canvas, 'eng');
-    }).then(function(out){
-      var found = extractTicketFromOcr(out && out.data ? out.data.text : '');
-      if (found) {
-        var inp = document.getElementById('jlLotTicketInp');
-        if (inp) inp.value = found;
-        if (stEl) stEl.textContent = (isEn() ? 'Scanned: ' : 'സ്കാൻ ചെയ്തത്: ') + found + ' ✓';
-        jlLotCheckNow();
-      } else {
-        if (stEl) stEl.textContent = isEn() ? 'Could not read clearly. Hold steady in bright light or type number manually.' : 'നമ്പർ വ്യക്തമായില്ല — നല്ല വെളിച്ചത്തിൽ വീണ്ടും ശ്രമിക്കൂ അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യൂ.';
-      }
-    }).catch(function(){
-      if (stEl) stEl.textContent = isEn() ? 'OCR needs internet on https://jolilink.com. Please enter number manually.' : 'OCR സ്കാൻ ഇന്റർനെറ്റ് ഉള്ളപ്പോൾ https://jolilink.com-ൽ പ്രവർത്തിക്കും.';
-    });
-  }
-
-  window.jlLotStartCamera = function(){
-    var host = document.getElementById('jlLotCamHost');
-    if (!host) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      notify(isEn() ? 'Camera works on https://jolilink.com — use Upload Photo button here.' : 'ക്യാമറ https://jolilink.com-ൽ പ്രവർത്തിക്കും — താഴെ ഫോട്ടോ അപ്‌ലോഡ് ഉപയോഗിക്കൂ.');
-      return;
-    }
-    stopLotCam();
-    host.innerHTML =
-      '<div class="jl-lot-cam-wrap"><video id="jlLotVideo" autoplay playsinline muted></video>' +
-      '<div class="jl-lot-cam-guide"><span>AB 123456</span></div></div>' +
-      '<div class="jl-v84-g2" style="margin-top:6px">' +
-        '<button type="button" class="jl-v84-btn pri" onclick="jlLotCaptureFrame()">📸 ' + (isEn() ? 'Capture & Check' : 'സ്കാൻ ചെയ്യൂ') + '</button>' +
-        '<button type="button" class="jl-v84-btn gst" onclick="jlLotStopCamera()">✕ ' + (isEn() ? 'Close Cam' : 'ക്യാമറ അടയ്ക്കുക') + '</button>' +
-      '</div>';
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })
-      .then(function(stream){
-        lotCamStream = stream;
-        var v = document.getElementById('jlLotVideo');
-        if (v) v.srcObject = stream;
-      })
-      .catch(function(){
-        host.innerHTML = '';
-        notify(isEn() ? 'Camera permission denied. Use Upload Photo instead.' : 'ക്യാമറ അനുമതി ലഭിച്ചില്ല — ഫോട്ടോ അപ്‌ലോഡ് ഉപയോഗിക്കൂ.');
-      });
-  };
-  window.jlLotStopCamera = function(){
-    stopLotCam();
-    var h = document.getElementById('jlLotCamHost');
-    if (h) h.innerHTML = '';
-  };
-  window.jlLotCaptureFrame = function(){
-    var v = document.getElementById('jlLotVideo');
-    if (!v || !v.videoWidth) return;
-    var vw = v.videoWidth, vh = v.videoHeight;
-    var sx = vw * 0.08, sy = vh * 0.30, sw = vw * 0.84, sh = vh * 0.40;
-    var cv = document.createElement('canvas');
-    cv.width = 900; cv.height = Math.round(900 * (sh / sw));
-    var ctx = cv.getContext('2d');
-    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-    var imgD = ctx.getImageData(0, 0, cv.width, cv.height), px = imgD.data;
-    for (var i = 0; i < px.length; i += 4) {
-      var g = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
-      var bw = g > 135 ? 255 : 0;
-      px[i] = px[i+1] = px[i+2] = bw;
-    }
-    ctx.putImageData(imgD, 0, 0);
-    jlLotStopCamera();
-    runOcrOnCanvas(cv);
-  };
-  window.jlLotScanFile = function(ev){
-    var f = ev.target && ev.target.files && ev.target.files[0];
-    if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function(){
-      var img = new Image();
-      img.onload = function(){
-        var cv = document.createElement('canvas');
-        var maxW = 1200, sc = Math.min(1, maxW / img.width);
-        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        runOcrOnCanvas(cv);
-      };
-      img.src = rd.result;
-    };
-    rd.readAsDataURL(f);
-  };
 
   /* Scroll-Hint Chevron on Quick Filter Strip */
-  function attachQuickStripCue(){
+  function attachQuickStripCue(resetScroll){
     var qs = document.getElementById('jlSwQuickStrip');
-    if (qs && qs.parentNode && !qs.parentNode.classList.contains('jl-sw-qstrip-wrap')) {
-      var wrap = document.createElement('div');
+    if (!qs || !qs.parentNode) return;
+    var wrap = qs.parentNode.classList.contains('jl-sw-qstrip-wrap') ? qs.parentNode : null;
+    if (!wrap) {
+      wrap = document.createElement('div');
       wrap.className = 'jl-sw-qstrip-wrap';
       qs.parentNode.insertBefore(wrap, qs);
       wrap.appendChild(qs);
-      var cue = document.createElement('span');
+    }
+    var cue = wrap.querySelector('.jl-sw-qscroll-cue');
+    if (!cue) {
+      cue = document.createElement('span');
       cue.className = 'jl-sw-qscroll-cue';
       cue.textContent = '›';
       wrap.appendChild(cue);
-      var updCue = function(){ cue.classList.toggle('hide', (qs.scrollLeft + qs.clientWidth) >= (qs.scrollWidth - 8)); };
-      qs.addEventListener('scroll', updCue, { passive: true });
-      setTimeout(updCue, 140);
     }
+    var updCue = function(){ cue.classList.toggle('hide', (qs.scrollLeft + qs.clientWidth) >= (qs.scrollWidth - 8)); };
+    if (!qs.__jlCueBound) {
+      qs.__jlCueBound = true;
+      qs.addEventListener('scroll', updCue, { passive: true });
+      window.addEventListener('resize', updCue, { passive: true });
+    }
+    if (resetScroll) qs.scrollLeft = 0;
+    setTimeout(updCue, 120);
   }
 
   /* Observe Location Bar label changes (works with both dropdown and GPS/Location Picker modal) */
@@ -41115,11 +40936,19 @@ body.jl-st-open .back-to-top-pill{
       return r;
     };
   }
+  var origApplyLang84 = window.applyLanguageUI;
+  if (typeof origApplyLang84 === 'function') {
+    window.applyLanguageUI = function(){
+      var r = origApplyLang84.apply(this, arguments);
+      setTimeout(function(){ renderLiveBoxes(); rerenderOpenLiveModals(); }, 70);
+      return r;
+    };
+  }
   var origSw84 = window.jlSwitchModule;
   if (typeof origSw84 === 'function') {
     window.jlSwitchModule = function(){
       var r = origSw84.apply(this, arguments);
-      setTimeout(function(){ attachQuickStripCue(); renderLiveBoxes(); }, 70);
+      setTimeout(function(){ attachQuickStripCue(true); renderLiveBoxes(); }, 70);
       return r;
     };
   }
